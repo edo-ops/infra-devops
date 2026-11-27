@@ -27,7 +27,10 @@ section() { echo -e "\n${BLUE}==============================${NC}"; echo -e "${B
 # L'IP sert uniquement à construire l'URL de Gitea : la configuration réseau de la VM
 # est faite en amont par cloud-init / qm set --ipconfig0, pas par ce script.
 if [[ -z "${VM_IP:-}" ]]; then
-    VM_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
+    # IP de l'interface servant à la route par défaut : plus fiable que hostname -I,
+    # qui peut renvoyer en premier une interface Docker, VPN ou NAT.
+    VM_IP="$(ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1 || true)"
+    [[ -n "${VM_IP}" ]] || VM_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
     [[ -n "${VM_IP}" ]] && log "IP détectée automatiquement : ${VM_IP}"
 fi
 [[ -z "${VM_IP:-}" ]] && error "Impossible de détecter l'IP : relancer avec VM_IP=<adresse> ./setup_operateur.sh"
@@ -248,7 +251,15 @@ echo -e "  ${GREEN}✔ Terraform${NC}  : $(terraform version | head -1)"
 echo -e "  ${GREEN}✔ Ansible${NC}    : $(ansible --version | head -1)"
 echo -e "  ${GREEN}✔ Gitea${NC}      : $(gitea --version)"
 echo ""
-echo -e "  ${BLUE}➜ Interface Gitea${NC} : http://${VM_IP}:${GITEA_PORT}"
+# Le résumé affiche l'URL réellement configurée dans Gitea, pas une valeur recalculée.
+GITEA_ROOT_URL="$(sed -n 's/^ROOT_URL[[:space:]]*=[[:space:]]*//p' /etc/gitea/app.ini | head -n1 || true)"
+GITEA_ROOT_URL="${GITEA_ROOT_URL:-http://${VM_IP}:${GITEA_PORT}/}"
+if [[ "${GITEA_ROOT_URL}" != *"${VM_IP}"* ]]; then
+    warn "L'URL configurée dans /etc/gitea/app.ini (${GITEA_ROOT_URL}) ne correspond pas à l'IP de cette VM (${VM_IP})."
+    warn "Corriger DOMAIN et ROOT_URL dans app.ini puis : sudo systemctl restart gitea"
+fi
+echo -e "  ${BLUE}➜ Interface Gitea${NC} : ${GITEA_ROOT_URL}"
+echo -e "  ${BLUE}➜ IP utilisée${NC}      : ${VM_IP} (forcer avec VM_IP=<adresse> si besoin)"
 echo -e "  ${YELLOW}ℹ  Première visite${NC} : compléter l'assistant, puis créer le dépôt 'infra-reproductible'."
 echo -e "  ${YELLOW}ℹ  Config Gitea${NC}    : /etc/gitea/app.ini (secrets générés localement, ne pas versionner)"
 echo -e "  ${YELLOW}ℹ  Dépôt local${NC}     : ${REPO_DIR}"

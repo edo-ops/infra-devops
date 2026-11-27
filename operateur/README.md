@@ -211,7 +211,7 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 
 | Variable | Défaut | Rôle |
 |----------|--------|------|
-| `VM_IP` | détectée via `hostname -I` | IP utilisée comme domaine Gitea (à forcer si la VM est derrière NAT ou redirection de port) |
+| `VM_IP` | détectée via la route par défaut (`ip route get`), repli `hostname -I` | IP utilisée comme domaine Gitea (à forcer si la VM est derrière NAT ou redirection de port) |
 | `GITEA_PORT` | `3008` | Port HTTP de Gitea |
 | `GITEA_VERSION` | `1.22.1` | Version du binaire Gitea |
 | `GITEA_USER` | `git` | Utilisateur système de Gitea |
@@ -225,6 +225,8 @@ L'IP n'est **pas configurée** par le script : elle est déjà fixée sur la VM 
 Exemple : `sudo VM_IP=10.15.3.50 REPO_OWNER=edouard GITEA_PORT=3008 ./setup_operateur.sh`.
 
 ⚠️ À la première visite de Gitea (`http://VM_IP:3008`), compléter l'assistant d'installation puis créer le dépôt `infra-reproductible`. Le fichier `/etc/gitea/app.ini` contient des clés générées localement : ne pas le versionner.
+
+Le résumé affiche l'URL **réellement configurée** dans `app.ini` (et l'IP utilisée par le script), avec un avertissement si elles ne correspondent pas. Si Gitea avait déjà été installé avec une autre IP, sa configuration est conservée : corriger `DOMAIN` et `ROOT_URL` dans `/etc/gitea/app.ini` puis `sudo systemctl restart gitea`, ou supprimer le fichier et relancer le script avec le bon `VM_IP`.
 
 ## 8. Suite du pipeline
 
