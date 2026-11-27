@@ -197,6 +197,8 @@ Le clone vient de `http://10.15.3.100:3008/edouard/infra-reproductible`. Git n'e
 
 Si le compte du **nouveau** Gitea a un autre nom, ajouter `REPO_OWNER=<login>` à la commande du script (voir le tableau des variables plus bas) : `sudo REPO_OWNER=<login> ./setup_operateur.sh`.
 
+Au démarrage, le script **demande les paramètres** (IP, ports/versions, utilisateurs, dépôt, mode d'installation d'Ansible, chemin de la clé SSH…). Une simple touche `Entrée` garde la valeur proposée entre crochets. Toute variable déjà définie dans l'environnement n'est pas demandée, et `sudo INTERACTIVE=0 ./setup_operateur.sh` lance l'installation sans aucune question.
+
 Le clone est fait **avant** le script : on travaille directement sur le code versionné. Le script détecte que `~/infra-reproductible` existe déjà et n'y touche pas ; son étape de clone sert uniquement de repli si le dépôt n'était pas présent.
 
 Si aucun Gitea n'est encore accessible pour faire le clone, copier le seul dossier `operateur/` sur la VM (`scp -r operateur debian@IP-OPERATEUR:~/`), puis lancer le script : il installera Gitea et tentera le clone à la fin.
@@ -208,9 +210,10 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 3. installe **Ansible** depuis les dépôts Debian (repli via un venv Python si le paquet est absent) ;
 4. installe **Gitea** (binaire officiel, utilisateur dédié, SQLite, service systemd) sur le port `3008` ;
 5. crée le dépôt `infra-reproductible` dans Gitea via l'API **si `GITEA_TOKEN` est fourni** (sinon à créer dans l'interface web) ;
-6. clone `infra-reproductible` dans le dossier personnel de l'utilisateur **si le dépôt n'y est pas déjà**.
+6. clone `infra-reproductible` dans le dossier personnel de l'utilisateur **si le dépôt n'y est pas déjà** ;
+7. **génère la paire de clés SSH `ed25519`** utilisée par Terraform pour injecter la clé publique dans les VMs via cloud-init.
 
-Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>` ou est détecté depuis le jeton (`GITEA_TOKEN`). Le dépôt peut aussi être renommé avec `REPO_NAME`.
+Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>` ou est détecté depuis le jeton (`GITEA_TOKEN`). Le dépôt peut aussi être renommé avec `REPO_NAME`. Terraform peut être épinglé à une version précise (`TERRAFORM_VERSION`) et Ansible installé par `apt` ou dans un venv (`ANSIBLE_MODE`).
 
 ### Variables surchargeables
 
@@ -226,8 +229,16 @@ Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>
 | `GITEA_TOKEN` | absent | Jeton Gitea (scope `repo`) pour créer le dépôt et détecter le login — à passer sur la ligne de commande, jamais à versionner |
 | `REPO_URL` | `http://VM_IP:3008/REPO_OWNER/REPO_NAME.git` | URL du dépôt à cloner (surcharge explicite) |
 | `REPO_DIR` | `$HOME/infra-reproductible` | Dossier de destination du clone |
+| `TERRAFORM_VERSION` | vide (dernière version via le dépôt HashiCorp) | Version exacte de Terraform à télécharger |
+| `ANSIBLE_MODE` | `apt` | `apt` (paquet Debian) ou `venv` (pip dans `/opt/ansible-venv`) |
+| `ANSIBLE_VERSION` | vide (dernière) | Version d'Ansible à installer dans le venv |
+| `ANSIBLE_INVENTORY` | `/etc/ansible/hosts` | Inventaire écrit dans `ansible.cfg` |
+| `ANSIBLE_HOST_KEY_CHECKING` | `False` | Paramètre `host_key_checking` de `ansible.cfg` |
+| `SSH_KEY_PATH` | `$HOME/.ssh/id_ed25519` | Clé privée générée pour Terraform (jamais versionnée) |
+| `SSH_KEY_COMMENT` | `operateur-terraform` | Commentaire de la clé publique |
+| `INTERACTIVE` | `1` | `0` : aucune question, valeurs par défaut |
 
-L'IP n'est **pas configurée** par le script : elle est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init. Le script la lit uniquement pour construire l'URL de Gitea. L'architecture du binaire Gitea (`amd64` ou `arm64`) est détectée automatiquement avec `dpkg --print-architecture`.
+L'IP n'est **pas configurée** par le script : elle est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init. Le script la lit uniquement pour construire l'URL de Gitea. L'architecture des binaires (`amd64` ou `arm64`) est détectée automatiquement avec `dpkg --print-architecture`.
 
 Exemple : `sudo REPO_OWNER=mon-login GITEA_PORT=3008 ./setup_operateur.sh`. Ajouter `GITEA_TOKEN=<jeton>` pour que le dépôt soit créé automatiquement via l'API.
 
@@ -261,6 +272,22 @@ git ls-remote origin HEAD
 Si le dépôt a été créé avec un README automatique, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
 
 Variante : pour créer le dépôt sans passer par l'interface web, générer un jeton avec le scope `repo` dans Gitea (*Paramètres utilisateur → Applications → Generate New Token*), puis relancer le script avec `sudo GITEA_TOKEN=<jeton> REPO_OWNER=<LOGIN-GITEA> ./setup_operateur.sh`. Le script créera le dépôt via l'API ; le push ci-dessus reste nécessaire pour transférer le code.
+
+### 7.2 Clé SSH pour Terraform
+
+Le script crée (s'il n'existe pas) une paire de clés `ed25519` dans `~/.ssh/id_ed25519` avec les droits `600`, et ajoute la clé publique dans `~/.ssh/authorized_keys`. C'est cette clé publique que Terraform injecte dans les VMs déployées via cloud-init : sans elle, le `terraform apply` échoue ou les VMs ne sont pas accessibles en SSH.
+
+```bash
+cat ~/.ssh/id_ed25519.pub
+```
+
+Le fichier [`terraform/envs/dev/variables.tf`](../terraform/envs/dev/variables.tf) utilise par défaut `admin_ssh_public_key_path = "~/.ssh/id_ed25519.pub"` : avec le chemin par défaut, **rien à changer dans `terraform.tfvars`**. Si la clé a été générée ailleurs (question `SSH_KEY_PATH`), ajouter dans `terraform.tfvars` :
+
+```hcl
+admin_ssh_public_key_path = "/chemin/vers/ma_cle.pub"
+```
+
+La **clé privée ne doit jamais être versionnée** ni copiée dans le dépôt : elle reste dans `~/.ssh` de la VM opératrice. Pour une réinstallation, le script conserve la clé existante (idempotence).
 
 ## 8. Suite du pipeline
 

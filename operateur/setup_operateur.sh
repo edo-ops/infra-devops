@@ -7,12 +7,16 @@
 #   - Dépôt infra-reproductible créé via l'API (si GITEA_TOKEN est fourni)
 #   - Clone du dépôt infra-reproductible
 #
-# Usage : sudo REPO_OWNER=<login-gitea> ./setup_operateur.sh
-# Variables surchargeables (environnement) :
-#   VM_IP (détectée automatiquement si absente), GITEA_PORT, GITEA_VERSION,
-#   GITEA_USER, TARGET_USER, REPO_OWNER, REPO_NAME, REPO_URL, REPO_DIR
-#   GITEA_TOKEN (optionnel) : jeton Gitea pour créer le dépôt et détecter le login.
-# Aucun secret n'est codé en dur : Gitea génère ses clés localement dans /etc/gitea/app.ini.
+# Usage : sudo ./setup_operateur.sh          (paramètres demandés au démarrage)
+#         sudo INTERACTIVE=0 ./setup_operateur.sh   (aucune question, valeurs par défaut)
+# Toute variable déjà définie dans l'environnement n'est pas demandée :
+#   VM_IP, GITEA_PORT, GITEA_VERSION, GITEA_USER, TARGET_USER,
+#   REPO_OWNER, REPO_NAME, REPO_URL, REPO_DIR, GITEA_TOKEN,
+#   TERRAFORM_VERSION, ANSIBLE_MODE, ANSIBLE_VERSION, ANSIBLE_INVENTORY,
+#   ANSIBLE_HOST_KEY_CHECKING, SSH_KEY_PATH, SSH_KEY_COMMENT
+# GITEA_TOKEN reste secret : le passer sur la ligne de commande, jamais à versionner.
+# Aucun secret n'est codé en dur : Gitea génère ses clés dans /etc/gitea/app.ini
+# et la clé SSH est générée localement dans le_home_de_l'utilisateur/.ssh.
 # =============================================================================
 
 set -euo pipefail
@@ -25,55 +29,103 @@ section() { echo -e "\n${BLUE}==============================${NC}"; echo -e "${B
 
 [[ $EUID -ne 0 ]] && error "Ce script doit être exécuté en tant que root (sudo)."
 
-# --- Variables (adaptées à la VM courante, toutes surchargeables) ---
-# L'IP sert uniquement à construire l'URL de Gitea : la configuration réseau de la VM
-# est faite en amont par cloud-init / qm set --ipconfig0, pas par ce script.
-if [[ -z "${VM_IP:-}" ]]; then
-    # IP de l'interface servant à la route par défaut : plus fiable que hostname -I,
-    # qui peut renvoyer en premier une interface Docker, VPN ou NAT.
-    VM_IP="$(ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1 || true)"
-    [[ -n "${VM_IP}" ]] || VM_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
-    [[ -n "${VM_IP}" ]] && log "IP détectée automatiquement : ${VM_IP}"
-fi
-[[ -z "${VM_IP:-}" ]] && error "Impossible de détecter l'IP : relancer avec VM_IP=<adresse> ./setup_operateur.sh"
+# --- Paramètres : demandés au début du script, surchargeables via l'environnement ---
+# ask NOM ValeurParDéfaut Libellé : ne questionne que si la variable n'est pas déjà définie.
+ask() {
+    local name="$1" default="$2" label="$3" value=""
+    [[ -n "${!name:-}" ]] && return 0        # fourni via l'environnement
+    if [[ "${INTERACTIVE:-1}" == "1" && -t 0 ]]; then
+        read -r -p "${label} [${default}] : " value || true
+        printf -v "${name}" '%s' "${value:-${default}}"
+    else
+        printf -v "${name}" '%s' "${default}"
+    fi
+}
 
-GITEA_PORT="${GITEA_PORT:-3008}"
-GITEA_VERSION="${GITEA_VERSION:-1.22.1}"
-GITEA_USER="${GITEA_USER:-git}"
-GITEA_HOME="/home/${GITEA_USER}"
-GITEA_DB="/opt/gitea/gitea.db"
-TARGET_USER="${TARGET_USER:-${SUDO_USER:-$(id -un)}}"
+section "Paramètres ( Entrée = valeur par défaut )"
+
+# L'IP sert uniquement à construire l'URL de Gitea : le réseau de la VM est configuré
+# en amont par cloud-init / qm set --ipconfig0.
+DETECTED_IP=""
+if [[ -z "${VM_IP:-}" ]]; then
+    # Interface de la route par défaut : plus fiable que hostname -I (Docker, VPN, NAT).
+    DETECTED_IP="$(ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1 || true)"
+    [[ -n "${DETECTED_IP}" ]] || DETECTED_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
+fi
+ask VM_IP "${DETECTED_IP}" "IP de la VM (domaine Gitea)"
+[[ -n "${VM_IP}" ]] || error "IP manquante : relancer avec VM_IP=<adresse> ./setup_operateur.sh"
+
+ask GITEA_PORT "3008" "Port HTTP de Gitea"
+ask GITEA_VERSION "1.22.1" "Version de Gitea"
+ask GITEA_USER "git" "Utilisateur système Gitea"
+ask TARGET_USER "${SUDO_USER:-$(id -un)}" "Utilisateur propriétaire du dépôt et de la clé SSH"
+
 TARGET_HOME="$(getent passwd "${TARGET_USER}" | cut -d: -f6 || true)"
 if [[ -z "${TARGET_HOME}" ]]; then
+    warn "Utilisateur '${TARGET_USER}' introuvable : utilisation de root."
     TARGET_USER="root"
     TARGET_HOME="/root"
 fi
-REPO_NAME="${REPO_NAME:-infra-reproductible}"
-REPO_OWNER="${REPO_OWNER:-}"        # login du compte Gitea : à fournir ou détecté via GITEA_TOKEN
-REPO_DIR="${REPO_DIR:-${TARGET_HOME}/infra-reproductible}"
 
-# Architecture du binaire Gitea (amd64 / arm64)
+ask REPO_OWNER "" "Login du compte Gitea (vide = détecté via GITEA_TOKEN)"
+ask REPO_NAME "infra-reproductible" "Nom du dépôt Gitea"
+ask REPO_DIR "${TARGET_HOME}/infra-reproductible" "Dossier du dépôt local"
+
+ask TERRAFORM_VERSION "" "Version de Terraform (vide = dernière version du dépôt HashiCorp)"
+ask ANSIBLE_MODE "apt" "Installation d'Ansible (apt ou venv)"
+ask ANSIBLE_VERSION "" "Version d'Ansible pour le mode venv (vide = dernière)"
+ask ANSIBLE_INVENTORY "/etc/ansible/hosts" "Fichier d'inventaire Ansible"
+ask ANSIBLE_HOST_KEY_CHECKING "False" "Vérification des clés hôtes SSH Ansible (True/False)"
+
+DEFAULT_SSH_KEY="${TARGET_HOME}/.ssh/id_ed25519"
+ask SSH_KEY_PATH "${DEFAULT_SSH_KEY}" "Chemin de la clé privée SSH pour Terraform"
+ask SSH_KEY_COMMENT "operateur-terraform" "Commentaire de la clé SSH"
+
+[[ "${GITEA_PORT}" =~ ^[0-9]+$ ]] || error "GITEA_PORT doit être un nombre."
+[[ "${ANSIBLE_MODE}" == "apt" || "${ANSIBLE_MODE}" == "venv" ]] || error "ANSIBLE_MODE doit être 'apt' ou 'venv'."
+case "${ANSIBLE_HOST_KEY_CHECKING,,}" in
+    true|false) ANSIBLE_HOST_KEY_CHECKING="${ANSIBLE_HOST_KEY_CHECKING,,}" ;;
+    *) error "ANSIBLE_HOST_KEY_CHECKING doit être True ou False." ;;
+esac
+SSH_KEY_PATH="${SSH_KEY_PATH/#\~/${TARGET_HOME}}"
+SSH_KEY_PUB="${SSH_KEY_PATH}.pub"
+
+GITEA_HOME="/home/${GITEA_USER}"
+GITEA_DB="/opt/gitea/gitea.db"
+
+# Architecture des binaires (amd64 / arm64)
 case "$(dpkg --print-architecture)" in
     amd64|arm64) GITEA_ARCH="$(dpkg --print-architecture)" ;;
-    *) error "Architecture non prise en charge pour le binaire Gitea : $(dpkg --print-architecture)" ;;
+    *) error "Architecture non prise en charge : $(dpkg --print-architecture)" ;;
 esac
 
 # =============================================================================
-section "1/6 - Paquets de base"
+section "1/7 - Paquets de base"
 # =============================================================================
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq \
     curl wget gnupg2 ca-certificates apt-transport-https \
-    lsb-release unzip git sqlite3 openssl python3 python3-venv
+    lsb-release unzip git sqlite3 openssl openssh-client python3 python3-venv
 
 # =============================================================================
-section "2/6 - Terraform"
+section "2/7 - Terraform"
 # =============================================================================
-if command -v terraform >/dev/null 2>&1; then
+if [[ -n "${TERRAFORM_VERSION}" ]]; then
+    if command -v terraform >/dev/null 2>&1 && terraform version | grep -q "v${TERRAFORM_VERSION}"; then
+        log "Terraform ${TERRAFORM_VERSION} déjà installé"
+    else
+        log "Téléchargement de Terraform ${TERRAFORM_VERSION}..."
+        wget -qO /tmp/terraform.zip \
+            "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_${GITEA_ARCH}.zip"
+        unzip -oq /tmp/terraform.zip -d /usr/local/bin
+        rm -f /tmp/terraform.zip
+        chmod 0755 /usr/local/bin/terraform
+    fi
+elif command -v terraform >/dev/null 2>&1; then
     log "Terraform déjà installé : $(terraform version | head -1)"
 else
-    log "Ajout du dépôt HashiCorp..."
+    log "Ajout du dépôt HashiCorp (dernière version)..."
     wget -qO- https://apt.releases.hashicorp.com/gpg | \
         gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
     echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
@@ -81,32 +133,38 @@ https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
         > /etc/apt/sources.list.d/hashicorp.list
     apt-get update -qq
     apt-get install -y -qq terraform
-    log "Terraform installé : $(terraform version | head -1)"
 fi
+log "Vérification Terraform : $(terraform version | head -1)"
 
 # =============================================================================
-section "3/6 - Ansible"
+section "3/7 - Ansible"
 # =============================================================================
-if command -v ansible >/dev/null 2>&1; then
+if [[ "${ANSIBLE_MODE}" == "venv" ]]; then
+    if [[ ! -x /opt/ansible-venv/bin/ansible ]]; then
+        log "Création du venv Ansible..."
+        python3 -m venv /opt/ansible-venv
+    fi
+    package="ansible"
+    [[ -n "${ANSIBLE_VERSION}" ]] && package="ansible==${ANSIBLE_VERSION}"
+    /opt/ansible-venv/bin/pip install -q --upgrade "${package}"
+    ln -sf /opt/ansible-venv/bin/ansible /usr/local/bin/ansible
+    ln -sf /opt/ansible-venv/bin/ansible-playbook /usr/local/bin/ansible-playbook
+    log "Ansible installé dans /opt/ansible-venv"
+elif command -v ansible >/dev/null 2>&1; then
     log "Ansible déjà installé : $(ansible --version | head -1)"
 else
     log "Installation d'Ansible depuis les dépôts Debian..."
-    if ! apt-get install -y -qq ansible; then
-        warn "Paquet Debian indisponible, installation via pip dans un environnement virtuel..."
-        python3 -m venv /opt/ansible-venv
-        /opt/ansible-venv/bin/pip install ansible
-        ln -sf /opt/ansible-venv/bin/ansible /usr/local/bin/ansible
-        ln -sf /opt/ansible-venv/bin/ansible-playbook /usr/local/bin/ansible-playbook
-    fi
-    log "Ansible installé : $(ansible --version | head -1)"
+    apt-get install -y -qq ansible
 fi
+log "Vérification Ansible : $(ansible --version | head -1)"
 
-mkdir -p /etc/ansible
+mkdir -p /etc/ansible "$(dirname "${ANSIBLE_INVENTORY}")"
+touch "${ANSIBLE_INVENTORY}"
 if [[ ! -f /etc/ansible/ansible.cfg ]]; then
-    cat > /etc/ansible/ansible.cfg <<'EOF'
+    cat > /etc/ansible/ansible.cfg <<EOF
 [defaults]
-inventory           = /etc/ansible/hosts
-host_key_checking   = False
+inventory           = ${ANSIBLE_INVENTORY}
+host_key_checking   = ${ANSIBLE_HOST_KEY_CHECKING}
 retry_files_enabled = False
 stdout_callback     = yaml
 
@@ -115,11 +173,12 @@ pipelining = True
 EOF
     log "Configuration Ansible écrite dans /etc/ansible/ansible.cfg"
 else
-    log "Configuration Ansible existante conservée"
+    warn "Configuration Ansible existante conservée : /etc/ansible/ansible.cfg"
+    warn "Pour appliquer les nouveaux paramètres : ANSIBLE_CONFIG=/etc/ansible/ansible.cfg"
 fi
 
 # =============================================================================
-section "4/6 - Gitea ${GITEA_VERSION}"
+section "4/7 - Gitea ${GITEA_VERSION}"
 # =============================================================================
 if ! id "${GITEA_USER}" >/dev/null 2>&1; then
     log "Création de l'utilisateur '${GITEA_USER}'..."
@@ -226,7 +285,7 @@ systemctl enable --now gitea
 log "Service Gitea démarré et activé au boot."
 
 # =============================================================================
-section "5/6 - Provisionnement du dépôt ${REPO_NAME} dans Gitea"
+section "5/7 - Provisionnement du dépôt ${REPO_NAME} dans Gitea"
 # =============================================================================
 API_BASE="http://127.0.0.1:${GITEA_PORT}/api/v1"
 if [[ -n "${GITEA_TOKEN:-}" ]]; then
@@ -265,7 +324,7 @@ fi
 [[ -n "${REPO_OWNER}" ]] || warn "Propriétaire inconnu : relancer avec REPO_OWNER=<login> ou fournir GITEA_TOKEN."
 
 # =============================================================================
-section "6/6 - Clone du dépôt ${REPO_NAME}"
+section "6/7 - Clone du dépôt ${REPO_NAME}"
 # =============================================================================
 if [[ -z "${REPO_URL:-}" ]]; then
     REPO_URL=""
@@ -291,6 +350,28 @@ else
 fi
 
 # =============================================================================
+section "7/7 - Clé SSH pour Terraform"
+# =============================================================================
+SSH_KEY_DIR="$(dirname "${SSH_KEY_PATH}")"
+runuser -u "${TARGET_USER}" -- mkdir -p "${SSH_KEY_DIR}"
+chmod 700 "${SSH_KEY_DIR}"
+if [[ ! -f "${SSH_KEY_PATH}" ]]; then
+    log "Génération de la paire de clés SSH ${SSH_KEY_PATH}..."
+    runuser -u "${TARGET_USER}" -- ssh-keygen -t ed25519 -N '' \
+        -C "${SSH_KEY_COMMENT}" -f "${SSH_KEY_PATH}" >/dev/null
+else
+    log "Clé SSH existante conservée : ${SSH_KEY_PATH}"
+fi
+chmod 600 "${SSH_KEY_PATH}"
+# Autorise aussi la connexion SSH vers la VM opératrice avec cette clé.
+if ! grep -qF "$(cat "${SSH_KEY_PUB}")" "${SSH_KEY_DIR}/authorized_keys" 2>/dev/null; then
+    cat "${SSH_KEY_PUB}" >> "${SSH_KEY_DIR}/authorized_keys"
+fi
+chmod 600 "${SSH_KEY_DIR}/authorized_keys"
+chown -R "${TARGET_USER}":"$(id -gn "${TARGET_USER}")" "${SSH_KEY_DIR}"
+log "Clé publique : ${SSH_KEY_PUB}"
+
+# =============================================================================
 section "Résumé de l'installation"
 # =============================================================================
 echo ""
@@ -311,5 +392,7 @@ echo -e "  ${YELLOW}ℹ  Dépôt Gitea${NC}     : ${REPO_URL:-non défini (fourn
 echo -e "  ${YELLOW}ℹ  Première visite${NC} : compléter l'assistant, créer le compte et le dépôt '${REPO_NAME}'."
 echo -e "  ${YELLOW}ℹ  Config Gitea${NC}    : /etc/gitea/app.ini (secrets générés localement, ne pas versionner)"
 echo -e "  ${YELLOW}ℹ  Dépôt local${NC}     : ${REPO_DIR}"
+echo -e "  ${GREEN}➜ Clé SSH Terraform${NC} : ${SSH_KEY_PUB}"
+echo -e "  ${YELLOW}ℹ  tfvars${NC}           : admin_ssh_public_key_path = \"${SSH_KEY_PUB}\" (si chemin non standard)"
 echo ""
 log "Installation terminée."

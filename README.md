@@ -61,7 +61,7 @@ Ensuite, le script [`setup_operateur.sh`](./operateur/setup_operateur.sh) instal
 - **Ansible** pour le provisionnement ;
 - **Gitea** pour héberger le code et servir de point de synchronisation.
 
-Le script est idempotent (rejouable sans casser l'existant) et documente les ports, les chemins de configuration et les vérifications post-installation. La procédure recommandée est de **cloner le dépôt en SSH puis de lancer le script depuis le clone** ; le script ne clone que si le dépôt n'est pas déjà présent. Le login Gitea est adaptable (`REPO_OWNER`, ou détection via `GITEA_TOKEN`) et la procédure de **poussage du dépôt vers le nouveau Gitea** est décrite dans [`operateur/README.md`](./operateur/README.md#71-pousser-infra-reproductible-vers-le-nouveau-gitea).
+Le script est idempotent (rejouable sans casser l'existant), **demande ses paramètres au démarrage** (`INTERACTIVE=0` pour une exécution sans question) et documente les ports, les chemins de configuration et les vérifications post-installation. La procédure recommandée est de **cloner le dépôt en SSH puis de lancer le script depuis le clone** ; le script ne clone que si le dépôt n'est pas déjà présent. Il génère aussi la **clé SSH `ed25519`** attendue par Terraform dans `~/.ssh/id_ed25519`. Le login Gitea est adaptable (`REPO_OWNER`, ou détection via `GITEA_TOKEN`) et la procédure de **poussage du dépôt vers le nouveau Gitea** est décrite dans [`operateur/README.md`](./operateur/README.md#71-pousser-infra-reproductible-vers-le-nouveau-gitea).
 
 ## Étape 2 — Déploiement Terraform
 
