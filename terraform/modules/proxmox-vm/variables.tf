@@ -69,13 +69,13 @@ variable "disk_datastore_id" {
 variable "bridge" {
   description = "Bridge réseau Proxmox"
   type        = string
-  default     = "vmbr1"
+  default     = "vmbr0"
 }
 
 variable "vlan_id" {
   description = "VLAN Proxmox"
   type        = number
-  default     = 3
+  default     = 0
 }
 
 variable "gateway" {

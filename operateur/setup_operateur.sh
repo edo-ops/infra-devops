@@ -78,7 +78,7 @@ ask VM_IP "${DETECTED_IP}" "IP de la VM (domaine Gitea)"
 
 ask GITEA_PORT "3008" "Port HTTP de Gitea"
 ask GITEA_VERSION "1.22.1" "Version de Gitea"
-ask GITEA_USER "git" "Utilisateur système Gitea"
+ask GITEA_USER "debian" "Utilisateur système Gitea"
 ask TARGET_USER "${SUDO_USER:-$(id -un)}" "Utilisateur propriétaire du dépôt et de la clé SSH"
 
 TARGET_HOME="$(getent passwd "${TARGET_USER}" | cut -d: -f6 || true)"
@@ -88,7 +88,7 @@ if [[ -z "${TARGET_HOME}" ]]; then
     TARGET_HOME="/root"
 fi
 
-ask REPO_OWNER "" "Login du compte Gitea (vide = détecté via GITEA_TOKEN)"
+ask REPO_OWNER "debian" "Login du compte Gitea (vide = détecté via GITEA_TOKEN)"
 ask REPO_NAME "infra-reproductible" "Nom du dépôt Gitea"
 ask REPO_DIR "${TARGET_HOME}/infra-reproductible" "Dossier du dépôt local"
 
@@ -103,13 +103,13 @@ ask SSH_KEY_PATH "${DEFAULT_SSH_KEY}" "Chemin de la clé privée SSH pour Terraf
 ask SSH_KEY_COMMENT "operateur-terraform" "Commentaire de la clé SSH"
 
 # --- Paramètres généraux Terraform / Proxmox ---
-ask PROXMOX_HOST "10.15.1.200" "IP ou hôte Proxmox"
+ask PROXMOX_HOST "0.0.0.0" "IP ou hôte Proxmox"
 ask PROXMOX_API_PORT "8006" "Port HTTPS de l'API Proxmox"
 ask PROXMOX_INSECURE "true" "Accepter le certificat auto-signé (true/false)"
 ask PROXMOX_NODE "labo" "Nom du nœud Proxmox"
 ask TEMPLATE_VM_ID "9000" "VMID du template Debian 12"
-ask BRIDGE "vmbr1" "Bridge Proxmox"
-ask VLAN_ID "3" "VLAN Proxmox (0 si aucun)"
+ask BRIDGE "vmbr0" "Bridge Proxmox"
+ask VLAN_ID "0" "VLAN Proxmox (0 si aucun)"
 ask DISK_DATASTORE "local-lvm" "Datastore des disques scsi0"
 ask ADMIN_USER "debian" "Utilisateur cloud-init des VMs"
 ask STARTED "false" "Démarrer les VMs juste après création (true/false)"
