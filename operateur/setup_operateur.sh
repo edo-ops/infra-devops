@@ -8,7 +8,8 @@
 #
 # Usage : sudo ./setup_operateur.sh
 # Variables surchargeables (environnement) :
-#   VM_IP, GITEA_PORT, GITEA_VERSION, GITEA_USER, TARGET_USER, REPO_URL, REPO_DIR
+#   VM_IP (détectée automatiquement si absente), GITEA_PORT, GITEA_VERSION,
+#   GITEA_USER, TARGET_USER, REPO_OWNER, REPO_URL, REPO_DIR
 # Aucun secret n'est codé en dur : Gitea génère ses clés localement dans /etc/gitea/app.ini.
 # =============================================================================
 
@@ -22,8 +23,15 @@ section() { echo -e "\n${BLUE}==============================${NC}"; echo -e "${B
 
 [[ $EUID -ne 0 ]] && error "Ce script doit être exécuté en tant que root (sudo)."
 
-# --- Variables (valeurs par défaut du labo) ---
-VM_IP="${VM_IP:-10.15.3.100}"
+# --- Variables (adaptées à la VM courante, toutes surchargeables) ---
+# L'IP sert uniquement à construire l'URL de Gitea : la configuration réseau de la VM
+# est faite en amont par cloud-init / qm set --ipconfig0, pas par ce script.
+if [[ -z "${VM_IP:-}" ]]; then
+    VM_IP="$(hostname -I 2>/dev/null | awk '{print $1}' || true)"
+    [[ -n "${VM_IP}" ]] && log "IP détectée automatiquement : ${VM_IP}"
+fi
+[[ -z "${VM_IP:-}" ]] && error "Impossible de détecter l'IP : relancer avec VM_IP=<adresse> ./setup_operateur.sh"
+
 GITEA_PORT="${GITEA_PORT:-3008}"
 GITEA_VERSION="${GITEA_VERSION:-1.22.1}"
 GITEA_USER="${GITEA_USER:-git}"
@@ -35,8 +43,15 @@ if [[ -z "${TARGET_HOME}" ]]; then
     TARGET_USER="root"
     TARGET_HOME="/root"
 fi
-REPO_URL="${REPO_URL:-http://${VM_IP}:${GITEA_PORT}/edouard/infra-reproductible.git}"
+REPO_OWNER="${REPO_OWNER:-edouard}"
+REPO_URL="${REPO_URL:-http://${VM_IP}:${GITEA_PORT}/${REPO_OWNER}/infra-reproductible.git}"
 REPO_DIR="${REPO_DIR:-${TARGET_HOME}/infra-reproductible}"
+
+# Architecture du binaire Gitea (amd64 / arm64)
+case "$(dpkg --print-architecture)" in
+    amd64|arm64) GITEA_ARCH="$(dpkg --print-architecture)" ;;
+    *) error "Architecture non prise en charge pour le binaire Gitea : $(dpkg --print-architecture)" ;;
+esac
 
 # =============================================================================
 section "1/5 - Paquets de base"
@@ -115,7 +130,7 @@ if [[ ! -x /usr/local/bin/gitea ]] || \
    ! /usr/local/bin/gitea --version 2>/dev/null | grep -q "${GITEA_VERSION}"; then
     log "Téléchargement de Gitea ${GITEA_VERSION}..."
     wget -qO "/tmp/gitea-${GITEA_VERSION}" \
-        "https://dl.gitea.com/gitea/${GITEA_VERSION}/gitea-${GITEA_VERSION}-linux-amd64"
+        "https://dl.gitea.com/gitea/${GITEA_VERSION}/gitea-${GITEA_VERSION}-linux-${GITEA_ARCH}"
     install -m 0755 "/tmp/gitea-${GITEA_VERSION}" /usr/local/bin/gitea
     rm -f "/tmp/gitea-${GITEA_VERSION}"
 else

@@ -212,15 +212,18 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 
 | Variable | Défaut | Rôle |
 |----------|--------|------|
-| `VM_IP` | `10.15.3.100` | IP de la VM, utilisée comme domaine Gitea |
+| `VM_IP` | détectée via `hostname -I` | IP utilisée comme domaine Gitea (à forcer si la VM est derrière NAT ou redirection de port) |
 | `GITEA_PORT` | `3008` | Port HTTP de Gitea |
 | `GITEA_VERSION` | `1.22.1` | Version du binaire Gitea |
 | `GITEA_USER` | `git` | Utilisateur système de Gitea |
 | `TARGET_USER` | utilisateur `sudo` | Propriétaire du dépôt cloné |
-| `REPO_URL` | `http://VM_IP:3008/edouard/infra-reproductible.git` | URL du dépôt à cloner |
+| `REPO_OWNER` | `edouard` | Propriétaire du dépôt dans Gitea |
+| `REPO_URL` | `http://VM_IP:3008/REPO_OWNER/infra-reproductible.git` | URL du dépôt à cloner |
 | `REPO_DIR` | `$HOME/infra-reproductible` | Dossier de destination du clone |
 
-Exemple : `sudo VM_IP=10.15.3.50 GITEA_PORT=3008 ./setup_operateur.sh`.
+L'IP n'est **pas configurée** par le script : elle est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init. Le script la lit uniquement pour construire l'URL de Gitea. L'architecture du binaire Gitea (`amd64` ou `arm64`) est détectée automatiquement avec `dpkg --print-architecture`.
+
+Exemple : `sudo VM_IP=10.15.3.50 REPO_OWNER=edouard GITEA_PORT=3008 ./setup_operateur.sh`.
 
 ⚠️ À la première visite de Gitea (`http://VM_IP:3008`), compléter l'assistant d'installation puis créer le dépôt `infra-reproductible`. Le fichier `/etc/gitea/app.ini` contient des clés générées localement : ne pas le versionner.
 
