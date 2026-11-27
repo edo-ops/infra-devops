@@ -188,12 +188,12 @@ Se connecter ensuite à la VM en SSH, **cloner le dépôt**, puis lancer le scri
 ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
 sudo apt update && sudo apt install -y git       # git est nécessaire pour cloner
 
-git clone http://10.15.3.100:3008/edouard/infra-reproductible.git ~/infra-reproductible
+git clone http://<GITEA-EXISTANT>:3008/<LOGIN-GITEA>/infra-reproductible.git ~/infra-reproductible
 cd ~/infra-reproductible/operateur
-sudo ./setup_operateur.sh
+sudo REPO_OWNER=<LOGIN-GITEA> ./setup_operateur.sh
 ```
 
-Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git (`100755`), donc il se lance directement.
+`<GITEA-EXISTANT>` est l'hôte du Gitea depuis lequel on clone (l'ancien ou le nouveau) et `<LOGIN-GITEA>` le nom du compte créé dans Gitea : **il peut être différent de `edouard`**. Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git (`100755`), donc il se lance directement.
 
 Le clone est fait **avant** le script : on travaille directement sur le code versionné. Le script détecte que `~/infra-reproductible` existe déjà et n'y touche pas ; son étape de clone sert uniquement de repli si le dépôt n'était pas présent.
 
@@ -205,7 +205,10 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 2. installe **Terraform** depuis le dépôt officiel HashiCorp ;
 3. installe **Ansible** depuis les dépôts Debian (repli via un venv Python si le paquet est absent) ;
 4. installe **Gitea** (binaire officiel, utilisateur dédié, SQLite, service systemd) sur le port `3008` ;
-5. clone `infra-reproductible` dans le dossier personnel de l'utilisateur **si le dépôt n'y est pas déjà**.
+5. crée le dépôt `infra-reproductible` dans Gitea via l'API **si `GITEA_TOKEN` est fourni** (sinon à créer dans l'interface web) ;
+6. clone `infra-reproductible` dans le dossier personnel de l'utilisateur **si le dépôt n'y est pas déjà**.
+
+Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>` ou est détecté depuis le jeton (`GITEA_TOKEN`). Le dépôt peut aussi être renommé avec `REPO_NAME`.
 
 ### Variables surchargeables
 
@@ -216,17 +219,46 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 | `GITEA_VERSION` | `1.22.1` | Version du binaire Gitea |
 | `GITEA_USER` | `git` | Utilisateur système de Gitea |
 | `TARGET_USER` | utilisateur `sudo` | Propriétaire du dépôt cloné |
-| `REPO_OWNER` | `edouard` | Propriétaire du dépôt dans Gitea |
-| `REPO_URL` | `http://VM_IP:3008/REPO_OWNER/infra-reproductible.git` | URL du dépôt à cloner |
+| `REPO_OWNER` | aucun (à fournir ou détecté via `GITEA_TOKEN`) | Login du compte Gitea, adaptable |
+| `REPO_NAME` | `infra-reproductible` | Nom du dépôt dans Gitea |
+| `GITEA_TOKEN` | absent | Jeton Gitea (scope `repo`) pour créer le dépôt et détecter le login — à passer sur la ligne de commande, jamais à versionner |
+| `REPO_URL` | `http://VM_IP:3008/REPO_OWNER/REPO_NAME.git` | URL du dépôt à cloner (surcharge explicite) |
 | `REPO_DIR` | `$HOME/infra-reproductible` | Dossier de destination du clone |
 
 L'IP n'est **pas configurée** par le script : elle est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init. Le script la lit uniquement pour construire l'URL de Gitea. L'architecture du binaire Gitea (`amd64` ou `arm64`) est détectée automatiquement avec `dpkg --print-architecture`.
 
-Exemple : `sudo VM_IP=10.15.3.50 REPO_OWNER=edouard GITEA_PORT=3008 ./setup_operateur.sh`.
+Exemple : `sudo REPO_OWNER=mon-login GITEA_PORT=3008 ./setup_operateur.sh`. Ajouter `GITEA_TOKEN=<jeton>` pour que le dépôt soit créé automatiquement via l'API.
 
 ⚠️ À la première visite de Gitea (`http://VM_IP:3008`), compléter l'assistant d'installation puis créer le dépôt `infra-reproductible`. Le fichier `/etc/gitea/app.ini` contient des clés générées localement : ne pas le versionner.
 
 Le résumé affiche l'URL **réellement configurée** dans `app.ini` (et l'IP utilisée par le script), avec un avertissement si elles ne correspondent pas. Si Gitea avait déjà été installé avec une autre IP, sa configuration est conservée : corriger `DOMAIN` et `ROOT_URL` dans `/etc/gitea/app.ini` puis `sudo systemctl restart gitea`, ou supprimer le fichier et relancer le script avec le bon `VM_IP`.
+
+### 7.1 Pousser `infra-reproductible` vers le nouveau Gitea
+
+Le clone local pointe encore vers l'ancien Gitea (`origin`). Une fois le compte créé dans le nouveau Gitea, créer le dépôt `infra-reproductible` **vide** dans l'interface web (`http://IP-VM:3008` → **+** → *New Repository*, sans initialiser de README), puis depuis le clone :
+
+```bash
+cd ~/infra-reproductible
+git status                                   # committer d'abord les éventuelles modifications
+git remote -v                                # origin = ancien Gitea
+
+git remote rename origin ancien-gitea         # garder l'ancien comme sauvegarde
+git remote add origin http://IP-VM:3008/<LOGIN-GITEA>/infra-reproductible.git
+git push -u origin main
+```
+
+Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé dans le nouveau Gitea, même s'il diffère de celui de l'ancien.
+
+Vérification :
+
+```bash
+git remote -v
+git ls-remote origin HEAD
+```
+
+Si le dépôt a été créé avec un README automatique, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
+
+Variante : pour créer le dépôt sans passer par l'interface web, générer un jeton avec le scope `repo` dans Gitea (*Paramètres utilisateur → Applications → Generate New Token*), puis relancer le script avec `sudo GITEA_TOKEN=<jeton> REPO_OWNER=<LOGIN-GITEA> ./setup_operateur.sh`. Le script créera le dépôt via l'API ; le push ci-dessus reste nécessaire pour transférer le code.
 
 ## 8. Suite du pipeline
 

@@ -4,12 +4,14 @@
 #   - Terraform  : dépôt officiel HashiCorp
 #   - Ansible    : paquet Debian (repli venv si indisponible)
 #   - Gitea      : binaire officiel + service systemd + SQLite
+#   - Dépôt infra-reproductible créé via l'API (si GITEA_TOKEN est fourni)
 #   - Clone du dépôt infra-reproductible
 #
-# Usage : sudo ./setup_operateur.sh
+# Usage : sudo REPO_OWNER=<login-gitea> ./setup_operateur.sh
 # Variables surchargeables (environnement) :
 #   VM_IP (détectée automatiquement si absente), GITEA_PORT, GITEA_VERSION,
-#   GITEA_USER, TARGET_USER, REPO_OWNER, REPO_URL, REPO_DIR
+#   GITEA_USER, TARGET_USER, REPO_OWNER, REPO_NAME, REPO_URL, REPO_DIR
+#   GITEA_TOKEN (optionnel) : jeton Gitea pour créer le dépôt et détecter le login.
 # Aucun secret n'est codé en dur : Gitea génère ses clés localement dans /etc/gitea/app.ini.
 # =============================================================================
 
@@ -46,8 +48,8 @@ if [[ -z "${TARGET_HOME}" ]]; then
     TARGET_USER="root"
     TARGET_HOME="/root"
 fi
-REPO_OWNER="${REPO_OWNER:-edouard}"
-REPO_URL="${REPO_URL:-http://${VM_IP}:${GITEA_PORT}/${REPO_OWNER}/infra-reproductible.git}"
+REPO_NAME="${REPO_NAME:-infra-reproductible}"
+REPO_OWNER="${REPO_OWNER:-}"        # login du compte Gitea : à fournir ou détecté via GITEA_TOKEN
 REPO_DIR="${REPO_DIR:-${TARGET_HOME}/infra-reproductible}"
 
 # Architecture du binaire Gitea (amd64 / arm64)
@@ -57,7 +59,7 @@ case "$(dpkg --print-architecture)" in
 esac
 
 # =============================================================================
-section "1/5 - Paquets de base"
+section "1/6 - Paquets de base"
 # =============================================================================
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -66,7 +68,7 @@ apt-get install -y -qq \
     lsb-release unzip git sqlite3 openssl python3 python3-venv
 
 # =============================================================================
-section "2/5 - Terraform"
+section "2/6 - Terraform"
 # =============================================================================
 if command -v terraform >/dev/null 2>&1; then
     log "Terraform déjà installé : $(terraform version | head -1)"
@@ -83,7 +85,7 @@ https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
 fi
 
 # =============================================================================
-section "3/5 - Ansible"
+section "3/6 - Ansible"
 # =============================================================================
 if command -v ansible >/dev/null 2>&1; then
     log "Ansible déjà installé : $(ansible --version | head -1)"
@@ -117,7 +119,7 @@ else
 fi
 
 # =============================================================================
-section "4/5 - Gitea ${GITEA_VERSION}"
+section "4/6 - Gitea ${GITEA_VERSION}"
 # =============================================================================
 if ! id "${GITEA_USER}" >/dev/null 2>&1; then
     log "Création de l'utilisateur '${GITEA_USER}'..."
@@ -224,9 +226,54 @@ systemctl enable --now gitea
 log "Service Gitea démarré et activé au boot."
 
 # =============================================================================
-section "5/5 - Clone du dépôt infra-reproductible"
+section "5/6 - Provisionnement du dépôt ${REPO_NAME} dans Gitea"
 # =============================================================================
-if [[ -d "${REPO_DIR}/.git" ]]; then
+API_BASE="http://127.0.0.1:${GITEA_PORT}/api/v1"
+if [[ -n "${GITEA_TOKEN:-}" ]]; then
+    for _ in {1..15}; do
+        curl -fsS -o /dev/null "${API_BASE}/version" && break
+        sleep 2
+    done
+    api_user="$(curl -fsS -H "Authorization: token ${GITEA_TOKEN}" "${API_BASE}/user" 2>/dev/null || true)"
+    if [[ -n "${api_user}" ]]; then
+        discovered="$(printf '%s' "${api_user}" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("username",""))' 2>/dev/null || true)"
+        if [[ -z "${REPO_OWNER}" && -n "${discovered}" ]]; then
+            REPO_OWNER="${discovered}"
+            log "Login Gitea détecté : ${REPO_OWNER}"
+        fi
+    else
+        warn "API Gitea injoignable ou jeton invalide (assistant d'installation terminé ?)."
+    fi
+    if [[ -n "${REPO_OWNER}" ]]; then
+        if curl -fsS -o /dev/null -H "Authorization: token ${GITEA_TOKEN}" \
+            "${API_BASE}/repos/${REPO_OWNER}/${REPO_NAME}"; then
+            log "Dépôt ${REPO_OWNER}/${REPO_NAME} déjà présent"
+        else
+            payload="$(printf '{"name":"%s","description":"Deploiement Terraform reproductible sur Proxmox","private":false,"auto_init":false}' "${REPO_NAME}")"
+            if curl -fsS -X POST -H "Authorization: token ${GITEA_TOKEN}" \
+                -H 'Content-Type: application/json' -d "${payload}" \
+                "${API_BASE}/user/repos" >/dev/null; then
+                log "Dépôt ${REPO_OWNER}/${REPO_NAME} créé via l'API"
+            else
+                warn "Création via l'API impossible : créer le dépôt '${REPO_NAME}' dans l'interface web."
+            fi
+        fi
+    fi
+else
+    warn "GITEA_TOKEN absent : créer le dépôt '${REPO_NAME}' dans l'interface web puis pousser le code (voir README)."
+fi
+[[ -n "${REPO_OWNER}" ]] || warn "Propriétaire inconnu : relancer avec REPO_OWNER=<login> ou fournir GITEA_TOKEN."
+
+# =============================================================================
+section "6/6 - Clone du dépôt ${REPO_NAME}"
+# =============================================================================
+if [[ -z "${REPO_URL:-}" ]]; then
+    REPO_URL=""
+    [[ -n "${REPO_OWNER}" ]] && REPO_URL="http://${VM_IP}:${GITEA_PORT}/${REPO_OWNER}/${REPO_NAME}.git"
+fi
+if [[ -z "${REPO_URL}" ]]; then
+    warn "Clone ignoré : renseigner REPO_OWNER ou REPO_URL."
+elif [[ -d "${REPO_DIR}/.git" ]]; then
     log "Dépôt déjà présent : ${REPO_DIR}"
 elif [[ -e "${REPO_DIR}" ]]; then
     warn "${REPO_DIR} existe mais n'est pas un dépôt Git : clone ignoré."
@@ -238,7 +285,7 @@ else
     if runuser -u "${TARGET_USER}" -- git clone "${REPO_URL}" "${REPO_DIR}"; then
         log "Dépôt cloné dans ${REPO_DIR} (propriétaire : ${TARGET_USER})"
     else
-        warn "Clone impossible : créer le dépôt 'infra-reproductible' dans Gitea puis relancer :"
+        warn "Clone impossible : créer le dépôt '${REPO_NAME}' dans Gitea puis relancer :"
         warn "  git clone ${REPO_URL} ${REPO_DIR}"
     fi
 fi
@@ -260,7 +307,8 @@ if [[ "${GITEA_ROOT_URL}" != *"${VM_IP}"* ]]; then
 fi
 echo -e "  ${BLUE}➜ Interface Gitea${NC} : ${GITEA_ROOT_URL}"
 echo -e "  ${BLUE}➜ IP utilisée${NC}      : ${VM_IP} (forcer avec VM_IP=<adresse> si besoin)"
-echo -e "  ${YELLOW}ℹ  Première visite${NC} : compléter l'assistant, puis créer le dépôt 'infra-reproductible'."
+echo -e "  ${YELLOW}ℹ  Dépôt Gitea${NC}     : ${REPO_URL:-non défini (fournir REPO_OWNER ou GITEA_TOKEN)}"
+echo -e "  ${YELLOW}ℹ  Première visite${NC} : compléter l'assistant, créer le compte et le dépôt '${REPO_NAME}'."
 echo -e "  ${YELLOW}ℹ  Config Gitea${NC}    : /etc/gitea/app.ini (secrets générés localement, ne pas versionner)"
 echo -e "  ${YELLOW}ℹ  Dépôt local${NC}     : ${REPO_DIR}"
 echo ""
