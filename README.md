@@ -6,13 +6,13 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier | État |
 |-------|----------|---------|------|
-| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer Terraform, Ansible et Gitea | [`operateur/`](./operateur/README.md) | procédure et script disponibles |
+| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer Terraform, Ansible et Gitea | [`operateur/`](./operateur/README.md) | procédure manuelle disponible |
 | **2. Déploiement** | Déployer les VMs sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) | ✅ opérationnel |
 | **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) | dossier créé, playbooks à écrire |
 | **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) | dossier créé, images à écrire |
 
 ```text
-Script d'installation  →  VM opérateur (Terraform + Ansible + Gitea)
+Procédure manuelle     →  VM opérateur (Terraform + Ansible + Gitea)
                                   │
                                   ▼
                         terraform apply  →  VMs sur Proxmox
@@ -24,13 +24,13 @@ Script d'installation  →  VM opérateur (Terraform + Ansible + Gitea)
                   docker build / compose  →  images + conteneurs
 ```
 
-Chaque étape consomme le résultat de la précédente : le script fournit l'environnement de travail, Terraform fournit les VMs à Ansible, Ansible prépare l'hôte qui accueillera les conteneurs.
+Chaque étape consomme le résultat de la précédente : la procédure opérateur fournit l'environnement de travail, Terraform fournit les VMs à Ansible, Ansible prépare l'hôte qui accueillera les conteneurs.
 
 ## Structure du dépôt
 
 ```text
 infra-reproductible/
-├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, script d'installation
+├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, procédure Gitea
 ├── terraform/                # étape 2 : déploiement des VMs sur Proxmox
 │   ├── envs/dev/             # environnement de référence (VM master)
 │   ├── modules/proxmox-vm/   # module réutilisable de création de VM
@@ -55,13 +55,13 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 3. installer Proxmox dans cette VM ;
 4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique).
 
-Ensuite, le script [`setup_operateur.sh`](./operateur/setup_operateur.sh) installe et configure :
+Ensuite, la [procédure manuelle](./operateur/README.md#7-installer-et-configurer-gitea-manuellement) installe et configure :
 
-- **Terraform** pour déployer les VMs ;
-- **Ansible** pour le provisionnement ;
-- **Gitea** pour héberger le code et servir de point de synchronisation.
+- **Terraform** pour déployer les VMs (dépôt officiel HashiCorp) ;
+- **Ansible** pour le provisionnement (paquet Debian) ;
+- **Gitea** pour héberger le code et servir de point de synchronisation (binaire officiel, SQLite, service systemd sur le port `3008`).
 
-Le script est idempotent (rejouable sans casser l'existant), **demande ses paramètres au démarrage** (`INTERACTIVE=0` pour une exécution sans question) et documente les ports, les chemins de configuration et les vérifications post-installation. La procédure recommandée est de **cloner le dépôt en SSH puis de lancer le script depuis le clone** ; le script ne clone que si le dépôt n'est pas déjà présent. Il génère aussi la **clé SSH `ed25519`** attendue par Terraform dans `~/.ssh/id_ed25519`. Le login Gitea est adaptable (`REPO_OWNER`, ou détection via `GITEA_TOKEN`) et la procédure de **poussage du dépôt vers le nouveau Gitea** est décrite dans [`operateur/README.md`](./operateur/README.md#71-pousser-infra-reproductible-vers-le-nouveau-gitea).
+Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure couvre aussi la **génération de la clé SSH `ed25519`** attendue par Terraform dans `~/.ssh/id_ed25519`, la première configuration de Gitea dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 7.5](./operateur/README.md#75-pousser-infra-reproductible-vers-le-nouveau-gitea)).
 
 ## Étape 2 — Déploiement Terraform
 
@@ -110,7 +110,7 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 
 ## État d'avancement
 
-- ✅ Étape 1 : procédure documentée dans `operateur/` et script `setup_operateur.sh` disponibles.
+- ✅ Étape 1 : procédure manuelle documentée dans `operateur/` (plus de script d'installation).
 - ✅ Étape 2 : environnement Terraform opérationnel et testé.
 - ⬜ Étapes 3 et 4 : dossiers créés, contenu à écrire.
 

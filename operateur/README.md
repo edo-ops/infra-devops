@@ -2,7 +2,7 @@
 
 Ce dossier documente la **première étape du pipeline DevOps** : préparer une machine « opérateur » hébergeant Proxmox, puis créer dans Proxmox le template Debian 12 `VMID 9000` utilisé par le module Terraform [`proxmox-vm`](../terraform/modules/proxmox-vm/README.md).
 
-> Cette page décrit la préparation en amont (Workstation, Proxmox, template `9000`). L'installation de Terraform, Ansible et Gitea sur la VM opérateur est assurée par [`setup_operateur.sh`](./setup_operateur.sh), décrit en section 7.
+> Cette page décrit la préparation en amont (Workstation, Proxmox, template `9000`). L'installation de Terraform, Ansible et Gitea sur la VM opérateur est désormais **manuelle** et décrite en section 7. Il n'y a plus de script d'installation.
 
 ## Prérequis sur la machine physique
 
@@ -169,89 +169,225 @@ qm template 9000
 
 La VM 9000 devient un template Proxmox : elle n'est plus démarrable directement, mais sert de base aux nouveaux clones. C'est ce template que référence `template_vm_id = 9000` dans [`terraform/envs/dev/terraform.tfvars.example`](../terraform/envs/dev/terraform.tfvars.example).
 
-## 7. Script d'installation de la VM opérateur
+## 7. Installer et configurer Gitea manuellement
+
+### 7.1 Cloner la VM opérateur
 
 Une fois le template créé, en cloner une VM opérateur (VMID libre à choisir) :
 
 ```bash
 qm clone 9000 <VMID-OPERATEUR> --name operateur
-qm disk resize <VMID-OPERATEUR> scsi0 40G                # VM arrêtée : agrandissement du disque à 40 Go
+qm disk resize <VMID-OPERATEUR> scsi0 40G                # VM arrêtée : disque agrandi à 40 Go
 qm set <VMID-OPERATEUR> --ipconfig0 ip=IP-OPERATEUR/24,gw=PASSERELLE-NAT
 qm start <VMID-OPERATEUR>
 ```
 
-Le clone hérite du disque du template : on l'agrandit à **40 Go** avant le démarrage (la commande `qm disk resize` exige une VM arrêtée).
+Le clone hérite du disque du template : on l'agrandit à **40 Go** avant le démarrage (`qm disk resize` exige une VM arrêtée).
 
-Se connecter ensuite à la VM en SSH, **cloner le dépôt**, puis lancer le script depuis le clone :
+Se connecter ensuite à la VM en SSH :
 
 ```bash
 ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
-sudo apt update && sudo apt install -y git       # git est nécessaire pour cloner
-
-git clone http://10.15.3.100:3008/edouard/infra-reproductible ~/infra-reproductible
-cd ~/infra-reproductible/operateur
-sudo ./setup_operateur.sh
 ```
 
-Le clone vient de `http://10.15.3.100:3008/edouard/infra-reproductible`. Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git (`100755`), donc il se lance directement.
+L'IP est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init : elle n'est pas configurée ici.
 
-Si le compte du **nouveau** Gitea a un autre nom, ajouter `REPO_OWNER=<login>` à la commande du script (voir le tableau des variables plus bas) : `sudo REPO_OWNER=<login> ./setup_operateur.sh`.
+### 7.2 Installer les prérequis (Terraform et Ansible)
 
-Au démarrage, le script **demande les paramètres** (IP, ports/versions, utilisateurs, dépôt, mode d'installation d'Ansible, chemin de la clé SSH…). Une simple touche `Entrée` garde la valeur proposée entre crochets. Toute variable déjà définie dans l'environnement n'est pas demandée, et `sudo INTERACTIVE=0 ./setup_operateur.sh` lance l'installation sans aucune question.
-
-Le clone est fait **avant** le script : on travaille directement sur le code versionné. Le script détecte que `~/infra-reproductible` existe déjà et n'y touche pas ; son étape de clone sert uniquement de repli si le dépôt n'était pas présent.
-
-Si aucun Gitea n'est encore accessible pour faire le clone, copier le seul dossier `operateur/` sur la VM (`scp -r operateur debian@IP-OPERATEUR:~/`), puis lancer le script : il installera Gitea et tentera le clone à la fin.
-
-Le script est **idempotent** : il conserve les configurations existantes (`/etc/gitea/app.ini`, `/etc/ansible/ansible.cfg`), ne réinstalle que ce qui manque et peut être relancé sans casser l'installation. Il :
-
-1. installe les paquets de base ;
-2. installe **Terraform** depuis le dépôt officiel HashiCorp ;
-3. installe **Ansible** depuis les dépôts Debian (repli via un venv Python si le paquet est absent) ;
-4. installe **Gitea** (binaire officiel, utilisateur dédié, SQLite, service systemd) sur le port `3008` ;
-5. crée le dépôt `infra-reproductible` dans Gitea via l'API **si `GITEA_TOKEN` est fourni** (sinon à créer dans l'interface web) ;
-6. clone `infra-reproductible` dans le dossier personnel de l'utilisateur **si le dépôt n'y est pas déjà** ;
-7. **génère la paire de clés SSH `ed25519`** utilisée par Terraform pour injecter la clé publique dans les VMs via cloud-init.
-
-Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>` ou est détecté depuis le jeton (`GITEA_TOKEN`). Le dépôt peut aussi être renommé avec `REPO_NAME`. Terraform peut être épinglé à une version précise (`TERRAFORM_VERSION`) et Ansible installé par `apt` ou dans un venv (`ANSIBLE_MODE`).
-
-### Variables surchargeables
-
-| Variable | Défaut | Rôle |
-|----------|--------|------|
-| `VM_IP` | détectée via la route par défaut (`ip route get`), repli `hostname -I` | IP utilisée comme domaine Gitea (à forcer si la VM est derrière NAT ou redirection de port) |
-| `GITEA_PORT` | `3008` | Port HTTP de Gitea |
-| `GITEA_VERSION` | `1.22.1` | Version du binaire Gitea |
-| `GITEA_USER` | `git` | Utilisateur système de Gitea |
-| `TARGET_USER` | utilisateur `sudo` | Propriétaire du dépôt cloné |
-| `REPO_OWNER` | aucun (à fournir ou détecté via `GITEA_TOKEN`) | Login du compte Gitea, adaptable |
-| `REPO_NAME` | `infra-reproductible` | Nom du dépôt dans Gitea |
-| `GITEA_TOKEN` | absent | Jeton Gitea (scope `repo`) pour créer le dépôt et détecter le login — à passer sur la ligne de commande, jamais à versionner |
-| `REPO_URL` | `http://VM_IP:3008/REPO_OWNER/REPO_NAME.git` | URL du dépôt à cloner (surcharge explicite) |
-| `REPO_DIR` | `$HOME/infra-reproductible` | Dossier de destination du clone |
-| `TERRAFORM_VERSION` | vide (dernière version via le dépôt HashiCorp) | Version exacte de Terraform à télécharger |
-| `ANSIBLE_MODE` | `apt` | `apt` (paquet Debian) ou `venv` (pip dans `/opt/ansible-venv`) |
-| `ANSIBLE_VERSION` | vide (dernière) | Version d'Ansible à installer dans le venv |
-| `ANSIBLE_INVENTORY` | `/etc/ansible/hosts` | Inventaire écrit dans `ansible.cfg` |
-| `ANSIBLE_HOST_KEY_CHECKING` | `False` | Paramètre `host_key_checking` de `ansible.cfg` |
-| `SSH_KEY_PATH` | `$HOME/.ssh/id_ed25519` | Clé privée générée pour Terraform (jamais versionnée) |
-| `SSH_KEY_COMMENT` | `operateur-terraform` | Commentaire de la clé publique |
-| `INTERACTIVE` | `1` | `0` : aucune question, valeurs par défaut |
-
-L'IP n'est **pas configurée** par le script : elle est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init. Le script la lit uniquement pour construire l'URL de Gitea. L'architecture des binaires (`amd64` ou `arm64`) est détectée automatiquement avec `dpkg --print-architecture`.
-
-Exemple : `sudo REPO_OWNER=mon-login GITEA_PORT=3008 ./setup_operateur.sh`. Ajouter `GITEA_TOKEN=<jeton>` pour que le dépôt soit créé automatiquement via l'API.
-
-⚠️ À la première visite de Gitea (`http://VM_IP:3008`), compléter l'assistant d'installation puis créer le dépôt `infra-reproductible`. Le fichier `/etc/gitea/app.ini` contient des clés générées localement : ne pas le versionner.
-
-Le résumé affiche l'URL **réellement configurée** dans `app.ini` (et l'IP utilisée par le script), avec un avertissement si elles ne correspondent pas. Si Gitea avait déjà été installé avec une autre IP, sa configuration est conservée : corriger `DOMAIN` et `ROOT_URL` dans `/etc/gitea/app.ini` puis `sudo systemctl restart gitea`, ou supprimer le fichier et relancer le script avec le bon `VM_IP`.
-
-### 7.1 Pousser `infra-reproductible` vers le nouveau Gitea
-
-Le clone local pointe encore vers l'ancien Gitea (`origin`). Une fois le compte créé dans le nouveau Gitea, créer le dépôt `infra-reproductible` **vide** dans l'interface web (`http://IP-VM:3008` → **+** → *New Repository*, sans initialiser de README), puis depuis le clone :
+Toujours en session `debian`, passer en root pour les installations :
 
 ```bash
+sudo -i
+apt update
+apt install -y git curl wget unzip python3 python3-venv openssl ca-certificates gnupg lsb-release
+```
+
+**Terraform** (dépôt officiel HashiCorp) :
+
+```bash
+wget -qO- https://apt.releases.hashicorp.com/gpg \
+  | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
+https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
+  > /etc/apt/sources.list.d/hashicorp.list
+apt update && apt install -y terraform
+terraform version
+```
+
+**Ansible** (paquet Debian) :
+
+```bash
+apt install -y ansible
+ansible --version
+```
+
+Configuration Ansible minimale :
+
+```bash
+mkdir -p /etc/ansible
+touch /etc/ansible/hosts
+cat > /etc/ansible/ansible.cfg <<'EOF'
+[defaults]
+inventory           = /etc/ansible/hosts
+host_key_checking   = False
+retry_files_enabled = False
+stdout_callback     = yaml
+
+[ssh_connection]
+pipelining = True
+EOF
+```
+
+### 7.3 Installer Gitea (binaire officiel, SQLite, systemd)
+
+Rester dans le shell root. Renseigner d'abord les valeurs locales :
+
+```bash
+VM_IP="$(ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1 || hostname -I | awk '{print $1}')"
+echo "IP utilisée pour Gitea : $VM_IP"
+
+GITEA_PORT=3008
+GITEA_VERSION=1.22.1
+GITEA_USER=git
+GITEA_HOME=/home/git
+GITEA_ARCH="$(dpkg --print-architecture)"   # amd64 ou arm64
+```
+
+Créer l'utilisateur système et les répertoires :
+
+```bash
+adduser --system --shell /bin/bash --gecos 'Gitea' \
+        --group --disabled-password --home "$GITEA_HOME" "$GITEA_USER"
+
+mkdir -p /opt/gitea /var/lib/gitea/{custom,data,log} /etc/gitea
+chown -R "$GITEA_USER":"$GITEA_USER" /var/lib/gitea /etc/gitea /opt/gitea
+chmod 750 /etc/gitea
+```
+
+Télécharger le binaire :
+
+```bash
+wget -qO /tmp/gitea \
+  "https://dl.gitea.com/gitea/${GITEA_VERSION}/gitea-${GITEA_VERSION}-linux-${GITEA_ARCH}"
+install -m 0755 /tmp/gitea /usr/local/bin/gitea
+rm -f /tmp/gitea
+gitea --version
+```
+
+Écrire la configuration. **Le fichier `/etc/gitea/app.ini` contient des secrets générés localement : ne jamais le versionner.** Si le fichier existe déjà, ne pas l'écraser (sa configuration est conservée).
+
+```bash
+if [ ! -f /etc/gitea/app.ini ]; then
+cat > /etc/gitea/app.ini <<EOF
+APP_NAME = Gitea - DevOps Lab
+RUN_USER = ${GITEA_USER}
+RUN_MODE = prod
+
+[server]
+DOMAIN           = ${VM_IP}
+HTTP_PORT        = ${GITEA_PORT}
+ROOT_URL         = http://${VM_IP}:${GITEA_PORT}/
+DISABLE_SSH      = false
+SSH_PORT         = 22
+SSH_LISTEN_PORT  = 22
+OFFLINE_MODE     = false
+
+[database]
+DB_TYPE  = sqlite3
+PATH     = /var/lib/gitea/data/gitea.db
+
+[repository]
+ROOT = /var/lib/gitea/data/repositories
+
+[log]
+MODE      = file
+LEVEL     = Info
+ROOT_PATH = /var/lib/gitea/log
+
+[security]
+INSTALL_LOCK   = false
+SECRET_KEY     = $(openssl rand -hex 32)
+INTERNAL_TOKEN = $(openssl rand -hex 32)
+
+[service]
+DISABLE_REGISTRATION              = false
+REQUIRE_SIGNIN_VIEW               = false
+REGISTER_EMAIL_CONFIRM            = false
+ENABLE_NOTIFY_MAIL                = false
+ALLOW_ONLY_EXTERNAL_REGISTRATION  = false
+ENABLE_CAPTCHA                    = false
+DEFAULT_KEEP_EMAIL_PRIVATE        = false
+DEFAULT_ALLOW_CREATE_ORGANIZATION = true
+DEFAULT_ENABLE_TIMETRACKING       = true
+
+[mailer]
+ENABLED = false
+
+[session]
+PROVIDER = file
+
+[picture]
+DISABLE_GRAVATAR = true
+EOF
+chown "$GITEA_USER":"$GITEA_USER" /etc/gitea/app.ini
+chmod 640 /etc/gitea/app.ini
+fi
+```
+
+Créer le service systemd et démarrer Gitea :
+
+```bash
+cat > /etc/systemd/system/gitea.service <<EOF
+[Unit]
+Description=Gitea (Git with a cup of tea)
+After=network.target
+
+[Service]
+RestartSec=2s
+Type=simple
+User=${GITEA_USER}
+Group=${GITEA_USER}
+WorkingDirectory=/var/lib/gitea/
+ExecStart=/usr/local/bin/gitea web --config /etc/gitea/app.ini
+Restart=always
+Environment=USER=${GITEA_USER} HOME=${GITEA_HOME} GITEA_WORK_DIR=/var/lib/gitea
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now gitea
+systemctl status gitea --no-pager
+```
+
+Vérification : `curl -I http://127.0.0.1:3008/` doit répondre. Si Gitea avait été installé avec une autre IP, corriger `DOMAIN` et `ROOT_URL` dans `/etc/gitea/app.ini`, puis `sudo systemctl restart gitea`.
+
+### 7.4 Première configuration dans l'interface web
+
+Ouvrir `http://IP-OPERATEUR:3008` depuis un navigateur :
+
+1. compléter l'assistant d'installation (la base SQLite est déjà déclarée dans `app.ini`) ;
+2. créer le compte administrateur — son login servira de `<LOGIN-GITEA>` ci-dessous ;
+3. créer le dépôt **`infra-reproductible`** vide (sans README automatique) dans ce compte.
+
+Le mot de passe et le login du compte Gitea ne sont jamais à mettre dans le dépôt.
+
+Revenir ensuite à la session `debian` :
+
+```bash
+exit    # quitter le shell root
+```
+
+### 7.5 Pousser `infra-reproductible` vers le nouveau Gitea
+
+Cloner d'abord le dépôt depuis l'ancien Gitea, puis rediriger `origin` vers le nouveau :
+
+```bash
+sudo apt install -y git
+git clone http://10.15.3.100:3008/edouard/infra-reproductible ~/infra-reproductible
 cd ~/infra-reproductible
+
 git status                                   # committer d'abord les éventuelles modifications
 git remote -v                                # origin = ancien Gitea
 
@@ -260,7 +396,7 @@ git remote add origin http://IP-VM:3008/<LOGIN-GITEA>/infra-reproductible.git
 git push -u origin main
 ```
 
-Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé dans le nouveau Gitea, même s'il diffère de celui de l'ancien.
+Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 7.4, même s'il diffère de celui de l'ancien (`edouard`).
 
 Vérification :
 
@@ -271,23 +407,25 @@ git ls-remote origin HEAD
 
 Si le dépôt a été créé avec un README automatique, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
 
-Variante : pour créer le dépôt sans passer par l'interface web, générer un jeton avec le scope `repo` dans Gitea (*Paramètres utilisateur → Applications → Generate New Token*), puis relancer le script avec `sudo GITEA_TOKEN=<jeton> REPO_OWNER=<LOGIN-GITEA> ./setup_operateur.sh`. Le script créera le dépôt via l'API ; le push ci-dessus reste nécessaire pour transférer le code.
+### 7.6 Clé SSH pour Terraform
 
-### 7.2 Clé SSH pour Terraform
-
-Le script crée (s'il n'existe pas) une paire de clés `ed25519` dans `~/.ssh/id_ed25519` avec les droits `600`, et ajoute la clé publique dans `~/.ssh/authorized_keys`. C'est cette clé publique que Terraform injecte dans les VMs déployées via cloud-init : sans elle, le `terraform apply` échoue ou les VMs ne sont pas accessibles en SSH.
+Terraform injecte une clé publique dans les VMs via cloud-init. Générer la paire `ed25519` depuis la session `debian` (chemin attendu par défaut par `variables.tf`) :
 
 ```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -N '' -C 'operateur-terraform' -f ~/.ssh/id_ed25519
+cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
 cat ~/.ssh/id_ed25519.pub
 ```
 
-Le fichier [`terraform/envs/dev/variables.tf`](../terraform/envs/dev/variables.tf) utilise par défaut `admin_ssh_public_key_path = "~/.ssh/id_ed25519.pub"` : avec le chemin par défaut, **rien à changer dans `terraform.tfvars`**. Si la clé a été générée ailleurs (question `SSH_KEY_PATH`), ajouter dans `terraform.tfvars` :
+Le fichier [`terraform/envs/dev/variables.tf`](../terraform/envs/dev/variables.tf) utilise par défaut `admin_ssh_public_key_path = "~/.ssh/id_ed25519.pub"` : avec ce chemin, **rien à changer dans `terraform.tfvars`**. Si la clé est générée ailleurs, ajouter dans `terraform.tfvars` :
 
 ```hcl
 admin_ssh_public_key_path = "/chemin/vers/ma_cle.pub"
 ```
 
-La **clé privée ne doit jamais être versionnée** ni copiée dans le dépôt : elle reste dans `~/.ssh` de la VM opératrice. Pour une réinstallation, le script conserve la clé existante (idempotence).
+La **clé privée ne doit jamais être versionnée** ni copiée dans le dépôt : elle reste dans `~/.ssh` de la VM opératrice.
 
 ## 8. Suite du pipeline
 
