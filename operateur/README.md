@@ -188,12 +188,12 @@ Se connecter ensuite à la VM en SSH, **cloner le dépôt**, puis lancer le scri
 ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
 sudo apt update && sudo apt install -y git       # git est nécessaire pour cloner
 
-git clone http://10.15.3.100:3008/edouard/infra-reproductible.git ~/infra-reproductible
+git clone http://10.15.3.100:3008/edouard/infra-reproductible ~/infra-reproductible
 cd ~/infra-reproductible/operateur
 sudo ./setup_operateur.sh
 ```
 
-Le clone vient du Gitea existant à `http://10.15.3.100:3008` (compte `edouard`). Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git (`100755`), donc il se lance directement.
+Le clone vient de `http://10.15.3.100:3008/edouard/infra-reproductible`. Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git (`100755`), donc il se lance directement.
 
 Si le compte du **nouveau** Gitea a un autre nom, ajouter `REPO_OWNER=<login>` à la commande du script (voir le tableau des variables plus bas) : `sudo REPO_OWNER=<login> ./setup_operateur.sh`.
 
