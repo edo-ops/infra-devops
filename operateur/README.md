@@ -97,7 +97,7 @@ mkdir -p ~/.ssh
 ssh-keygen -t ed25519 -C "devops@proxmox" -f ~/.ssh/devops_key
 ```
 
-Récupérer le fichier `devops_key` depuis le shell de Proxmox avec MobaXterm (la **clé privée** servira à se connecter en SSH ; ne pas la versionner).
+Connectez-vous en SSH à Proxmox avec MobaXterm et le compte `root`, puis récupérez la clé dans le dossier `.ssh`. Vous pourrez l'utiliser pour vous connecter aux VMs avec l'utilisateur `debian`.
 
 ```bash
 qm set 9000 --sshkey ~/.ssh/devops_key.pub
