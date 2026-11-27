@@ -15,7 +15,7 @@ Le clone complet du template apporte son disque `scsi0` ; cloud-init configure l
 ## 1. Configuration
 
 ```bash
-cd /home/debian/infra-reproductible/envs/dev
+cd /home/debian/infra-reproductible/terraform/envs/dev
 cp terraform.tfvars.example terraform.tfvars   # puis adapter à la cible
 ```
 
@@ -75,7 +75,7 @@ Si `started = false`, démarrer manuellement avec `qm start 3010`, ou passer `st
 
 ## 4. Reproduire sur un autre Proxmox
 
-1. Cloner ce dépôt : `git clone http://10.15.3.100:3008/edouard/infra-reproductible.git`.
+1. Cloner ce dépôt et se placer dans l'environnement : `git clone http://10.15.3.100:3008/edouard/infra-reproductible.git && cd infra-reproductible/terraform/envs/dev`.
 2. Copier `terraform.tfvars.example` en `terraform.tfvars` et adapter **toutes** les valeurs : endpoint, TLS, nœud, template, VMID, IP/masque, gateway, DNS, bridge, VLAN, CPU/RAM, démarrage et clé publique.
 3. Vérifier sur la cible que le template existe, que le VMID et l'IP sont libres.
 4. Exporter les deux secrets via `TF_VAR_*`.
