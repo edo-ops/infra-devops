@@ -69,17 +69,18 @@ C'est la seule étape déjà implémentée. Le dossier `terraform/` contient un 
 
 ```bash
 cd infra-reproductible/terraform/envs/dev
-source ~/.config/infra-reproductible/terraform.env   # généré par setup_operateur.sh
-# ou, sans le script : cp terraform.tfvars.example terraform.tfvars && exporter les 2 secrets ci-dessous
+cp terraform.tfvars.example terraform.tfvars   # puis éditer selon la cible
+export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
+export TF_VAR_admin_password='<mot de passe cloud-init>'
 
 terraform init
 terraform validate
-terraform plan -input=false
+terraform plan
 terraform apply
-terraform output vms
+terraform output
 ```
 
-`terraform.tfvars` est généré par le script avec une entrée par VM (1 à 5) et les réglages Proxmox ; toutes les variables non sensibles ont un défaut, donc **aucune question n'est reposée**. Avec la configuration d'exemple : `master` (VMID `3010`, `10.15.3.10/24`). Voir le [README Terraform](./terraform/README.md) et celui de l'[environnement dev](./terraform/envs/dev/README.md).
+Avec la configuration d'exemple : `master` (VMID `3010`, `10.15.3.10/24`). Voir le [README Terraform](./terraform/README.md) et celui de l'[environnement dev](./terraform/envs/dev/README.md).
 
 ## Étape 3 — Provisionnement Ansible
 

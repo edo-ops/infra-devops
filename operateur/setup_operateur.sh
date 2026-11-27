@@ -571,6 +571,5 @@ echo -e "  ${GREEN}➜ VMs à déployer${NC}   : ${VM_COUNT} (IDs : $(for ((i = 
 echo -e "  ${YELLOW}ℹ  tfvars${NC}           : ${TFVARS_FILE}"
 echo -e "  ${YELLOW}ℹ  Inventaire Ansible${NC} : ${HOSTS_FILE}"
 echo -e "  ${YELLOW}ℹ  Secrets${NC}          : source ${SECRETS_FILE} avant terraform"
-echo -e "  ${GREEN}➜ Déploiement${NC}      : cd ${TFVARS_FILE%/*} && source ${SECRETS_FILE} && terraform init && terraform plan -input=false"
 echo ""
 log "Installation terminée."

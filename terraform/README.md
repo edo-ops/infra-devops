@@ -24,12 +24,12 @@ export TF_VAR_admin_password='<mot de passe cloud-init>'
 
 terraform init
 terraform validate
-terraform plan -input=false
+terraform plan
 terraform apply
 terraform output vms
 ```
 
-`-input=false` : toutes les valeurs non sensibles ont un défaut (et les réponses du script sont dans `terraform.tfvars`), donc Terraform ne demande que les secrets s'ils n'ont pas été exportés/sourcés. Le déploiement crée une à cinq VMs clonées depuis le template, avec IP statique, utilisateur `debian`, clé SSH et disque redimensionné. Chaque VM définit son propre VMID, nom, IP/masque, passerelle, DNS, CPU, RAM et taille de disque dans le bloc `vms`.
+Le déploiement crée une à cinq VMs clonées depuis le template, avec IP statique, utilisateur `debian`, clé SSH et disque redimensionné. Chaque VM définit son propre VMID, nom, IP/masque, passerelle, DNS, CPU, RAM et taille de disque dans le bloc `vms`.
 
 ## Structure
 

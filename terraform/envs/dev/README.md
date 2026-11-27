@@ -47,7 +47,7 @@ Chaque élément de `vms` :
 }
 ```
 
-Les variables sont validées par Terraform (VMID positif et unique, IPv4 avec masque, VLAN 0-4094, etc.). Le format historique (variables `vm_name`, `vm_id`, `ip_address`, `cores`, `memory_mb`, `gateway`, `dns_servers`) reste accepté lorsque `vms` est vide. **Toutes ces variables ont désormais une valeur par défaut** : `terraform plan` ne repose aucune question sur des valeurs déjà saisies dans le script. Seuls les deux secrets ci-dessous restent obligatoires.
+Les variables sont validées par Terraform (VMID positif et unique, IPv4 avec masque, VLAN 0-4094, etc.). Le format historique (variables `vm_name`, `vm_id`, `ip_address`, `cores`, `memory_mb`, `gateway`, `dns_servers`) reste accepté lorsque `vms` est vide.
 
 Secrets — jamais dans `terraform.tfvars` ni dans un fichier versionné. Le script les écrit dans `~/.config/infra-reproductible/terraform.env` (droits `600`) :
 
@@ -63,12 +63,10 @@ export TF_VAR_admin_password='<mot de passe cloud-init>'
 ```bash
 terraform init
 terraform validate
-terraform plan -input=false -out=tfplan
+terraform plan -out=tfplan
 terraform apply tfplan
 terraform output vms
 ```
-
-`-input=false` transforme une éventuelle question en erreur explicite : si Terraform réclame une variable, c'est que `terraform.tfvars` n'est pas dans ce répertoire ou que le fichier de secrets n'a pas été sourcé. Avec les fichiers générés par le script, aucune question n'est posée.
 
 Sortie attendue avec l'exemple : une map indexée par nom, contenant `vm_id`, `name` et `ip_address` pour chaque VM. Les sorties historiques `vm_id`, `vm_name` et `vm_ip_address` renvoient la première VM.
 
