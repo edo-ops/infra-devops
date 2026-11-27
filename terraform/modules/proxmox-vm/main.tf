@@ -19,19 +19,6 @@ resource "proxmox_virtual_environment_vm" "this" {
     dedicated = var.memory_mb
   }
 
-  # Le clone hérite de scsi0 ; on ne redéclare le disque que pour en fixer la taille.
-  dynamic "disk" {
-    for_each = var.disk_size_gb > 0 ? [1] : []
-    content {
-      interface    = "scsi0"
-      datastore_id = var.disk_datastore_id
-      size         = var.disk_size_gb
-      discard      = "ignore"
-      cache        = "none"
-      aio          = "io_uring"
-    }
-  }
-
   network_device {
     bridge  = var.bridge
     vlan_id = var.vlan_id

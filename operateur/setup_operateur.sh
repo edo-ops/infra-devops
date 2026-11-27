@@ -13,12 +13,7 @@
 #   VM_IP, GITEA_PORT, GITEA_VERSION, GITEA_USER, TARGET_USER,
 #   REPO_OWNER, REPO_NAME, REPO_URL, REPO_DIR, GITEA_TOKEN,
 #   TERRAFORM_VERSION, ANSIBLE_MODE, ANSIBLE_VERSION, ANSIBLE_INVENTORY,
-#   ANSIBLE_HOST_KEY_CHECKING, SSH_KEY_PATH, SSH_KEY_COMMENT,
-#   PROXMOX_HOST, PROXMOX_API_PORT, PROXMOX_INSECURE, PROXMOX_NODE,
-#   TEMPLATE_VM_ID, BRIDGE, VLAN_ID, DISK_DATASTORE, ADMIN_USER,
-#   STARTED, ON_BOOT, PROXMOX_API_TOKEN, ADMIN_PASSWORD, VM_COUNT,
-#   VM_ID_1..5, VM_NAME_1..5, VM_IP_1..5, VM_GATEWAY_1..5,
-#   VM_DNS_1..5, VM_CORES_1..5, VM_MEMORY_1..5, VM_DISK_1..5
+#   ANSIBLE_HOST_KEY_CHECKING, SSH_KEY_PATH, SSH_KEY_COMMENT
 # GITEA_TOKEN reste secret : le passer sur la ligne de commande, jamais à versionner.
 # Aucun secret n'est codé en dur : Gitea génère ses clés dans /etc/gitea/app.ini
 # et la clé SSH est générée localement dans le_home_de_l'utilisateur/.ssh.
@@ -46,22 +41,6 @@ ask() {
         printf -v "${name}" '%s' "${default}"
     fi
 }
-
-# ask_secret NOM Libellé : saisie masquée, valeur non affichée ni enregistrée dans le dépôt.
-ask_secret() {
-    local name="$1" label="$2" value=""
-    [[ -n "${!name:-}" ]] && return 0
-    if [[ "${INTERACTIVE:-1}" == "1" && -t 0 ]]; then
-        read -r -s -p "${label} (saisie masquée) : " value || true
-        echo ""
-        printf -v "${name}" '%s' "${value}"
-    else
-        printf -v "${name}" '%s' ""
-    fi
-}
-
-# v NOM : lit une variable dont le nom est construit dynamiquement (VM_ID_1, ...).
-v() { local name="$1"; printf '%s' "${!name}"; }
 
 section "Paramètres ( Entrée = valeur par défaut )"
 
@@ -102,35 +81,6 @@ DEFAULT_SSH_KEY="${TARGET_HOME}/.ssh/id_ed25519"
 ask SSH_KEY_PATH "${DEFAULT_SSH_KEY}" "Chemin de la clé privée SSH pour Terraform"
 ask SSH_KEY_COMMENT "operateur-terraform" "Commentaire de la clé SSH"
 
-# --- Paramètres généraux Terraform / Proxmox ---
-ask PROXMOX_HOST "10.15.1.200" "IP ou hôte Proxmox"
-ask PROXMOX_API_PORT "8006" "Port HTTPS de l'API Proxmox"
-ask PROXMOX_INSECURE "true" "Accepter le certificat auto-signé (true/false)"
-ask PROXMOX_NODE "labo" "Nom du nœud Proxmox"
-ask TEMPLATE_VM_ID "9000" "VMID du template Debian 12"
-ask BRIDGE "vmbr1" "Bridge Proxmox"
-ask VLAN_ID "3" "VLAN Proxmox (0 si aucun)"
-ask DISK_DATASTORE "local-lvm" "Datastore des disques scsi0"
-ask ADMIN_USER "debian" "Utilisateur cloud-init des VMs"
-ask STARTED "false" "Démarrer les VMs juste après création (true/false)"
-ask ON_BOOT "true" "Démarrer les VMs au boot de Proxmox (true/false)"
-ask_secret PROXMOX_API_TOKEN "Token API Proxmox (root@pam!user=secret)"
-ask_secret ADMIN_PASSWORD "Mot de passe cloud-init des VMs"
-ask VM_COUNT "1" "Nombre de VMs à déployer (1 à 5)"
-[[ "${VM_COUNT}" =~ ^[0-9]+$ ]] && (( VM_COUNT >= 1 && VM_COUNT <= 5 )) || \
-    error "VM_COUNT doit être compris entre 1 et 5."
-
-for ((i = 1; i <= VM_COUNT; i++)); do
-    ask "VM_ID_${i}" "$((3010 + i))" "VM ${i}/${VM_COUNT} - VMID Proxmox"
-    ask "VM_NAME_${i}" "vm-${i}" "VM ${i}/${VM_COUNT} - nom"
-    ask "VM_IP_${i}" "10.15.3.$((9 + i))/24" "VM ${i}/${VM_COUNT} - IP avec masque"
-    ask "VM_GATEWAY_${i}" "10.15.3.254" "VM ${i}/${VM_COUNT} - passerelle"
-    ask "VM_DNS_${i}" "10.15.3.254" "VM ${i}/${VM_COUNT} - DNS (séparés par des espaces)"
-    ask "VM_CORES_${i}" "2" "VM ${i}/${VM_COUNT} - vCPU"
-    ask "VM_MEMORY_${i}" "4096" "VM ${i}/${VM_COUNT} - RAM en Mo"
-    ask "VM_DISK_${i}" "40" "VM ${i}/${VM_COUNT} - taille du disque en Go"
-done
-
 [[ "${GITEA_PORT}" =~ ^[0-9]+$ ]] || error "GITEA_PORT doit être un nombre."
 [[ "${ANSIBLE_MODE}" == "apt" || "${ANSIBLE_MODE}" == "venv" ]] || error "ANSIBLE_MODE doit être 'apt' ou 'venv'."
 case "${ANSIBLE_HOST_KEY_CHECKING,,}" in
@@ -139,30 +89,6 @@ case "${ANSIBLE_HOST_KEY_CHECKING,,}" in
 esac
 SSH_KEY_PATH="${SSH_KEY_PATH/#\~/${TARGET_HOME}}"
 SSH_KEY_PUB="${SSH_KEY_PATH}.pub"
-
-[[ "${PROXMOX_API_PORT}" =~ ^[0-9]+$ ]] || error "PROXMOX_API_PORT doit être un nombre."
-[[ "${TEMPLATE_VM_ID}" =~ ^[0-9]+$ ]] || error "TEMPLATE_VM_ID doit être un nombre."
-[[ "${VLAN_ID}" =~ ^[0-9]+$ ]] && (( VLAN_ID >= 0 && VLAN_ID <= 4094 )) || \
-    error "VLAN_ID doit être compris entre 0 et 4094."
-for b in PROXMOX_INSECURE STARTED ON_BOOT; do
-    bval="${!b,,}"
-    [[ "${bval}" == "true" || "${bval}" == "false" ]] || error "${b} doit être true ou false."
-    printf -v "${b}" '%s' "${bval}"
-done
-
-declare -A SEEN_VM_IDS=()
-for ((i = 1; i <= VM_COUNT; i++)); do
-    id="$(v "VM_ID_${i}")"
-    [[ "${id}" =~ ^[0-9]+$ ]] && (( id > 0 )) || error "VM_ID_${i} doit être un entier positif."
-    [[ -z "${SEEN_VM_IDS[${id}]+x}" ]] || error "VMID ${id} utilisé plusieurs fois."
-    SEEN_VM_IDS["${id}"]=1
-    [[ "$(v "VM_IP_${i}")" == */* ]] || error "VM_IP_${i} doit inclure le masque (ex : 10.15.3.10/24)."
-    for field in CORES MEMORY DISK; do
-        val="$(v "VM_${field}_${i}")"
-        [[ "${val}" =~ ^[0-9]+$ ]] && (( val > 0 )) || error "VM_${field}_${i} doit être un entier positif."
-    done
-    (( $(v "VM_MEMORY_${i}") >= 512 )) || error "VM_MEMORY_${i} doit être au moins 512 Mo."
-done
 
 GITEA_HOME="/home/${GITEA_USER}"
 GITEA_DB="/opt/gitea/gitea.db"
@@ -174,7 +100,7 @@ case "$(dpkg --print-architecture)" in
 esac
 
 # =============================================================================
-section "1/8 - Paquets de base"
+section "1/7 - Paquets de base"
 # =============================================================================
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
@@ -183,7 +109,7 @@ apt-get install -y -qq \
     lsb-release unzip git sqlite3 openssl openssh-client python3 python3-venv
 
 # =============================================================================
-section "2/8 - Terraform"
+section "2/7 - Terraform"
 # =============================================================================
 if [[ -n "${TERRAFORM_VERSION}" ]]; then
     if command -v terraform >/dev/null 2>&1 && terraform version | grep -q "v${TERRAFORM_VERSION}"; then
@@ -211,7 +137,7 @@ fi
 log "Vérification Terraform : $(terraform version | head -1)"
 
 # =============================================================================
-section "3/8 - Ansible"
+section "3/7 - Ansible"
 # =============================================================================
 if [[ "${ANSIBLE_MODE}" == "venv" ]]; then
     if [[ ! -x /opt/ansible-venv/bin/ansible ]]; then
@@ -252,7 +178,7 @@ else
 fi
 
 # =============================================================================
-section "4/8 - Gitea ${GITEA_VERSION}"
+section "4/7 - Gitea ${GITEA_VERSION}"
 # =============================================================================
 if ! id "${GITEA_USER}" >/dev/null 2>&1; then
     log "Création de l'utilisateur '${GITEA_USER}'..."
@@ -359,7 +285,7 @@ systemctl enable --now gitea
 log "Service Gitea démarré et activé au boot."
 
 # =============================================================================
-section "5/8 - Provisionnement du dépôt ${REPO_NAME} dans Gitea"
+section "5/7 - Provisionnement du dépôt ${REPO_NAME} dans Gitea"
 # =============================================================================
 API_BASE="http://127.0.0.1:${GITEA_PORT}/api/v1"
 if [[ -n "${GITEA_TOKEN:-}" ]]; then
@@ -398,7 +324,7 @@ fi
 [[ -n "${REPO_OWNER}" ]] || warn "Propriétaire inconnu : relancer avec REPO_OWNER=<login> ou fournir GITEA_TOKEN."
 
 # =============================================================================
-section "6/8 - Clone du dépôt ${REPO_NAME}"
+section "6/7 - Clone du dépôt ${REPO_NAME}"
 # =============================================================================
 if [[ -z "${REPO_URL:-}" ]]; then
     REPO_URL=""
@@ -424,7 +350,7 @@ else
 fi
 
 # =============================================================================
-section "7/8 - Clé SSH pour Terraform"
+section "7/7 - Clé SSH pour Terraform"
 # =============================================================================
 SSH_KEY_DIR="$(dirname "${SSH_KEY_PATH}")"
 runuser -u "${TARGET_USER}" -- mkdir -p "${SSH_KEY_DIR}"
@@ -444,106 +370,6 @@ fi
 chmod 600 "${SSH_KEY_DIR}/authorized_keys"
 chown -R "${TARGET_USER}":"$(id -gn "${TARGET_USER}")" "${SSH_KEY_DIR}"
 log "Clé publique : ${SSH_KEY_PUB}"
-
-# =============================================================================
-section "8/8 - Fichiers Terraform et inventaire Ansible"
-# =============================================================================
-TARGET_GROUP="$(id -gn "${TARGET_USER}")"
-
-# Les secrets ne vont jamais dans le dépôt : fichier local lisible uniquement par l'utilisateur.
-SECRETS_DIR="${TARGET_HOME}/.config/infra-reproductible"
-SECRETS_FILE="${SECRETS_DIR}/terraform.env"
-mkdir -p "${SECRETS_DIR}"
-printf -v TOKEN_Q '%q' "${PROXMOX_API_TOKEN}"
-printf -v PASS_Q '%q' "${ADMIN_PASSWORD}"
-cat > "${SECRETS_FILE}" <<EOF
-# Généré par setup_operateur.sh — NE PAS VERSIONNER
-export TF_VAR_proxmox_api_token=${TOKEN_Q}
-export TF_VAR_admin_password=${PASS_Q}
-EOF
-chown -R "${TARGET_USER}":"${TARGET_GROUP}" "${SECRETS_DIR}"
-chmod 700 "${SECRETS_DIR}"
-chmod 600 "${SECRETS_FILE}"
-log "Secrets Terraform : ${SECRETS_FILE} (droits 600, hors du dépôt)"
-[[ -n "${PROXMOX_API_TOKEN}" ]] || warn "Token API absent : renseigner TF_VAR_proxmox_api_token avant terraform plan."
-
-# Échappement des chaînes injectées dans le HCL.
-hcl() { local s="$1"; printf '%s' "${s//\"/\\\"}"; }
-dns_to_hcl() {
-    local raw="${1//,/ }" out="" d
-    for d in ${raw}; do
-        out+="\"$(hcl "${d}")\", "
-    done
-    printf '[%s]' "${out%, }"
-}
-
-TFVARS_FILE="${REPO_DIR}/terraform/envs/dev/terraform.tfvars"
-HOSTS_FILE="${REPO_DIR}/ansible/inventory/hosts.ini"
-[[ -d "$(dirname "${TFVARS_FILE}")" ]] || TFVARS_FILE="${TARGET_HOME}/terraform.tfvars"
-[[ -d "$(dirname "${HOSTS_FILE}")" ]] || HOSTS_FILE="${TARGET_HOME}/ansible-hosts.ini"
-
-if [[ -f "${TFVARS_FILE}" ]]; then
-    cp "${TFVARS_FILE}" "${TFVARS_FILE}.bak.$(date +%Y%m%d%H%M%S)"
-    warn "Fichier terraform.tfvars existant sauvegardé avant réécriture."
-fi
-{
-    cat <<EOF
-# Généré par setup_operateur.sh le $(date -u +%Y-%m-%dT%H:%M:%SZ)
-# Aucun secret ici : sourcez ${SECRETS_FILE} pour TF_VAR_*
-proxmox_endpoint = "https://$(hcl "${PROXMOX_HOST}"):${PROXMOX_API_PORT}/api2/json"
-proxmox_insecure = ${PROXMOX_INSECURE}
-proxmox_node_name = "$(hcl "${PROXMOX_NODE}")"
-template_vm_id = ${TEMPLATE_VM_ID}
-bridge = "$(hcl "${BRIDGE}")"
-vlan_id = ${VLAN_ID}
-disk_datastore_id = "$(hcl "${DISK_DATASTORE}")"
-admin_username = "$(hcl "${ADMIN_USER}")"
-admin_ssh_public_key_path = "$(hcl "${SSH_KEY_PUB}")"
-started = ${STARTED}
-on_boot = ${ON_BOOT}
-
-vms = [
-EOF
-    for ((i = 1; i <= VM_COUNT; i++)); do
-        cat <<EOF
-  {
-    name = "$(hcl "$(v "VM_NAME_${i}")")"
-    vm_id = $(v "VM_ID_${i}")
-    ip_address = "$(hcl "$(v "VM_IP_${i}")")"
-    gateway = "$(hcl "$(v "VM_GATEWAY_${i}")")"
-    dns_servers = $(dns_to_hcl "$(v "VM_DNS_${i}")")
-    cores = $(v "VM_CORES_${i}")
-    memory_mb = $(v "VM_MEMORY_${i}")
-    disk_size_gb = $(v "VM_DISK_${i}")
-  },
-EOF
-    done
-    echo "]"
-} > "${TFVARS_FILE}"
-if command -v terraform >/dev/null 2>&1; then
-    terraform fmt "${TFVARS_FILE}" >/dev/null 2>&1 || true
-fi
-chown "${TARGET_USER}":"${TARGET_GROUP}" "${TFVARS_FILE}"
-chmod 640 "${TFVARS_FILE}"
-log "terraform.tfvars généré : ${TFVARS_FILE} (${VM_COUNT} VM[s])"
-
-{
-    echo "# Généré par setup_operateur.sh le $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "# Test : ansible -i ${HOSTS_FILE} proxmox_vms -m ping"
-    echo "[proxmox_vms]"
-    for ((i = 1; i <= VM_COUNT; i++)); do
-        ip="$(v "VM_IP_${i}")"
-        echo "$(v "VM_NAME_${i}") ansible_host=${ip%/*} ansible_user=${ADMIN_USER} ansible_ssh_private_key_file=${SSH_KEY_PATH}"
-    done
-} > "${HOSTS_FILE}"
-chown "${TARGET_USER}":"${TARGET_GROUP}" "${HOSTS_FILE}"
-chmod 640 "${HOSTS_FILE}"
-if [[ "${ANSIBLE_INVENTORY}" != "${HOSTS_FILE}" ]]; then
-    mkdir -p "$(dirname "${ANSIBLE_INVENTORY}")"
-    cp "${HOSTS_FILE}" "${ANSIBLE_INVENTORY}"
-    chown "${TARGET_USER}":"${TARGET_GROUP}" "${ANSIBLE_INVENTORY}"
-fi
-log "Inventaire Ansible généré : ${HOSTS_FILE} (et ${ANSIBLE_INVENTORY})"
 
 # =============================================================================
 section "Résumé de l'installation"
@@ -567,9 +393,6 @@ echo -e "  ${YELLOW}ℹ  Première visite${NC} : compléter l'assistant, créer 
 echo -e "  ${YELLOW}ℹ  Config Gitea${NC}    : /etc/gitea/app.ini (secrets générés localement, ne pas versionner)"
 echo -e "  ${YELLOW}ℹ  Dépôt local${NC}     : ${REPO_DIR}"
 echo -e "  ${GREEN}➜ Clé SSH Terraform${NC} : ${SSH_KEY_PUB}"
-echo -e "  ${GREEN}➜ VMs à déployer${NC}   : ${VM_COUNT} (IDs : $(for ((i = 1; i <= VM_COUNT; i++)); do printf '%s ' "$(v "VM_ID_${i}")"; done))"
-echo -e "  ${YELLOW}ℹ  tfvars${NC}           : ${TFVARS_FILE}"
-echo -e "  ${YELLOW}ℹ  Inventaire Ansible${NC} : ${HOSTS_FILE}"
-echo -e "  ${YELLOW}ℹ  Secrets${NC}          : source ${SECRETS_FILE} avant terraform"
+echo -e "  ${YELLOW}ℹ  tfvars${NC}           : admin_ssh_public_key_path = \"${SSH_KEY_PUB}\" (si chemin non standard)"
 echo ""
 log "Installation terminée."

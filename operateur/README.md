@@ -211,8 +211,7 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 4. installe **Gitea** (binaire officiel, utilisateur dédié, SQLite, service systemd) sur le port `3008` ;
 5. crée le dépôt `infra-reproductible` dans Gitea via l'API **si `GITEA_TOKEN` est fourni** (sinon à créer dans l'interface web) ;
 6. clone `infra-reproductible` dans le dossier personnel de l'utilisateur **si le dépôt n'y est pas déjà** ;
-7. **génère la paire de clés SSH `ed25519`** utilisée par Terraform pour injecter la clé publique dans les VMs via cloud-init ;
-8. **écrit `terraform.tfvars` et l'inventaire Ansible** à partir des réponses (1 à 5 VMs), et range les secrets dans un fichier local hors du dépôt.
+7. **génère la paire de clés SSH `ed25519`** utilisée par Terraform pour injecter la clé publique dans les VMs via cloud-init.
 
 Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>` ou est détecté depuis le jeton (`GITEA_TOKEN`). Le dépôt peut aussi être renommé avec `REPO_NAME`. Terraform peut être épinglé à une version précise (`TERRAFORM_VERSION`) et Ansible installé par `apt` ou dans un venv (`ANSIBLE_MODE`).
 
@@ -238,19 +237,6 @@ Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>
 | `SSH_KEY_PATH` | `$HOME/.ssh/id_ed25519` | Clé privée générée pour Terraform (jamais versionnée) |
 | `SSH_KEY_COMMENT` | `operateur-terraform` | Commentaire de la clé publique |
 | `INTERACTIVE` | `1` | `0` : aucune question, valeurs par défaut |
-| `PROXMOX_HOST` | `10.15.1.200` | IP/hôte de Proxmox |
-| `PROXMOX_API_PORT` | `8006` | Port HTTPS de l'API Proxmox |
-| `PROXMOX_INSECURE` | `true` | Accepter le certificat auto-signé |
-| `PROXMOX_NODE` | `labo` | Nœud Proxmox cible |
-| `TEMPLATE_VM_ID` | `9000` | Template Debian 12 à cloner |
-| `BRIDGE` / `VLAN_ID` | `vmbr1` / `3` | Réseau des VMs (`0` si aucun VLAN) |
-| `DISK_DATASTORE` | `local-lvm` | Datastore des disques `scsi0` |
-| `ADMIN_USER` | `debian` | Utilisateur cloud-init des VMs |
-| `STARTED` / `ON_BOOT` | `false` / `true` | Démarrage à la création / au boot |
-| `PROXMOX_API_TOKEN` | vide | Token API Proxmox (saisi masqué, stocké hors du dépôt) |
-| `ADMIN_PASSWORD` | vide | Mot de passe cloud-init (saisi masqué, stocké hors du dépôt) |
-| `VM_COUNT` | `1` | Nombre de VMs à déployer (1 à 5) |
-| `VM_ID_1..5`, `VM_NAME_1..5`, `VM_IP_1..5`, `VM_GATEWAY_1..5`, `VM_DNS_1..5`, `VM_CORES_1..5`, `VM_MEMORY_1..5`, `VM_DISK_1..5` | voir questions | Paramètres de chaque VM (VMID, nom, IP/masque, passerelle, DNS, vCPU, RAM en Mo, disque en Go) |
 
 L'IP n'est **pas configurée** par le script : elle est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init. Le script la lit uniquement pour construire l'URL de Gitea. L'architecture des binaires (`amd64` ou `arm64`) est détectée automatiquement avec `dpkg --print-architecture`.
 
@@ -302,37 +288,6 @@ admin_ssh_public_key_path = "/chemin/vers/ma_cle.pub"
 ```
 
 La **clé privée ne doit jamais être versionnée** ni copiée dans le dépôt : elle reste dans `~/.ssh` de la VM opératrice. Pour une réinstallation, le script conserve la clé existante (idempotence).
-
-### 7.3 Paramètres Terraform et inventaire Ansible
-
-Après les paramètres Gitea/Ansible, le script demande :
-
-- **Proxmox** : IP/hôte, port de l'API, certificat auto-signé, nœud, VMID du template, bridge, VLAN, datastore ;
-- **cloud-init** : utilisateur, démarrage à la création/au boot ;
-- **secrets saisis masqués** : token API Proxmox et mot de passe cloud-init ;
-- **VMs** : nombre (1 à 5), puis pour chacune VMID, nom, IP avec masque, passerelle, DNS, vCPU, RAM et taille du disque.
-
-Le script produit alors :
-
-| Fichier | Contenu |
-|---------|---------|
-| `terraform/envs/dev/terraform.tfvars` | `vms = [...]` avec une entrée par VM, ainsi que les réglages Proxmox (aucun secret). Un fichier existant est sauvegardé en `.bak.<horodatage>`. |
-| `~/.config/infra-reproductible/terraform.env` | `export TF_VAR_proxmox_api_token=...` et `TF_VAR_admin_password=...`, droits `600`, **hors du dépôt**. |
-| `ansible/inventory/hosts.ini` et `/etc/ansible/hosts` | Groupe `[proxmox_vms]` avec `ansible_host`, `ansible_user` et `ansible_ssh_private_key_file` pour chaque VM. |
-
-Pour déployer :
-
-```bash
-cd ~/infra-reproductible/terraform/envs/dev
-source ~/.config/infra-reproductible/terraform.env
-terraform init
-terraform validate
-terraform plan
-terraform apply
-terraform output vms
-```
-
-Le clone du template conserve son `scsi0` ; le module redimensionne le disque à la taille demandée. Le format multi-VM fonctionne pour **1 comme pour 5 VMs** (le format historique à une seule VM reste accepté si `vms` est absent). Voir aussi [`terraform/envs/dev/README.md`](../terraform/envs/dev/README.md) et [`ansible/`](../ansible/README.md).
 
 ## 8. Suite du pipeline
 

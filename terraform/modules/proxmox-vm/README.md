@@ -1,6 +1,6 @@
 # Module Terraform `proxmox-vm`
 
-Module réutilisable qui **clone un template Proxmox** et configure une VM Debian 12 (CPU, RAM, disque, réseau, cloud-init). Il ne contient pas de provider : celui-ci est déclaré dans l'environnement appelant.
+Module réutilisable qui **clone un template Proxmox** et configure une VM Debian 12 (CPU, RAM, réseau, cloud-init). Il ne contient pas de provider : celui-ci est déclaré dans l'environnement appelant.
 
 ## Utilisation
 
@@ -19,7 +19,7 @@ module "master" {
 }
 ```
 
-Le clone complet conserve le `scsi0` du template ; le module redéclare ce disque uniquement pour appliquer `disk_size_gb` (et `disk_datastore_id`).
+Le disque n'est pas redéclaré : le clone complet conserve le `scsi0` du template. Pour un autre datastore ou une autre taille, modifier le template ou étendre le module.
 
 ## Entrées
 
@@ -40,8 +40,6 @@ Le clone complet conserve le `scsi0` du template ; le module redéclare ce disqu
 | `template_vm_id` | `9000` | Template Debian 12 |
 | `cores` / `sockets` | `2` / `1` | CPU |
 | `memory_mb` | `4096` | RAM |
-| `disk_size_gb` | `40` | Taille du disque `scsi0` en Go |
-| `disk_datastore_id` | `local-lvm` | Datastore du disque |
 | `bridge` / `vlan_id` | `vmbr1` / `3` | Réseau |
 | `gateway` / `dns_servers` | `10.15.3.254` | Passerelle et DNS |
 | `admin_username` | `debian` | Utilisateur cloud-init |
@@ -58,4 +56,4 @@ Le clone complet conserve le `scsi0` du template ; le module redéclare ce disqu
 
 ## Utilisateur
 
-[`envs/dev`](../../envs/dev/README.md) — environnement de référence qui déploie une à cinq VMs via un `for_each` sur le bloc `vms`.
+[`envs/dev`](../../envs/dev/README.md) — environnement de référence qui déploie `master` (3010, `10.15.3.10/24`).
