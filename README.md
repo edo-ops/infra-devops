@@ -61,7 +61,7 @@ Ensuite, le script [`setup_operateur.sh`](./operateur/setup_operateur.sh) instal
 - **Ansible** pour le provisionnement ;
 - **Gitea** pour héberger le code et servir de point de synchronisation.
 
-Le script est idempotent (rejouable sans casser l'existant) et documente les ports, les chemins de configuration et les vérifications post-installation. Il clone également le dépôt `infra-reproductible` dans le dossier personnel de l'utilisateur.
+Le script est idempotent (rejouable sans casser l'existant) et documente les ports, les chemins de configuration et les vérifications post-installation. La procédure recommandée est de **cloner le dépôt en SSH puis de lancer le script depuis le clone** ; le script ne clone que si le dépôt n'est pas déjà présent.
 
 ## Étape 2 — Déploiement Terraform
 

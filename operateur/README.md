@@ -175,13 +175,18 @@ qm set <VMID-OPERATEUR> --ipconfig0 ip=IP-OPERATEUR/24,gw=PASSERELLE-NAT
 qm start <VMID-OPERATEUR>
 ```
 
-Se connecter avec l'utilisateur `debian` et la clé `devops_key`, puis copier et exécuter [`setup_operateur.sh`](./setup_operateur.sh) :
+Se connecter ensuite à la VM en SSH, **cloner le dépôt**, puis lancer le script depuis le clone :
 
 ```bash
-scp setup_operateur.sh debian@IP-OPERATEUR:/tmp/
 ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
-sudo bash /tmp/setup_operateur.sh
+git clone http://10.15.3.100:3008/edouard/infra-reproductible.git ~/infra-reproductible
+cd ~/infra-reproductible/operateur
+sudo ./setup_operateur.sh
 ```
+
+Le clone est fait **avant** le script : on travaille directement sur le code versionné. Le script détecte que `~/infra-reproductible` existe déjà et n'y touche pas ; son étape de clone sert uniquement de repli si le dépôt n'était pas présent.
+
+Si aucun Gitea n'est encore accessible pour faire le clone, copier le seul dossier `operateur/` sur la VM (`scp -r operateur debian@IP-OPERATEUR:~/`), puis lancer le script : il installera Gitea et tentera le clone à la fin.
 
 Le script est **idempotent** : il conserve les configurations existantes (`/etc/gitea/app.ini`, `/etc/ansible/ansible.cfg`), ne réinstalle que ce qui manque et peut être relancé sans casser l'installation. Il :
 
@@ -189,7 +194,7 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 2. installe **Terraform** depuis le dépôt officiel HashiCorp ;
 3. installe **Ansible** depuis les dépôts Debian (repli via un venv Python si le paquet est absent) ;
 4. installe **Gitea** (binaire officiel, utilisateur dédié, SQLite, service systemd) sur le port `3008` ;
-5. clone `infra-reproductible` dans le dossier personnel de l'utilisateur.
+5. clone `infra-reproductible` dans le dossier personnel de l'utilisateur **si le dépôt n'y est pas déjà**.
 
 ### Variables surchargeables
 
@@ -205,7 +210,7 @@ Le script est **idempotent** : il conserve les configurations existantes (`/etc/
 
 Exemple : `sudo VM_IP=10.15.3.50 GITEA_PORT=3008 ./setup_operateur.sh`.
 
-⚠️ À la première visite de Gitea (`http://VM_IP:3008`), compléter l'assistant d'installation puis créer le dépôt `infra-reproductible` : sans cela, le clone échoue et le script affiche la commande à relancer. Le fichier `/etc/gitea/app.ini` contient des clés générées localement : ne pas le versionner.
+⚠️ À la première visite de Gitea (`http://VM_IP:3008`), compléter l'assistant d'installation puis créer le dépôt `infra-reproductible`. Le fichier `/etc/gitea/app.ini` contient des clés générées localement : ne pas le versionner.
 
 ## 8. Suite du pipeline
 
