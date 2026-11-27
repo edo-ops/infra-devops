@@ -190,10 +190,12 @@ sudo apt update && sudo apt install -y git       # git est nécessaire pour clon
 
 git clone http://10.15.3.100:3008/edouard/infra-reproductible.git ~/infra-reproductible
 cd ~/infra-reproductible/operateur
-sudo REPO_OWNER=<LOGIN-GITEA> ./setup_operateur.sh
+sudo ./setup_operateur.sh
 ```
 
-Le clone vient du Gitea existant à `http://10.15.3.100:3008` (compte `edouard`). `<LOGIN-GITEA>` est le compte créé dans le **nouveau** Gitea de la VM : **il peut être différent de `edouard`**, d'où le `REPO_OWNER` sur le script. Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git (`100755`), donc il se lance directement.
+Le clone vient du Gitea existant à `http://10.15.3.100:3008` (compte `edouard`). Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git (`100755`), donc il se lance directement.
+
+Si le compte du **nouveau** Gitea a un autre nom, ajouter `REPO_OWNER=<login>` à la commande du script (voir le tableau des variables plus bas) : `sudo REPO_OWNER=<login> ./setup_operateur.sh`.
 
 Le clone est fait **avant** le script : on travaille directement sur le code versionné. Le script détecte que `~/infra-reproductible` existe déjà et n'y touche pas ; son étape de clone sert uniquement de repli si le dépôt n'était pas présent.
 
