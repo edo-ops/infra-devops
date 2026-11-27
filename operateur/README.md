@@ -130,19 +130,23 @@ ssh -i ~/.ssh/devops_key debian@ADRESSE-IP
 Dans la VM Debian (en SSH) :
 
 ```bash
+sudo dpkg --configure -a       # répare les paquets restés en attente de configuration
 sudo apt update
 sudo apt install -y qemu-guest-agent
 sudo systemctl enable --now qemu-guest-agent
 sudo systemctl status qemu-guest-agent --no-pager
 ```
 
+`dpkg --configure -a` évite les erreurs `apt` lorsque des paquets sont restés en attente de configuration (installation interrompue, par exemple).
+
 ⚠️ Cette étape est obligatoire **avant** de transformer la VM en template : les clones hériteront ainsi de l'agent installé et Proxmox pourra les gérer correctement (arrêt propre, remontée d'IP, etc.).
 
 ### 6.9 Vérifier la configuration
 
-Depuis le shell de Proxmox :
+Revenir au shell de Proxmox en quittant la session SSH ouverte dans la VM, puis vérifier :
 
 ```bash
+exit                           # quitter la session SSH de la VM
 qm config 9000
 ```
 
