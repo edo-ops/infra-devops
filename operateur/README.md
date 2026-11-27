@@ -179,10 +179,15 @@ Se connecter ensuite à la VM en SSH, **cloner le dépôt**, puis lancer le scri
 
 ```bash
 ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
+sudo apt update && sudo apt install -y git       # git est nécessaire pour cloner
+
 git clone http://10.15.3.100:3008/edouard/infra-reproductible.git ~/infra-reproductible
 cd ~/infra-reproductible/operateur
+chmod +x setup_operateur.sh                      # s'assurer que le script est exécutable
 sudo ./setup_operateur.sh
 ```
+
+Git n'est pas encore présent sur la VM issue du template : on l'installe avant le clone. Le script est marqué exécutable dans Git, mais le `chmod +x` garantit qu'il peut être lancé directement.
 
 Le clone est fait **avant** le script : on travaille directement sur le code versionné. Le script détecte que `~/infra-reproductible` existe déjà et n'y touche pas ; son étape de clone sert uniquement de repli si le dépôt n'était pas présent.
 
