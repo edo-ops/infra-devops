@@ -21,11 +21,11 @@ cp terraform.tfvars.example terraform.tfvars   # ou laisser le script la génér
 
 | Variable | Exemple | Rôle |
 |----------|---------|------|
-| `proxmox_endpoint` | `https://0.0.0.0:8006/api2/json` | URL de l'API Proxmox (remplacer `0.0.0.0` par la vraie IP) |
+| `proxmox_endpoint` | `https://10.15.1.200:8006/api2/json` | URL de l'API Proxmox |
 | `proxmox_insecure` | `true` | Certificat auto-signé accepté (`false` si certificat valide) |
 | `proxmox_node_name` | `labo` | Nœud Proxmox cible |
 | `template_vm_id` | `9000` | Template Debian 12 à cloner |
-| `bridge` / `vlan_id` | `vmbr0` / `0` | Réseau (`0` si pas de VLAN) |
+| `bridge` / `vlan_id` | `vmbr1` / `3` | Réseau (`0` si pas de VLAN) |
 | `disk_datastore_id` | `local-lvm` | Datastore des disques `scsi0` |
 | `admin_username` | `debian` | Utilisateur cloud-init |
 | `admin_ssh_public_key_path` | `~/.ssh/id_ed25519.pub` | Clé publique injectée |
@@ -82,7 +82,7 @@ ping -c 3 10.15.3.10
 # via l'API (exemple avec la configuration de référence)
 export PM_TOKEN="$TF_VAR_proxmox_api_token"
 curl -sk -H "Authorization: PVEAPIToken=$PM_TOKEN" \
-  'https://0.0.0.0:8006/api2/json/nodes/labo/qemu/3010/status/current'
+  'https://10.15.1.200:8006/api2/json/nodes/labo/qemu/3010/status/current'
 ```
 
 Si `started = false`, démarrer manuellement avec `qm start <VMID>`, ou passer `started = true` dans `terraform.tfvars` puis relancer `terraform apply`.

@@ -223,9 +223,9 @@ Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>
 | `VM_IP` | détectée via la route par défaut (`ip route get`), repli `hostname -I` | IP utilisée comme domaine Gitea (à forcer si la VM est derrière NAT ou redirection de port) |
 | `GITEA_PORT` | `3008` | Port HTTP de Gitea |
 | `GITEA_VERSION` | `1.22.1` | Version du binaire Gitea |
-| `GITEA_USER` | `debian` | Utilisateur système de Gitea |
+| `GITEA_USER` | `git` | Utilisateur système de Gitea |
 | `TARGET_USER` | utilisateur `sudo` | Propriétaire du dépôt cloné |
-| `REPO_OWNER` | `debian` | Login du compte Gitea (détecté via `GITEA_TOKEN` si fourni) |
+| `REPO_OWNER` | aucun (à fournir ou détecté via `GITEA_TOKEN`) | Login du compte Gitea, adaptable |
 | `REPO_NAME` | `infra-reproductible` | Nom du dépôt dans Gitea |
 | `GITEA_TOKEN` | absent | Jeton Gitea (scope `repo`) pour créer le dépôt et détecter le login — à passer sur la ligne de commande, jamais à versionner |
 | `REPO_URL` | `http://VM_IP:3008/REPO_OWNER/REPO_NAME.git` | URL du dépôt à cloner (surcharge explicite) |
@@ -238,12 +238,12 @@ Le nom du compte Gitea n'est pas figé : il se transmet avec `REPO_OWNER=<login>
 | `SSH_KEY_PATH` | `$HOME/.ssh/id_ed25519` | Clé privée générée pour Terraform (jamais versionnée) |
 | `SSH_KEY_COMMENT` | `operateur-terraform` | Commentaire de la clé publique |
 | `INTERACTIVE` | `1` | `0` : aucune question, valeurs par défaut |
-| `PROXMOX_HOST` | `0.0.0.0` | IP/hôte de Proxmox (à remplacer par la vraie IP lors de la configuration) |
+| `PROXMOX_HOST` | `10.15.1.200` | IP/hôte de Proxmox |
 | `PROXMOX_API_PORT` | `8006` | Port HTTPS de l'API Proxmox |
 | `PROXMOX_INSECURE` | `true` | Accepter le certificat auto-signé |
 | `PROXMOX_NODE` | `labo` | Nœud Proxmox cible |
 | `TEMPLATE_VM_ID` | `9000` | Template Debian 12 à cloner |
-| `BRIDGE` / `VLAN_ID` | `vmbr0` / `0` | Réseau des VMs (`0` si aucun VLAN) |
+| `BRIDGE` / `VLAN_ID` | `vmbr1` / `3` | Réseau des VMs (`0` si aucun VLAN) |
 | `DISK_DATASTORE` | `local-lvm` | Datastore des disques `scsi0` |
 | `ADMIN_USER` | `debian` | Utilisateur cloud-init des VMs |
 | `STARTED` / `ON_BOOT` | `false` / `true` | Démarrage à la création / au boot |

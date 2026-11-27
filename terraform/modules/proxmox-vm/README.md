@@ -42,7 +42,7 @@ Le clone complet conserve le `scsi0` du template ; le module redéclare ce disqu
 | `memory_mb` | `4096` | RAM |
 | `disk_size_gb` | `40` | Taille du disque `scsi0` en Go |
 | `disk_datastore_id` | `local-lvm` | Datastore du disque |
-| `bridge` / `vlan_id` | `vmbr0` / `0` | Réseau |
+| `bridge` / `vlan_id` | `vmbr1` / `3` | Réseau |
 | `gateway` / `dns_servers` | `10.15.3.254` | Passerelle et DNS |
 | `admin_username` | `debian` | Utilisateur cloud-init |
 | `admin_ssh_keys` | `[]` | Clés publiques SSH injectées |
