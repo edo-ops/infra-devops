@@ -175,9 +175,12 @@ Une fois le template créé, en cloner une VM opérateur (VMID libre à choisir)
 
 ```bash
 qm clone 9000 <VMID-OPERATEUR> --name operateur
+qm disk resize <VMID-OPERATEUR> scsi0 40G                # VM arrêtée : agrandissement du disque à 40 Go
 qm set <VMID-OPERATEUR> --ipconfig0 ip=IP-OPERATEUR/24,gw=PASSERELLE-NAT
 qm start <VMID-OPERATEUR>
 ```
+
+Le clone hérite du disque du template : on l'agrandit à **40 Go** avant le démarrage (la commande `qm disk resize` exige une VM arrêtée).
 
 Se connecter ensuite à la VM en SSH, **cloner le dépôt**, puis lancer le script depuis le clone :
 
