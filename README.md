@@ -6,7 +6,7 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier | État |
 |-------|----------|---------|------|
-| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer Terraform, Ansible et Gitea | [`operateur/`](./operateur/README.md) | procédure documentée, script à écrire |
+| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer Terraform, Ansible et Gitea | [`operateur/`](./operateur/README.md) | procédure et script disponibles |
 | **2. Déploiement** | Déployer les VMs sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) | ✅ opérationnel |
 | **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) | dossier créé, playbooks à écrire |
 | **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) | dossier créé, images à écrire |
@@ -30,7 +30,7 @@ Chaque étape consomme le résultat de la précédente : le script fournit l'env
 
 ```text
 infra-reproductible/
-├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, script à écrire
+├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, script d'installation
 ├── terraform/                # étape 2 : déploiement des VMs sur Proxmox
 │   ├── envs/dev/             # environnement de référence (VM master)
 │   ├── modules/proxmox-vm/   # module réutilisable de création de VM
@@ -55,13 +55,13 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 3. installer Proxmox dans cette VM ;
 4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique).
 
-Ensuite, un **script d'installation** (à écrire dans `operateur/`) installera et configurera :
+Ensuite, le script [`setup_operateur.sh`](./operateur/setup_operateur.sh) installe et configure :
 
 - **Terraform** pour déployer les VMs ;
 - **Ansible** pour le provisionnement ;
 - **Gitea** pour héberger le code et servir de point de synchronisation.
 
-Le script devra être idempotent (rejouable sans casser l'existant) et documenter les ports, les chemins de configuration et les vérifications post-installation. Son code n'est pas encore écrit.
+Le script est idempotent (rejouable sans casser l'existant) et documente les ports, les chemins de configuration et les vérifications post-installation. Il clone également le dépôt `infra-reproductible` dans le dossier personnel de l'utilisateur.
 
 ## Étape 2 — Déploiement Terraform
 
@@ -110,8 +110,8 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 
 ## État d'avancement
 
+- ✅ Étape 1 : procédure documentée dans `operateur/` et script `setup_operateur.sh` disponibles.
 - ✅ Étape 2 : environnement Terraform opérationnel et testé.
-- ⬜ Étape 1 : procédure de préparation documentée dans `operateur/`, script d'installation à écrire.
 - ⬜ Étapes 3 et 4 : dossiers créés, contenu à écrire.
 
 ## Documentation détaillée

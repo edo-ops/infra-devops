@@ -2,7 +2,7 @@
 
 Ce dossier documente la **première étape du pipeline DevOps** : préparer une machine « opérateur » hébergeant Proxmox, puis créer dans Proxmox le template Debian 12 `VMID 9000` utilisé par le module Terraform [`proxmox-vm`](../terraform/modules/proxmox-vm/README.md).
 
-> Le script d'installation de Terraform, Ansible et Gitea n'est pas encore écrit : cette page est la procédure pas à pas à suivre avant de le rédiger ici.
+> Cette page décrit la préparation en amont (Workstation, Proxmox, template `9000`). L'installation de Terraform, Ansible et Gitea sur la VM opérateur est assurée par [`setup_operateur.sh`](./setup_operateur.sh), décrit en section 7.
 
 ## Prérequis sur la machine physique
 
@@ -86,7 +86,7 @@ qm set 9000 --agent enabled=1
 
 Le disque Cloud-Init permet de personnaliser automatiquement les VMs clonées au premier démarrage (utilisateur, clé SSH, réseau).
 
-⚠️ `qm set 9000 --agent enabled=1` active le support de l'agent **côté Proxmox**. Le paquet `qemu-guest-agent` devra aussi être installé **dans Debian** (voir 6.7) pour que les fonctionnalités soient opérationnelles.
+⚠️ `qm set 9000 --agent enabled=1` active le support de l'agent **côté Proxmox**. Le paquet `qemu-guest-agent` devra aussi être installé **dans Debian** (voir 6.8) pour que les fonctionnalités soient opérationnelles.
 
 ### 6.5 Créer la clé SSH et la déclarer dans le template
 
@@ -113,7 +113,7 @@ qm set 9000 --nameserver 1.1.1.1
 
 Remplacer `ADRESSE-IP` par l'IP choisie pour le template et `PASSERELLE-NAT` par la passerelle relevée à l'étape 4.
 
-### 6.7 Démarrer la VM, tester SSH et installer l'agent
+### 6.7 Démarrer la VM et tester la connexion SSH
 
 ```bash
 qm start 9000
@@ -125,15 +125,20 @@ Depuis la machine opératrice :
 ssh -i ~/.ssh/devops_key debian@ADRESSE-IP
 ```
 
+### 6.8 Installer qemu-guest-agent dans Debian (avant le template)
+
 Dans la VM Debian (en SSH) :
 
 ```bash
 sudo apt update
 sudo apt install -y qemu-guest-agent
 sudo systemctl enable --now qemu-guest-agent
+sudo systemctl status qemu-guest-agent --no-pager
 ```
 
-### 6.8 Vérifier la configuration
+⚠️ Cette étape est obligatoire **avant** de transformer la VM en template : les clones hériteront ainsi de l'agent installé et Proxmox pourra les gérer correctement (arrêt propre, remontée d'IP, etc.).
+
+### 6.9 Vérifier la configuration
 
 Depuis le shell de Proxmox :
 
@@ -151,7 +156,7 @@ La sortie doit contenir notamment :
 - l'agent QEMU activé (`agent: enabled=1`) ;
 - la clé SSH, l'utilisateur `debian` et la configuration IP.
 
-### 6.9 Arrêter la VM et la transformer en template
+### 6.10 Arrêter la VM et la transformer en template
 
 ```bash
 qm stop 9000
@@ -160,11 +165,50 @@ qm template 9000
 
 La VM 9000 devient un template Proxmox : elle n'est plus démarrable directement, mais sert de base aux nouveaux clones. C'est ce template que référence `template_vm_id = 9000` dans [`terraform/envs/dev/terraform.tfvars.example`](../terraform/envs/dev/terraform.tfvars.example).
 
-## 7. Suite du pipeline
+## 7. Script d'installation de la VM opérateur
 
-Une fois le template disponible :
+Une fois le template créé, en cloner une VM opérateur (VMID libre à choisir) :
 
-1. écrire ici le script d'installation de Terraform, Ansible et Gitea ;
-2. déployer les VMs avec [`terraform/`](../terraform/README.md) (étape 2) ;
-3. provisionner avec [`ansible/`](../ansible/) (étape 3) ;
-4. construire et déployer les conteneurs avec [`docker/`](../docker/) (étape 4).
+```bash
+qm clone 9000 <VMID-OPERATEUR> --name operateur
+qm set <VMID-OPERATEUR> --ipconfig0 ip=IP-OPERATEUR/24,gw=PASSERELLE-NAT
+qm start <VMID-OPERATEUR>
+```
+
+Se connecter avec l'utilisateur `debian` et la clé `devops_key`, puis copier et exécuter [`setup_operateur.sh`](./setup_operateur.sh) :
+
+```bash
+scp setup_operateur.sh debian@IP-OPERATEUR:/tmp/
+ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
+sudo bash /tmp/setup_operateur.sh
+```
+
+Le script est **idempotent** : il conserve les configurations existantes (`/etc/gitea/app.ini`, `/etc/ansible/ansible.cfg`), ne réinstalle que ce qui manque et peut être relancé sans casser l'installation. Il :
+
+1. installe les paquets de base ;
+2. installe **Terraform** depuis le dépôt officiel HashiCorp ;
+3. installe **Ansible** depuis les dépôts Debian (repli via un venv Python si le paquet est absent) ;
+4. installe **Gitea** (binaire officiel, utilisateur dédié, SQLite, service systemd) sur le port `3008` ;
+5. clone `infra-reproductible` dans le dossier personnel de l'utilisateur.
+
+### Variables surchargeables
+
+| Variable | Défaut | Rôle |
+|----------|--------|------|
+| `VM_IP` | `10.15.3.100` | IP de la VM, utilisée comme domaine Gitea |
+| `GITEA_PORT` | `3008` | Port HTTP de Gitea |
+| `GITEA_VERSION` | `1.22.1` | Version du binaire Gitea |
+| `GITEA_USER` | `git` | Utilisateur système de Gitea |
+| `TARGET_USER` | utilisateur `sudo` | Propriétaire du dépôt cloné |
+| `REPO_URL` | `http://VM_IP:3008/edouard/infra-reproductible.git` | URL du dépôt à cloner |
+| `REPO_DIR` | `$HOME/infra-reproductible` | Dossier de destination du clone |
+
+Exemple : `sudo VM_IP=10.15.3.50 GITEA_PORT=3008 ./setup_operateur.sh`.
+
+⚠️ À la première visite de Gitea (`http://VM_IP:3008`), compléter l'assistant d'installation puis créer le dépôt `infra-reproductible` : sans cela, le clone échoue et le script affiche la commande à relancer. Le fichier `/etc/gitea/app.ini` contient des clés générées localement : ne pas le versionner.
+
+## 8. Suite du pipeline
+
+1. déployer les VMs avec [`terraform/`](../terraform/README.md) (étape 2) ;
+2. provisionner avec [`ansible/`](../ansible/) (étape 3) ;
+3. construire et déployer les conteneurs avec [`docker/`](../docker/) (étape 4).
