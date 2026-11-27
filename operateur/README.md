@@ -1,8 +1,8 @@
 # Environnement opérateur — VMware Workstation + Proxmox
 
-Ce dossier documente la **première étape du pipeline DevOps** : préparer une machine « opérateur » hébergeant Proxmox, puis créer dans Proxmox le template Debian 12 `VMID 9000` utilisé par le module Terraform [`proxmox-vm`](../terraform/modules/proxmox-vm/README.md).
+Ce dossier documente la **première étape du pipeline DevOps** : préparer une machine « opérateur » hébergeant Proxmox, puis créer dans Proxmox le template Debian 12 `VMID 9000` qui servira de base aux machines déployées ensuite.
 
-> Cette page décrit la préparation en amont (Workstation, Proxmox, template `9000`). L'installation de Terraform, Ansible et Gitea sur la VM opérateur est désormais **manuelle** et décrite en section 7. Il n'y a plus de script d'installation.
+> Cette page décrit la préparation en amont (Workstation, Proxmox, template `9000`). L'installation et la configuration de **Gitea** sur la VM opérateur sont **manuelles** et décrites en section 7. Il n'y a plus de script d'installation.
 
 ## Prérequis sur la machine physique
 
@@ -167,7 +167,7 @@ qm stop 9000
 qm template 9000
 ```
 
-La VM 9000 devient un template Proxmox : elle n'est plus démarrable directement, mais sert de base aux nouveaux clones. C'est ce template que référence `template_vm_id = 9000` dans [`terraform/envs/dev/terraform.tfvars.example`](../terraform/envs/dev/terraform.tfvars.example).
+La VM 9000 devient un template Proxmox : elle n'est plus démarrable directement, mais sert de base aux nouveaux clones.
 
 ## 7. Installer et configurer Gitea manuellement
 
@@ -192,55 +192,17 @@ ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
 
 L'IP est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init : elle n'est pas configurée ici.
 
-### 7.2 Installer les prérequis (Terraform et Ansible)
+### 7.2 Installer Gitea (binaire officiel, SQLite, systemd)
 
-Toujours en session `debian`, passer en root pour les installations :
+Toujours en session `debian`, passer en root et installer les paquets nécessaires à Gitea :
 
 ```bash
 sudo -i
 apt update
-apt install -y git curl wget unzip python3 python3-venv openssl ca-certificates gnupg lsb-release
+apt install -y curl wget openssl ca-certificates
 ```
 
-**Terraform** (dépôt officiel HashiCorp) :
-
-```bash
-wget -qO- https://apt.releases.hashicorp.com/gpg \
-  | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
-https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
-  > /etc/apt/sources.list.d/hashicorp.list
-apt update && apt install -y terraform
-terraform version
-```
-
-**Ansible** (paquet Debian) :
-
-```bash
-apt install -y ansible
-ansible --version
-```
-
-Configuration Ansible minimale :
-
-```bash
-mkdir -p /etc/ansible
-touch /etc/ansible/hosts
-cat > /etc/ansible/ansible.cfg <<'EOF'
-[defaults]
-inventory           = /etc/ansible/hosts
-host_key_checking   = False
-retry_files_enabled = False
-stdout_callback     = yaml
-
-[ssh_connection]
-pipelining = True
-EOF
-```
-
-### 7.3 Installer Gitea (binaire officiel, SQLite, systemd)
-
-Rester dans le shell root. Renseigner d'abord les valeurs locales :
+Renseigner ensuite les valeurs locales :
 
 ```bash
 VM_IP="$(ip -4 -o route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1 || hostname -I | awk '{print $1}')"
@@ -363,7 +325,7 @@ systemctl status gitea --no-pager
 
 Vérification : `curl -I http://127.0.0.1:3008/` doit répondre. Si Gitea avait été installé avec une autre IP, corriger `DOMAIN` et `ROOT_URL` dans `/etc/gitea/app.ini`, puis `sudo systemctl restart gitea`.
 
-### 7.4 Première configuration dans l'interface web
+### 7.3 Première configuration dans l'interface web
 
 Ouvrir `http://IP-OPERATEUR:3008` depuis un navigateur :
 
@@ -379,7 +341,7 @@ Revenir ensuite à la session `debian` :
 exit    # quitter le shell root
 ```
 
-### 7.5 Pousser `infra-reproductible` vers le nouveau Gitea
+### 7.4 Pousser `infra-reproductible` vers le nouveau Gitea
 
 Cloner d'abord le dépôt depuis l'ancien Gitea, puis rediriger `origin` vers le nouveau :
 
@@ -396,7 +358,7 @@ git remote add origin http://IP-VM:3008/<LOGIN-GITEA>/infra-reproductible.git
 git push -u origin main
 ```
 
-Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 7.4, même s'il diffère de celui de l'ancien (`edouard`).
+Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 7.3, même s'il diffère de celui de l'ancien (`edouard`).
 
 Vérification :
 
@@ -406,29 +368,3 @@ git ls-remote origin HEAD
 ```
 
 Si le dépôt a été créé avec un README automatique, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
-
-### 7.6 Clé SSH pour Terraform
-
-Terraform injecte une clé publique dans les VMs via cloud-init. Générer la paire `ed25519` depuis la session `debian` (chemin attendu par défaut par `variables.tf`) :
-
-```bash
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-ssh-keygen -t ed25519 -N '' -C 'operateur-terraform' -f ~/.ssh/id_ed25519
-cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-cat ~/.ssh/id_ed25519.pub
-```
-
-Le fichier [`terraform/envs/dev/variables.tf`](../terraform/envs/dev/variables.tf) utilise par défaut `admin_ssh_public_key_path = "~/.ssh/id_ed25519.pub"` : avec ce chemin, **rien à changer dans `terraform.tfvars`**. Si la clé est générée ailleurs, ajouter dans `terraform.tfvars` :
-
-```hcl
-admin_ssh_public_key_path = "/chemin/vers/ma_cle.pub"
-```
-
-La **clé privée ne doit jamais être versionnée** ni copiée dans le dépôt : elle reste dans `~/.ssh` de la VM opératrice.
-
-## 8. Suite du pipeline
-
-1. déployer les VMs avec [`terraform/`](../terraform/README.md) (étape 2) ;
-2. provisionner avec [`ansible/`](../ansible/) (étape 3) ;
-3. construire et déployer les conteneurs avec [`docker/`](../docker/) (étape 4).

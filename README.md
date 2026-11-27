@@ -6,13 +6,13 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier | État |
 |-------|----------|---------|------|
-| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer Terraform, Ansible et Gitea | [`operateur/`](./operateur/README.md) | procédure manuelle disponible |
+| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer et configurer Gitea | [`operateur/`](./operateur/README.md) | procédure manuelle disponible |
 | **2. Déploiement** | Déployer les VMs sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) | ✅ opérationnel |
 | **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) | dossier créé, playbooks à écrire |
 | **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) | dossier créé, images à écrire |
 
 ```text
-Procédure manuelle     →  VM opérateur (Terraform + Ansible + Gitea)
+Procédure manuelle     →  VM opérateur (Gitea)
                                   │
                                   ▼
                         terraform apply  →  VMs sur Proxmox
@@ -55,13 +55,9 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 3. installer Proxmox dans cette VM ;
 4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique).
 
-Ensuite, la [procédure manuelle](./operateur/README.md#7-installer-et-configurer-gitea-manuellement) installe et configure :
+Ensuite, la [procédure manuelle](./operateur/README.md#7-installer-et-configurer-gitea-manuellement) installe et configure **Gitea** : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`.
 
-- **Terraform** pour déployer les VMs (dépôt officiel HashiCorp) ;
-- **Ansible** pour le provisionnement (paquet Debian) ;
-- **Gitea** pour héberger le code et servir de point de synchronisation (binaire officiel, SQLite, service systemd sur le port `3008`).
-
-Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure couvre aussi la **génération de la clé SSH `ed25519`** attendue par Terraform dans `~/.ssh/id_ed25519`, la première configuration de Gitea dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 7.5](./operateur/README.md#75-pousser-infra-reproductible-vers-le-nouveau-gitea)).
+Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure couvre la première configuration de Gitea dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 7.4](./operateur/README.md#74-pousser-infra-reproductible-vers-le-nouveau-gitea)). Terraform et Ansible sont documentés séparément dans les étapes 2 et 3.
 
 ## Étape 2 — Déploiement Terraform
 
