@@ -49,6 +49,23 @@ variable "memory_mb" {
   default     = 4096
 }
 
+variable "disk_size_gb" {
+  description = "Taille du disque scsi0 en Go (redimensionne le disque cloné)"
+  type        = number
+  default     = 40
+
+  validation {
+    condition     = var.disk_size_gb > 0
+    error_message = "disk_size_gb doit etre superieur a 0."
+  }
+}
+
+variable "disk_datastore_id" {
+  description = "Datastore du disque scsi0"
+  type        = string
+  default     = "local-lvm"
+}
+
 variable "bridge" {
   description = "Bridge réseau Proxmox"
   type        = string

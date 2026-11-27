@@ -8,7 +8,7 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 |-------|----------|---------|------|
 | **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer Terraform, Ansible et Gitea | [`operateur/`](./operateur/README.md) | procédure et script disponibles |
 | **2. Déploiement** | Déployer les VMs sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) | ✅ opérationnel |
-| **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) | dossier créé, playbooks à écrire |
+| **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/README.md) | inventaire généré par le script, playbooks à écrire |
 | **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) | dossier créé, images à écrire |
 
 ```text
@@ -61,11 +61,11 @@ Ensuite, le script [`setup_operateur.sh`](./operateur/setup_operateur.sh) instal
 - **Ansible** pour le provisionnement ;
 - **Gitea** pour héberger le code et servir de point de synchronisation.
 
-Le script est idempotent (rejouable sans casser l'existant), **demande ses paramètres au démarrage** (`INTERACTIVE=0` pour une exécution sans question) et documente les ports, les chemins de configuration et les vérifications post-installation. La procédure recommandée est de **cloner le dépôt en SSH puis de lancer le script depuis le clone** ; le script ne clone que si le dépôt n'est pas déjà présent. Il génère aussi la **clé SSH `ed25519`** attendue par Terraform dans `~/.ssh/id_ed25519`. Le login Gitea est adaptable (`REPO_OWNER`, ou détection via `GITEA_TOKEN`) et la procédure de **poussage du dépôt vers le nouveau Gitea** est décrite dans [`operateur/README.md`](./operateur/README.md#71-pousser-infra-reproductible-vers-le-nouveau-gitea).
+Le script est idempotent (rejouable sans casser l'existant), **demande ses paramètres au démarrage** (`INTERACTIVE=0` pour une exécution sans question) et documente les ports, les chemins de configuration et les vérifications post-installation. La procédure recommandée est de **cloner le dépôt en SSH puis de lancer le script depuis le clone** ; le script ne clone que si le dépôt n'est pas déjà présent. Il génère la **clé SSH `ed25519`** attendue par Terraform dans `~/.ssh/id_ed25519`, le **`terraform.tfvars` multi-VM** (1 à 5 VMs) et l'**inventaire Ansible** ; les secrets restent dans `~/.config/infra-reproductible/terraform.env` (hors du dépôt). Le login Gitea est adaptable (`REPO_OWNER`, ou détection via `GITEA_TOKEN`) et la procédure de **poussage du dépôt vers le nouveau Gitea** est décrite dans [`operateur/README.md`](./operateur/README.md#71-pousser-infra-reproductible-vers-le-nouveau-gitea).
 
 ## Étape 2 — Déploiement Terraform
 
-C'est la seule étape déjà implémentée. Le dossier `terraform/` contient un environnement `dev` et un module réutilisable `proxmox-vm` qui clonent un template Debian 12 sur Proxmox avec IP statique et cloud-init.
+C'est la seule étape déjà implémentée. Le dossier `terraform/` contient un environnement `dev` et un module réutilisable `proxmox-vm` qui clonent un template Debian 12 sur Proxmox avec IP statique, clé SSH, disque redimensionné et cloud-init — pour **une à cinq VMs** définies dans le bloc `vms` de `terraform.tfvars` (généré par le script de l'étape 1).
 
 ```bash
 cd infra-reproductible/terraform/envs/dev

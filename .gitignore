@@ -1,0 +1,10 @@
+# Fichiers générés localement par operateur/setup_operateur.sh
+ansible/inventory/hosts.ini
+*.bak.*
+
+# Secrets et états locaux (complète terraform/.gitignore)
+*.tfstate
+*.tfstate.backup
+.terraform/
+tfplan
+*.tfplan

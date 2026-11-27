@@ -151,3 +151,43 @@ variable "on_boot" {
   description = "Démarrer la VM au boot de Proxmox"
   type        = bool
 }
+
+variable "admin_username" {
+  description = "Utilisateur admin créé par cloud-init"
+  type        = string
+  default     = "debian"
+}
+
+variable "disk_datastore_id" {
+  description = "Datastore des disques scsi0"
+  type        = string
+  default     = "local-lvm"
+}
+
+variable "disk_size_gb" {
+  description = "Taille du disque pour la VM unique (format historique, sans bloc vms)"
+  type        = number
+  default     = 40
+}
+
+# Format multi-VM généré par operateur/setup_operateur.sh.
+# Si la liste est vide, les variables historiques (vm_name, vm_id, ...) sont utilisées.
+variable "vms" {
+  description = "Liste des VMs à créer (1 à 5)"
+  type = list(object({
+    name         = string
+    vm_id        = number
+    ip_address   = string
+    gateway      = string
+    dns_servers  = list(string)
+    cores        = number
+    memory_mb    = number
+    disk_size_gb = number
+  }))
+  default = []
+
+  validation {
+    condition     = length(var.vms) <= 5
+    error_message = "Le nombre de VMs est limite a 5."
+  }
+}

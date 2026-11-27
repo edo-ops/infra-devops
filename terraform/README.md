@@ -11,14 +11,14 @@ Prérequis :
 
 - Terraform `>= 1.5` (le provider `bpg/proxmox ~> 0.78.0` est installé par `terraform init`)
 - Un Proxmox accessible en HTTPS/API avec un template Debian 12 à cloner
-- Un VMID et une IP libres sur le réseau cible
+- Un VMID et une IP libres par VM sur le réseau cible (1 à 5 VMs)
 - Un token API Proxmox et un mot de passe cloud-init
 
 ```bash
 git clone http://10.15.3.100:3008/edouard/infra-reproductible.git
 cd infra-reproductible/terraform/envs/dev
 
-cp terraform.tfvars.example terraform.tfvars   # puis éditer selon la cible
+cp terraform.tfvars.example terraform.tfvars   # ou laisser operateur/setup_operateur.sh le générer
 export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
 
@@ -26,10 +26,10 @@ terraform init
 terraform validate
 terraform plan
 terraform apply
-terraform output
+terraform output vms
 ```
 
-Le déploiement crée une VM clonée depuis le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 3010`, `vm_name = master`, `vm_ip_address = 10.15.3.10/24`.
+Le déploiement crée une à cinq VMs clonées depuis le template, avec IP statique, utilisateur `debian`, clé SSH et disque redimensionné. Chaque VM définit son propre VMID, nom, IP/masque, passerelle, DNS, CPU, RAM et taille de disque dans le bloc `vms`.
 
 ## Structure
 
@@ -61,16 +61,16 @@ Les chemins ci-dessous sont relatifs à `terraform/`.
 | Fichier | Rôle |
 |---------|------|
 | `.gitignore` | Exclut state, `terraform.tfvars`, cache `.terraform/`, plans. Le lock file est au contraire versionné. |
-| `envs/dev/main.tf` | Appel du module `proxmox-vm` avec les valeurs de `terraform.tfvars`. |
+| `envs/dev/main.tf` | Appel du module `proxmox-vm` en `for_each` sur le bloc `vms` (1 à 5 VMs). |
 | `envs/dev/provider.tf` | Provider Proxmox configuré par variables (aucun token en dur). |
 | `envs/dev/variables.tf` | Déclarations des paramètres et secrets, avec validations. |
 | `envs/dev/versions.tf` | Versions Terraform et provider. |
-| `envs/dev/outputs.tf` | Sorties `vm_id`, `vm_name`, `vm_ip_address`. |
+| `envs/dev/outputs.tf` | Sortie `vms` (map par nom) et sorties historiques de la première VM. |
 | `envs/dev/terraform.tfvars.example` | Valeurs Proxmox d'exemple, commentées, à copier et adapter. |
 | `envs/dev/terraform.tfvars` | Valeurs locales de la cible (non versionné). |
 | `envs/dev/.terraform.lock.hcl` | Version exacte du provider figée (versionné). |
 | `envs/dev/terraform.tfstate` | State local (non versionné) : état réel de la VM et valeurs sensibles. |
-| `modules/proxmox-vm/main.tf` | Ressource VM : clone, CPU/RAM, réseau, cloud-init, démarrage. |
+| `modules/proxmox-vm/main.tf` | Ressource VM : clone, CPU/RAM, disque `scsi0` redimensionné, réseau, cloud-init, démarrage. |
 | `modules/proxmox-vm/variables.tf` | Paramètres du module et valeurs par défaut. |
 | `modules/proxmox-vm/outputs.tf` | Sorties du module. |
 | `modules/proxmox-vm/versions.tf` | Source du provider `bpg/proxmox` pour le module. |
