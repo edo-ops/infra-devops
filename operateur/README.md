@@ -1,0 +1,170 @@
+# Environnement opérateur — VMware Workstation + Proxmox
+
+Ce dossier documente la **première étape du pipeline DevOps** : préparer une machine « opérateur » hébergeant Proxmox, puis créer dans Proxmox le template Debian 12 `VMID 9000` utilisé par le module Terraform [`proxmox-vm`](../terraform/modules/proxmox-vm/README.md).
+
+> Le script d'installation de Terraform, Ansible et Gitea n'est pas encore écrit : cette page est la procédure pas à pas à suivre avant de le rédiger ici.
+
+## Prérequis sur la machine physique
+
+- Assez de CPU et de RAM pour allouer **8 vCPU** et **20 Go** à la VM sans pénaliser l'hôte.
+- Processeur avec virtualisation matérielle (Intel VT-x / AMD-V), activée dans le BIOS/UEFI.
+- Droits administrateur pour installer VMware Workstation et, si nécessaire, désactiver Hyper-V.
+
+## 1. Installation de VMware Workstation
+
+Récupérer l'installateur `workstation` depuis l'emplacement fourni, puis lancer l'installation en suivant l'assistant.
+
+## 2. Gestion des conflits Hyper-V
+
+VMware Workstation et Hyper-V ne peuvent pas fonctionner simultanément. Si Workstation refuse de démarrer les VMs, utiliser le script **« nettoyage hyper-v »**, puis **redémarrer la machine physique** pour appliquer les changements.
+
+## 3. Préparation de la machine virtuelle
+
+Créer une nouvelle VM dans VMware Workstation avec :
+
+| Ressource | Valeur |
+|-----------|--------|
+| vCPU | 8 |
+| RAM | 20 Go |
+| Disque dur | 200 Go |
+
+Dans les **paramètres du processeur** de la VM, activer la **virtualisation imbriquée** (*Virtualize Intel VT-x/EPT* ou *Virtualize AMD-V/RVI*). Proxmox tournera en effet à l'intérieur de cette VM.
+
+⚠️ Les 8 vCPU et les 20 Go de RAM doivent être réellement disponibles sur la machine physique, et la virtualisation doit être active dans le BIOS/UEFI.
+
+## 4. Configuration réseau
+
+Placer la VM en mode **NAT** dans VMware Workstation, puis noter les informations du réseau NAT :
+
+| Information | Valeur à relever |
+|-------------|------------------|
+| Adresse réseau | `ADRESSE-RESEAU` |
+| Masque | `MASQUE` |
+| Passerelle NAT | `PASSERELLE-NAT` |
+
+Ces valeurs serviront à configurer l'IP statique du template à l'étape 6.6.
+
+## 5. Installation de Proxmox
+
+Télécharger l'ISO depuis <https://www.proxmox.com/en/downloads>, monter l'ISO sur la VM et démarrer l'installation.
+
+L'installation se déroule comme celle d'une Debian : laisser se guider, choisir le disque de 200 Go, définir le mot de passe root et l'adresse IP de Proxmox. À la fin, l'interface est accessible sur `https://<IP-PROXMOX>:8006`.
+
+## 6. Création de la machine virtuelle Template
+
+Toutes les commandes ci-dessous sont à exécuter dans le **shell du serveur Proxmox** (en SSH, par exemple avec MobaXterm).
+
+### 6.1 Télécharger l'image Debian 12 cloud
+
+```bash
+cd /var/lib/vz/template/iso/
+wget https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2
+```
+
+### 6.2 Créer la VM 9000
+
+```bash
+qm create 9000 --name debian12-template --memory 4096 --cores 4 --net0 virtio,bridge=vmbr0
+```
+
+### 6.3 Importer et rattacher le disque
+
+```bash
+qm importdisk 9000 debian-12-genericcloud-amd64.qcow2 local-lvm
+qm set 9000 --scsihw virtio-scsi-pci
+qm set 9000 --scsi0 local-lvm:vm-9000-disk-0
+```
+
+### 6.4 Ajouter le disque Cloud-Init, le boot, la console et l'agent
+
+```bash
+qm set 9000 --ide2 local-lvm:cloudinit
+qm set 9000 --boot order=scsi0
+qm set 9000 --serial0 socket --vga serial0
+qm set 9000 --agent enabled=1
+```
+
+Le disque Cloud-Init permet de personnaliser automatiquement les VMs clonées au premier démarrage (utilisateur, clé SSH, réseau).
+
+⚠️ `qm set 9000 --agent enabled=1` active le support de l'agent **côté Proxmox**. Le paquet `qemu-guest-agent` devra aussi être installé **dans Debian** (voir 6.7) pour que les fonctionnalités soient opérationnelles.
+
+### 6.5 Créer la clé SSH et la déclarer dans le template
+
+L'utilisateur cloud-init par défaut sera `debian`.
+
+```bash
+mkdir -p ~/.ssh
+ssh-keygen -t ed25519 -C "devops@proxmox" -f ~/.ssh/devops_key
+```
+
+Récupérer le fichier `devops_key` depuis le shell de Proxmox avec MobaXterm (la **clé privée** servira à se connecter en SSH ; ne pas la versionner).
+
+```bash
+qm set 9000 --sshkey ~/.ssh/devops_key.pub
+qm set 9000 --ciuser debian
+```
+
+### 6.6 Configurer le réseau statique et le DNS
+
+```bash
+qm set 9000 --ipconfig0 ip=ADRESSE-IP/24,gw=PASSERELLE-NAT
+qm set 9000 --nameserver 1.1.1.1
+```
+
+Remplacer `ADRESSE-IP` par l'IP choisie pour le template et `PASSERELLE-NAT` par la passerelle relevée à l'étape 4.
+
+### 6.7 Démarrer la VM, tester SSH et installer l'agent
+
+```bash
+qm start 9000
+```
+
+Depuis la machine opératrice :
+
+```bash
+ssh -i ~/.ssh/devops_key debian@ADRESSE-IP
+```
+
+Dans la VM Debian (en SSH) :
+
+```bash
+sudo apt update
+sudo apt install -y qemu-guest-agent
+sudo systemctl enable --now qemu-guest-agent
+```
+
+### 6.8 Vérifier la configuration
+
+Depuis le shell de Proxmox :
+
+```bash
+qm config 9000
+```
+
+La sortie doit contenir notamment :
+
+- le nom `debian12-template` ;
+- `4096` Mo de mémoire et `4` cœurs ;
+- le disque SCSI (`scsi0`) ;
+- le disque Cloud-Init (`ide2`) ;
+- la carte réseau VirtIO (`net0`) ;
+- l'agent QEMU activé (`agent: enabled=1`) ;
+- la clé SSH, l'utilisateur `debian` et la configuration IP.
+
+### 6.9 Arrêter la VM et la transformer en template
+
+```bash
+qm stop 9000
+qm template 9000
+```
+
+La VM 9000 devient un template Proxmox : elle n'est plus démarrable directement, mais sert de base aux nouveaux clones. C'est ce template que référence `template_vm_id = 9000` dans [`terraform/envs/dev/terraform.tfvars.example`](../terraform/envs/dev/terraform.tfvars.example).
+
+## 7. Suite du pipeline
+
+Une fois le template disponible :
+
+1. écrire ici le script d'installation de Terraform, Ansible et Gitea ;
+2. déployer les VMs avec [`terraform/`](../terraform/README.md) (étape 2) ;
+3. provisionner avec [`ansible/`](../ansible/) (étape 3) ;
+4. construire et déployer les conteneurs avec [`docker/`](../docker/) (étape 4).

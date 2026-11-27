@@ -6,7 +6,7 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier | État |
 |-------|----------|---------|------|
-| **1. VM opérateur** | Créer la VM « opérateur » sur Proxmox et installer Terraform, Ansible et Gitea via un script d'installation | [`scripts/`](./scripts/) | dossier créé, script à écrire |
+| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer Terraform, Ansible et Gitea | [`operateur/`](./operateur/README.md) | procédure documentée, script à écrire |
 | **2. Déploiement** | Déployer les VMs sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) | ✅ opérationnel |
 | **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) | dossier créé, playbooks à écrire |
 | **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) | dossier créé, images à écrire |
@@ -30,7 +30,7 @@ Chaque étape consomme le résultat de la précédente : le script fournit l'env
 
 ```text
 infra-reproductible/
-├── scripts/                  # étape 1 : bootstrap de la VM opérateur
+├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, script à écrire
 ├── terraform/                # étape 2 : déploiement des VMs sur Proxmox
 │   ├── envs/dev/             # environnement de référence (VM master)
 │   ├── modules/proxmox-vm/   # module réutilisable de création de VM
@@ -48,13 +48,20 @@ infra-reproductible/
 
 ## Étape 1 — VM opérateur
 
-La VM opérateur est le point de départ du pipeline : elle est créée sur Proxmox depuis un template Debian 12, puis un **script d'installation** (à placer dans `scripts/`) installe et configure :
+La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](./operateur/README.md) contient la procédure pas à pas :
+
+1. installer VMware Workstation et gérer les conflits Hyper-V ;
+2. créer une VM de 8 vCPU / 20 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
+3. installer Proxmox dans cette VM ;
+4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique).
+
+Ensuite, un **script d'installation** (à écrire dans `operateur/`) installera et configurera :
 
 - **Terraform** pour déployer les VMs ;
 - **Ansible** pour le provisionnement ;
 - **Gitea** pour héberger le code et servir de point de synchronisation.
 
-Le script devra être idempotent (rejouable sans casser l'existant) et documenter les ports, les chemins de configuration et les vérifications post-installation. Le code de cette étape n'est pas encore écrit : les dossiers sont créés pour l'accueillir.
+Le script devra être idempotent (rejouable sans casser l'existant) et documenter les ports, les chemins de configuration et les vérifications post-installation. Son code n'est pas encore écrit.
 
 ## Étape 2 — Déploiement Terraform
 
@@ -104,10 +111,12 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 ## État d'avancement
 
 - ✅ Étape 2 : environnement Terraform opérationnel et testé.
-- ⬜ Étapes 1, 3 et 4 : dossiers créés, contenu à écrire.
+- ⬜ Étape 1 : procédure de préparation documentée dans `operateur/`, script d'installation à écrire.
+- ⬜ Étapes 3 et 4 : dossiers créés, contenu à écrire.
 
 ## Documentation détaillée
 
+- [Opérateur : Workstation, Proxmox et template Debian 12](./operateur/README.md)
 - [Terraform : structure, paramètres et sécurité](./terraform/README.md)
 - [Environnement `dev` : commandes et vérifications](./terraform/envs/dev/README.md)
 - [Module `proxmox-vm` : variables et outputs](./terraform/modules/proxmox-vm/README.md)
