@@ -324,13 +324,15 @@ Pour déployer :
 
 ```bash
 cd ~/infra-reproductible/terraform/envs/dev
-source ~/.config/infra-reproductible/terraform.env
+source ~/.config/infra-reproductible/terraform.env   # charge les 2 secrets (sinon Terraform les demandera)
 terraform init
 terraform validate
-terraform plan
+terraform plan -input=false
 terraform apply
 terraform output vms
 ```
+
+`-input=false` garantit qu'aucune question interactive n'est posée : toutes les valeurs non sensibles ont désormais un défaut dans `variables.tf`, et les réponses du script sont dans `terraform.tfvars`. Si Terraform se plaint d'une variable manquante avec `-input=false`, c'est que `terraform.tfvars` n'est pas dans le répertoire courant ou que le fichier de secrets n'a pas été sourcé.
 
 Le clone du template conserve son `scsi0` ; le module redimensionne le disque à la taille demandée. Le format multi-VM fonctionne pour **1 comme pour 5 VMs** (le format historique à une seule VM reste accepté si `vms` est absent). Voir aussi [`terraform/envs/dev/README.md`](../terraform/envs/dev/README.md) et [`ansible/`](../ansible/README.md).
 
