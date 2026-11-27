@@ -1,0 +1,25 @@
+# Copier ce fichier en terraform.tfvars puis adapter à la cible.
+# Aucun secret ici : le token API et le mot de passe cloud-init sont fournis
+# par les variables d'environnement TF_VAR_proxmox_api_token et TF_VAR_admin_password.
+
+proxmox_endpoint = "https://10.15.1.200:8006/api2/json"
+proxmox_insecure = true # false si le certificat Proxmox est valide
+
+vm_name    = "master"
+vm_id      = 3010
+ip_address = "10.15.3.10/24"
+
+proxmox_node_name = "labo"
+template_vm_id    = 9000
+
+cores     = 2
+memory_mb = 4096
+
+bridge  = "vmbr1"
+vlan_id = 3
+
+gateway     = "10.15.3.254"
+dns_servers = ["10.15.3.254"]
+
+started = false
+on_boot = true
