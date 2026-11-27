@@ -1,6 +1,6 @@
 # Module Terraform `proxmox-vm`
 
-Module réutilisable qui clone un template Proxmox et configure réseau/cloud-init d'une VM Debian 12.
+Module réutilisable qui **clone un template Proxmox** et configure une VM Debian 12 (CPU, RAM, réseau, cloud-init). Il ne contient pas de provider : celui-ci est déclaré dans l'environnement appelant.
 
 ## Utilisation
 
@@ -11,34 +11,49 @@ module "master" {
   name           = "master"
   vm_id          = 3010
   ip_address     = "10.15.3.10/24"
-  admin_password = var.admin_password
+  node_name      = "labo"
+  template_vm_id = 9000
+
+  admin_password = var.admin_password                              # variable sensible de l'appelant
+  admin_ssh_keys = [trimspace(file(pathexpand("~/.ssh/id_ed25519.pub")))]
 }
 ```
 
-Le provider `proxmox` est déclaré dans l'environnement appelant, pas dans le module.
+Le disque n'est pas redéclaré : le clone complet conserve le `scsi0` du template. Pour un autre datastore ou une autre taille, modifier le template ou étendre le module.
 
-## Variables principales
+## Entrées
+
+### Obligatoires
+
+| Variable | Type | Description |
+|----------|------|-------------|
+| `name` | `string` | Nom de la VM dans Proxmox |
+| `vm_id` | `number` | VMID Proxmox (doit être libre) |
+| `ip_address` | `string` | IPv4 avec masque, ex. `10.15.3.10/24` |
+| `admin_password` | `string` | Mot de passe cloud-init (sensible) |
+
+### Optionnelles (valeurs par défaut du labo)
 
 | Variable | Défaut | Description |
 |----------|--------|-------------|
-| `name` | — | Nom de la VM |
-| `vm_id` | — | ID Proxmox |
-| `ip_address` | — | IPv4 avec masque |
-| `admin_password` | — | Mot de passe cloud-init (sensible, à fournir via `TF_VAR_`) |
 | `node_name` | `labo` | Nœud Proxmox |
 | `template_vm_id` | `9000` | Template Debian 12 |
 | `cores` / `sockets` | `2` / `1` | CPU |
 | `memory_mb` | `4096` | RAM |
 | `bridge` / `vlan_id` | `vmbr1` / `3` | Réseau |
-| `gateway` / `dns_servers` | `10.15.3.254` | Réseau |
+| `gateway` / `dns_servers` | `10.15.3.254` | Passerelle et DNS |
 | `admin_username` | `debian` | Utilisateur cloud-init |
 | `admin_ssh_keys` | `[]` | Clés publiques SSH injectées |
-| `on_boot` / `started` | `true` / `false` | Démarrage |
+| `on_boot` / `started` | `true` / `false` | Démarrage au boot / à la création |
 
-## Outputs
+## Sorties
 
-`vm_id`, `name`, `ip_address`.
+| Output | Description |
+|--------|-------------|
+| `vm_id` | VMID de la VM créée |
+| `name` | Nom de la VM |
+| `ip_address` | Adresse IP configurée par cloud-init |
 
-## Environnements utilisateurs
+## Utilisateur
 
-- [`envs/dev`](../../envs/dev/README.md) — VM `master` (3010, 10.15.3.10)
+[`envs/dev`](../../envs/dev/README.md) — environnement de référence qui déploie `master` (3010, `10.15.3.10/24`).

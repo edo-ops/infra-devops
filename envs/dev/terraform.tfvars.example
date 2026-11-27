@@ -1,25 +1,30 @@
-# Copier ce fichier en terraform.tfvars puis adapter à la cible.
+# Copier ce fichier en terraform.tfvars puis adapter TOUTES les valeurs ci-dessous.
 # Aucun secret ici : le token API et le mot de passe cloud-init sont fournis
 # par les variables d'environnement TF_VAR_proxmox_api_token et TF_VAR_admin_password.
 
+# --- Accès à Proxmox ---
 proxmox_endpoint = "https://10.15.1.200:8006/api2/json"
 proxmox_insecure = true # false si le certificat Proxmox est valide
 
+# --- Identité de la VM (VMID et IP doivent etre libres sur la cible) ---
 vm_name    = "master"
 vm_id      = 3010
 ip_address = "10.15.3.10/24"
 
-proxmox_node_name = "labo"
-template_vm_id    = 9000
+# --- Emplacement et template ---
+proxmox_node_name = "labo" # noeud Proxmox qui herberge la VM
+template_vm_id    = 9000   # template Debian 12 a cloner
 
+# --- Tailles ---
 cores     = 2
 memory_mb = 4096
 
-bridge  = "vmbr1"
-vlan_id = 3
-
+# --- Réseau ---
+bridge      = "vmbr1"
+vlan_id     = 3 # 0 si aucun VLAN
 gateway     = "10.15.3.254"
 dns_servers = ["10.15.3.254"]
 
-started = false
-on_boot = true
+# --- Démarrage ---
+started = false # demarrer la VM juste apres la creation
+on_boot = true  # demarrer la VM au boot de Proxmox

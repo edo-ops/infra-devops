@@ -1,7 +1,9 @@
+# Fichiers locaux (non versionnés)
 .terraform/
-.terraform.lock.hcl
 *.tfstate
 *.tfstate.backup
 tfplan
 *.tfplan
 terraform.tfvars
+
+# Le fichier .terraform.lock.hcl est versionné : il fige la version du provider
