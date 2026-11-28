@@ -35,7 +35,7 @@ Le contexte de build est le dossier `docker/` : le Dockerfile reste dans `images
 
 ## 1. Construire et déployer sur la VM `docker`
 
-Le dépôt Gitea sert de source unique : on se connecte en SSH à la VM cible, on y clone le dépôt, on construit l'image puis on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire, à condition d'ouvrir une **nouvelle session SSH** après le passage d'Ansible (une session déjà connectée ne voit pas encore la nouvelle appartenance au groupe ; `newgrp docker` permet de la rafraîchir).
+Le dépôt Git (Gitea ou GitHub) sert de source unique : on se connecte en SSH à la VM cible, on y clone le dépôt, on construit l'image puis on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire, à condition d'ouvrir une **nouvelle session SSH** après le passage d'Ansible (une session déjà connectée ne voit pas encore la nouvelle appartenance au groupe ; `newgrp docker` permet de la rafraîchir).
 
 Depuis la VM opératrice :
 

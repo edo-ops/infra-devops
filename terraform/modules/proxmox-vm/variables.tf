@@ -70,7 +70,7 @@ variable "disk_size_gb" {
 
 # --- Réseau ---
 variable "ip_address" {
-  description = "Adresse IPv4 avec masque (ex : 10.15.3.151/24)"
+  description = "Adresse IPv4 avec masque (ex : 192.168.10.151/24)"
   type        = string
 }
 

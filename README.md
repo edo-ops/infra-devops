@@ -2,6 +2,8 @@
 
 Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox** à partir d'un dépôt unique. Principe directeur : tout ce qui peut être codé l'est (IaC pour les étapes 3 à 5) ; les étapes 1 et 2 restent des procédures documentées. Aucun secret ni state n'est versionné, et chaque étape peut être rejouée sur un autre hôte Proxmox.
 
+> **À propos de cette copie** : ce dépôt peut être forké depuis `https://github.com/edo-ops/infra-devops.git`. L'étape 2 installe un Gitea **dans ton labo** : `IP-GITEA` désigne donc ton propre serveur Gitea, pas GitHub. Si tu partes d'un fork GitHub, tu peux le cloner depuis GitHub, puis le pousser vers ton Gitea avant les étapes 3 à 5. Les adresses des exemples utilisent des plages privées génériques (`192.168.10.x`) : remplace-les par celles de ton réseau.
+
 ## Pipeline visé
 
 | Étape | Objectif | Dossier |
@@ -39,7 +41,7 @@ Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder n
 | `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
 | `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
 | `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
-| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-3 | `ip route get 1.1.1.1` et assistant web (`10.15.3.100` dans ce labo) |
+| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-3 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
 | `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
 | `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
 | `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |

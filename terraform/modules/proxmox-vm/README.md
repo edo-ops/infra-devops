@@ -10,11 +10,11 @@ module "docker" {
 
   name           = "docker"
   vm_id          = 151
-  ip_address     = "10.15.3.151/24"
+  ip_address     = "192.168.10.151/24"
   node_name      = "labo"
   template_vm_id = 9000
   bridge         = "vmbr0"
-  gateway        = "10.15.3.254"
+  gateway        = "192.168.10.254"
   dns_servers    = ["1.1.1.1"]
 
   admin_password = var.admin_password                              # variable sensible de l'appelant

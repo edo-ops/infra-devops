@@ -160,7 +160,7 @@ variable "ip_address" {
       can(cidrnetmask(var.ip_address)) &&
       alltrue([for octet in split(".", split("/", var.ip_address)[0]) : tonumber(octet) <= 255])
     )
-    error_message = "ip_address doit être une IPv4 CIDR valide, ex : 10.15.3.151/24."
+    error_message = "ip_address doit être une IPv4 CIDR valide, ex : 192.168.10.151/24."
   }
 }
 
@@ -174,7 +174,7 @@ variable "gateway" {
       can(cidrnetmask("${var.gateway}/32")) &&
       alltrue([for octet in split(".", var.gateway) : tonumber(octet) <= 255])
     )
-    error_message = "gateway doit être une IPv4 valide, ex : 10.15.3.254."
+    error_message = "gateway doit être une IPv4 valide, ex : 192.168.10.254."
   }
 }
 

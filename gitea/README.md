@@ -25,7 +25,7 @@ GITEA_HOME=/home/git
 GITEA_ARCH="$(dpkg --print-architecture)"   # amd64 ou arm64
 ```
 
-> Dans la suite, `IP-GITEA` désigne cette adresse (`$VM_IP`, `10.15.3.100` dans ce labo) : remplace le placeholder par l'IP affichée ci-dessus. C'est cette même URL qui sert au clonage du dépôt dans les étapes 3 à 5.
+> Dans la suite, `IP-GITEA` désigne cette adresse (`$VM_IP`, par exemple `192.168.10.100`) : remplace le placeholder par l'IP affichée ci-dessus. C'est cette même URL qui sert au clonage du dépôt dans les étapes 3 à 5.
 
 Créer l'utilisateur système et les répertoires :
 
@@ -155,7 +155,7 @@ exit    # quitter le shell root
 
 ## 3. Récupérer `infra-devops` depuis Gitea
 
-Le dépôt créé à l'étape 2 est la source unique du TP : on le clone directement avec son URL `origin`.
+Le dépôt Git — créé à l'étape 2 dans ton Gitea, ou forké depuis GitHub — est la source unique du TP : on le clone directement avec son URL `origin`. Si tu es parti d'un fork GitHub, ajoute ton Gitea comme distant avant de pousser : `git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git`.
 
 ```bash
 sudo apt install -y git
