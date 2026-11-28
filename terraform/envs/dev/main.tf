@@ -1,4 +1,4 @@
-# Environnement de développement : VM "master" pour le nouveau labo DevOps
+# Environnement de développement : VM "docker" pour le nouveau labo DevOps
 # Toutes les valeurs propres à Proxmox sont dans terraform.tfvars (voir terraform.tfvars.example)
 
 module "master" {

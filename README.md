@@ -6,20 +6,23 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier |
 |-------|----------|---------|
-| **1. infrastructure** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000) et la vm operateur  | [`operateur/`](./operateur/README.md) |
-| **2. gitea** | Installer et configurer Gitea | [`gitea/`](./gitea/README.md) |
-| **3. Déploiement** | Déployer la vm docker sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) |
-| **4. Provisionnement** | Configurer la vm docker avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) |
+| **1. Infrastructure** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000) et la VM opérateur | [`operateur/`](./operateur/README.md) |
+| **2. Gitea** | Installer et configurer Gitea | [`gitea/`](./gitea/README.md) |
+| **3. Déploiement** | Déployer la VM `docker` sur Proxmox avec Terraform (VM, réseau, cloud-init) | [`terraform/`](./terraform/README.md) |
+| **4. Provisionnement** | Configurer la VM `docker` avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) |
 | **5. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) |
 
 ```text
-Procédure manuelle     →  VM opérateur (Gitea)
+Procédure manuelle     →  VM opérateur
                                   │
                                   ▼
-                        terraform apply  →  VM sur Proxmox
+                     Gitea sur la VM opérateur
                                   │
                                   ▼
-                     ansible-playbook  →  VM provisionnées
+                        terraform apply  →  VM docker sur Proxmox
+                                  │
+                                  ▼
+                     ansible-playbook  →  VM docker provisionnée
                                   │
                                   ▼
                   docker build / compose  →  images + conteneurs
@@ -32,17 +35,17 @@ Chaque étape consomme le résultat de la précédente : la procédure opérateu
 ```text
 infra-reproductible/
 ├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, VM opérateur
-├── gitea/                    # étape 1 : installation et configuration de Gitea
-├── terraform/                # étape 2 : déploiement de la vm docker sur Proxmox
+├── gitea/                    # étape 2 : installation et configuration de Gitea
+├── terraform/                # étape 3 : déploiement de la VM docker sur Proxmox
 │   ├── envs/dev/             # environnement de référence (VM docker)
 │   ├── modules/proxmox-vm/   # module réutilisable de création de VM
 │   ├── .gitignore            # state, tfvars, cache et plans exclus
 │   └── README.md             # documentation Terraform complète
-├── ansible/                  # étape 3 : provisionnement de la VM
+├── ansible/                  # étape 4 : provisionnement de la VM
 │   ├── inventory/            # hôtes et groupes cibles
 │   ├── playbooks/            # scénarios de configuration
 │   └── roles/                # rôles réutilisables
-├── docker/                   # étape 4 : images et conteneurs
+├── docker/                   # étape 5 : images et conteneurs
 │   ├── images/               # Dockerfiles des applications
 │   └── compose/              # fichiers de déploiement des conteneurs
 └── README.md                 # ce fichier
@@ -58,10 +61,11 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique) ;
 5. cloner ce template en VM opérateur, agrandir son disque à 40 Go et la démarrer.
 
-L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`.
+## Étape 2 — Gitea
 
+L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers le nouveau Gitea**, ainsi qu'un **petit cours Git**.
 
-## Étape 2 — Déploiement Terraform
+## Étape 3 — Déploiement Terraform
 
 Le dossier `terraform/` contient un environnement `dev` et un module réutilisable `proxmox-vm` qui clonent un template Debian 12 sur Proxmox avec IP statique et cloud-init.
 
@@ -78,9 +82,9 @@ terraform apply
 terraform output
 ```
 
-## Étape 3 — Provisionnement Ansible
+## Étape 4 — Provisionnement Ansible
 
-Une fois la VM créées, Ansible prend le relais pour les configurer :
+Une fois la VM créée, Ansible prend le relais pour la configurer :
 
 - `ansible/inventory/` : inventaire des VMs (groupes, adresses, utilisateur SSH) ;
 - `ansible/playbooks/` : scénarios par rôle (opérateur, nœuds applicatifs, registry…) ;
@@ -88,14 +92,14 @@ Une fois la VM créées, Ansible prend le relais pour les configurer :
 
 Les playbooks devront être idempotents et validés avec `ansible-lint` avant d'être appliqués. Cette étape est à écrire.
 
-## Étape 4 — Images Docker et conteneurs
+## Étape 5 — Images Docker et conteneurs
 
 Dernière étape : construire les images et déployer les conteneurs de l'application.
 
 - `docker/images/` : Dockerfiles, un dossier par image ;
 - `docker/compose/` : fichiers Compose décrivant les conteneurs, réseaux et volumes.
 
-Le flux prévu est `docker build` → publication éventuelle vers un registry → `docker compose up` sur l'hôte cible provisionné à l'étape 3. Cette étape est à écrire.
+Le flux prévu est `docker build` → publication éventuelle vers un registry → `docker compose up` sur la VM `docker` provisionnée à l'étape 4. Cette étape est à écrire.
 
 ## Règles transversales
 
@@ -106,9 +110,10 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 
 ## État d'avancement
 
-- ✅ Étape 1 : procédures manuelles documentées dans `operateur/` et `gitea/`.
-- ⬜ Étape 2 : environnement Terraform a finalisé.
-- ⬜ Étapes 3 et 4 : dossiers créés, contenu à écrire.
+- ✅ Étape 1 : procédure manuelle documentée dans `operateur/` (Workstation, Proxmox, template 9000, VM opérateur).
+- ✅ Étape 2 : procédure manuelle documentée dans `gitea/` (installation, configuration, push du dépôt et cours Git).
+- ⬜ Étape 3 : environnement Terraform à finaliser pour déployer la VM `docker`.
+- ⬜ Étapes 4 et 5 : dossiers créés, contenu à écrire.
 
 ## Documentation détaillée
 

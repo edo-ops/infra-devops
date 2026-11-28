@@ -58,7 +58,7 @@ variable "ip_address" {
 
   validation {
     condition     = can(regex("^[0-9]{1,3}(\\.[0-9]{1,3}){3}/[0-9]{1,2}$", var.ip_address))
-    error_message = "ip_address doit etre une IPv4 avec masque, ex : 10.15.3.10/24."
+    error_message = "ip_address doit etre une IPv4 avec masque, ex : x.x.x.151/24."
   }
 }
 

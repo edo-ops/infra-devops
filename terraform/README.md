@@ -71,7 +71,7 @@ terraform apply
 terraform output
 ```
 
-Le déploiement crée une VM clonée depuis le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 3010`, `vm_name = master`, `vm_ip_address = 10.15.3.10/24`.
+Le déploiement crée la VM `docker` en clonant le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 151`, `vm_name = docker`, `vm_ip_address = x.x.x.151/24`.
 
 ## Structure
 

@@ -5,12 +5,12 @@ Module réutilisable qui **clone un template Proxmox** et configure une VM Debia
 ## Utilisation
 
 ```hcl
-module "master" {
+module "docker" {
   source = "../../modules/proxmox-vm"
 
-  name           = "master"
-  vm_id          = 3010
-  ip_address     = "10.15.3.10/24"
+  name           = "docker"
+  vm_id          = 151
+  ip_address     = "x.x.x.151/24"
   node_name      = "labo"
   template_vm_id = 9000
 
@@ -29,7 +29,7 @@ Le disque n'est pas redéclaré : le clone complet conserve le `scsi0` du templa
 |----------|------|-------------|
 | `name` | `string` | Nom de la VM dans Proxmox |
 | `vm_id` | `number` | VMID Proxmox (doit être libre) |
-| `ip_address` | `string` | IPv4 avec masque, ex. `10.15.3.10/24` |
+| `ip_address` | `string` | IPv4 avec masque, ex. `x.x.x.151/24` |
 | `admin_password` | `string` | Mot de passe cloud-init (sensible) |
 
 ### Optionnelles (valeurs par défaut du labo)
@@ -56,4 +56,4 @@ Le disque n'est pas redéclaré : le clone complet conserve le `scsi0` du templa
 
 ## Utilisateur
 
-[`envs/dev`](../../envs/dev/README.md) — environnement de référence qui déploie `master` (3010, `10.15.3.10/24`).
+[`envs/dev`](../../envs/dev/README.md) — environnement de référence qui déploie `docker` (151, `x.x.x.151/24`).

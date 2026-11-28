@@ -9,7 +9,7 @@ variable "vm_id" {
 }
 
 variable "ip_address" {
-  description = "Adresse IPv4 avec masque (ex : 10.15.3.10/24)"
+  description = "Adresse IPv4 avec masque (ex : x.x.x.151/24)"
   type        = string
 }
 
