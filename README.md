@@ -45,7 +45,7 @@ Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder n
 | `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
 | `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
 | `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
-| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-3 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
+| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-4 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
 | `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
 | `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
 | `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
@@ -89,7 +89,8 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 ## Étape 2 — Gitea
 
 L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers Gitea**, ainsi qu'un **petit cours Git**.
-> - Clone ce dépôt depuis GitHub : `git clone https://github.com/edo-ops/infra-devops.git`.
+
+> Clone ce dépôt depuis GitHub : `git clone https://github.com/edo-ops/infra-devops.git`.
 
 ## Étape 3 — Déploiement Terraform
 

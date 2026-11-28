@@ -153,26 +153,36 @@ Revenir ensuite à la session `debian` :
 exit    # quitter le shell root
 ```
 
-## 3. Récupérer `infra-devops` depuis Gitea
+## 3. Cloner ce dépôt depuis GitHub
 
-Le dépôt Git — créé à l'étape 2 dans ton Gitea, ou forké depuis `https://github.com/edo-ops/infra-devops.git` — est la source unique du TP : on le clone directement avec son URL `origin`. Si tu es parti du fork GitHub, ajoute ton Gitea comme distant avant de pousser : `git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git`.
+Clone ce dépôt depuis GitHub : `git clone https://github.com/edo-ops/infra-devops.git`.
+
+```bash
+git clone https://github.com/edo-ops/infra-devops.git ~/infra-devops
+cd ~/infra-devops
+```
+
+Le dossier `~/infra-devops` est celui que tu utiliseras dans la suite.
+
+## 4. Mettre le dépôt dans ton Gitea
+
+Tu as le code depuis l'étape 3 : ajoute ton Gitea comme distant et pousse la branche `main`.
+
+```bash
+cd ~/infra-devops
+git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
+git remote -v                                # origin = GitHub, gitea = ton labo
+git push -u gitea main
+```
+
+Si tu n'as pas encore de copie locale, tu peux partir directement de ton Gitea :
 
 ```bash
 sudo apt install -y git
 git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git ~/infra-devops
 cd ~/infra-devops
-
 git status                                   # arbre propre attendu
-git remote -v                                # origin = Gitea du labo
 git log --oneline -3                         # historique récupéré
-```
-
-Si tu travailles déjà sur une copie locale, vérifie simplement la cible du distant avant de pousser :
-
-```bash
-git remote set-url origin http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
-git remote -v
-git push -u origin main
 ```
 
 Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `LOGIN-GITEA` est le nom exact du compte créé à l'étape 2.
@@ -181,12 +191,12 @@ Vérification :
 
 ```bash
 git remote -v
-git ls-remote origin HEAD
+git ls-remote gitea HEAD        # ou origin si tu as cloné directement depuis ton Gitea
 ```
 
-Si le dépôt a été créé avec un README automatique alors que tu pousses un historique existant, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
+Si le dépôt a été créé avec un README automatique alors que tu pousses un historique existant, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories gitea main` avant de pousser.
 
-## 4. Les commandes essentielles
+## 5. Les commandes essentielles
 
 ### Les quatre zones d'un dépôt
 
@@ -241,11 +251,11 @@ git push origin main                # 5. envoyer vers Gitea
 
 ### Dans notre procédure
 
-- `origin` : le Gitea du labo (`IP-GITEA`), cible des clones et des pushes ;
+- `origin` : GitHub si tu as cloné à l'étape 3, sinon ton Gitea ; `gitea` : distant ajouté à l'étape 4 pour pousser vers ton labo ;
 - le login/mot de passe demandé par Git correspond au compte créé à l'étape 2 (avec un **jeton d'accès** comme mot de passe) ;
 - ne jamais mettre les identifiants dans l'URL : ils seraient enregistrés dans `.git/config` et dans l'historique du shell.
 
-## 5. Sauvegarde minimale
+## 6. Sauvegarde minimale
 
 Le serveur Gitea stocke trois choses à préserver : la configuration (qui contient `SECRET_KEY` et `INTERNAL_TOKEN`), la base SQLite et les dépôts. Depuis la VM opératrice :
 
@@ -261,6 +271,6 @@ sudo chown debian:debian /home/debian/sauvegardes/gitea-*.tar.gz
 
 La sauvegarde contient des secrets : la garder hors du dépôt Git et hors du partage web. Pour restaurer, arrêter le service (`sudo systemctl stop gitea`), remettre les fichiers en place en conservant leurs droits (`git:git`), puis redémarrer le service.
 
-## 6. Actions Gitea (non utilisées dans ce TP)
+## 7. Actions Gitea (non utilisées dans ce TP)
 
 Le pipeline décrit ici ne dépend pas des Actions Gitea. Si un runner est enregistré dans le labo mais renvoie des `500 Internal Server Error` sur `/api/actions/runner.v1.RunnerService/FetchTask` (visible dans `/var/lib/gitea/log/gitea.log`), vérifier sa version et sa configuration : ce bruit n'empêche pas l'interface web de répondre, mais il peut perturber une future étape CI.
