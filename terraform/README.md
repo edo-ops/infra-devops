@@ -131,3 +131,5 @@ Les chemins ci-dessous sont relatifs à `terraform/`.
 - **Plans** : ne pas utiliser `terraform plan -out=tfplan` sur un poste partagé : même ignoré par Git, un plan stocke les variables sensibles de façon récupérable via `terraform show -json tfplan`.
 - **Provider** : `.terraform.lock.hcl` est versionné pour garantir la même version de provider sur toutes les machines ; le module déclare la même contrainte `~> 0.78.0`.
 - **Recréation** : `vm_id` et `datastore_id` sont des attributs qui forcent la création d'une nouvelle VM s'ils sont modifiés après le premier `apply`.
+
+**Étape suivante :** [Ansible — provisionnement de la VM `docker`](../ansible/README.md)

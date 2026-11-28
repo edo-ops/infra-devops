@@ -116,3 +116,5 @@ terraform destroy                    # supprimer la VM gérée par cet environne
 ## État local
 
 Le state (`terraform.tfstate`), `terraform.tfvars`, `.terraform/` et les plans sont locaux et ignorés par Git. Le lock file `.terraform.lock.hcl` est versionné et fige le provider. Aucun state n'est fourni : il sera créé par le premier `terraform apply`.
+
+**Étape suivante :** [Ansible — provisionnement de la VM `docker`](../../../ansible/README.md)

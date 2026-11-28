@@ -194,4 +194,4 @@ L'IP est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init : elle n'
 
 ## 8. Installation et configuration de Gitea
 
-La procédure est décrite dans [`gitea/README.md`](../gitea/README.md).
+**Étape suivante :** [Gitea — installation et configuration manuelle](../gitea/README.md)

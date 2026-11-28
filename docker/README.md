@@ -103,3 +103,5 @@ docker compose -f compose/staging/docker-compose.yml up --build -d
 Aucun secret n'est nécessaire pour ce TP : la page est publique et le port est une valeur locale dans `.env`. Si un registry est ajouté plus tard, ses identifiants devront passer par des variables d'environnement ou un coffre, jamais par le Dockerfile ou le compose versionné.
 
 Avant intégration : relire le Dockerfile, valider le compose avec `docker compose config` (plugin v2 installé sur la VM `docker` par Ansible) ou `docker-compose config` (v1 disponible sur la VM opératrice de ce labo), et tester le rendu de la page avec `curl`.
+
+**Fin du TP :** [retour au sommaire](../README.md)

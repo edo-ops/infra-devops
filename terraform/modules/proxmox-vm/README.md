@@ -71,3 +71,5 @@ Le clone complet conserve le `scsi0` du template. `disk_size_gb > 0` redéclare 
 ## Utilisateur
 
 [`envs/dev`](../../envs/dev/README.md) — environnement de référence qui déploie `docker` (151, `x.x.x.151/24`).
+
+**Étape suivante :** [Ansible — provisionnement de la VM `docker`](../../../ansible/README.md)

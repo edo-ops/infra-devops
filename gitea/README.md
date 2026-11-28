@@ -274,3 +274,5 @@ La sauvegarde contient des secrets : la garder hors du dépôt Git et hors du pa
 ## 7. Actions Gitea (non utilisées dans ce TP)
 
 Le pipeline décrit ici ne dépend pas des Actions Gitea. Si un runner est enregistré dans le labo mais renvoie des `500 Internal Server Error` sur `/api/actions/runner.v1.RunnerService/FetchTask` (visible dans `/var/lib/gitea/log/gitea.log`), vérifier sa version et sa configuration : ce bruit n'empêche pas l'interface web de répondre, mais il peut perturber une future étape CI.
+
+**Étape suivante :** [Terraform — déploiement reproductible](../terraform/README.md)
