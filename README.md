@@ -6,19 +6,19 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier | État |
 |-------|----------|---------|------|
-| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer et configurer Gitea | [`operateur/`](./operateur/README.md) + [`gitea/`](./gitea/README.md) | procédures manuelles disponibles |
-| **2. Déploiement** | Déployer les VMs sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) | ✅ opérationnel |
-| **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) | dossier créé, playbooks à écrire |
-| **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) | dossier créé, images à écrire |
+| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer et configurer Gitea | [`operateur/`](./operateur/README.md) + [`gitea/`](./gitea/README.md) |
+| **2. Déploiement** | Déployer la vm docker sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) |
+| **3. Provisionnement** | Configurer la vm docker avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) |
+| **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) |
 
 ```text
 Procédure manuelle     →  VM opérateur (Gitea)
                                   │
                                   ▼
-                        terraform apply  →  VMs sur Proxmox
+                        terraform apply  →  VM sur Proxmox
                                   │
                                   ▼
-                     ansible-playbook  →  VMs provisionnées
+                     ansible-playbook  →  VM provisionnées
                                   │
                                   ▼
                   docker build / compose  →  images + conteneurs
@@ -32,12 +32,12 @@ Chaque étape consomme le résultat de la précédente : la procédure opérateu
 infra-reproductible/
 ├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, VM opérateur
 ├── gitea/                    # étape 1 : installation et configuration de Gitea
-├── terraform/                # étape 2 : déploiement des VMs sur Proxmox
-│   ├── envs/dev/             # environnement de référence (VM master)
+├── terraform/                # étape 2 : déploiement de la vm docker sur Proxmox
+│   ├── envs/dev/             # environnement de référence (VM docker)
 │   ├── modules/proxmox-vm/   # module réutilisable de création de VM
 │   ├── .gitignore            # state, tfvars, cache et plans exclus
 │   └── README.md             # documentation Terraform complète
-├── ansible/                  # étape 3 : provisionnement des VMs
+├── ansible/                  # étape 3 : provisionnement de la VM
 │   ├── inventory/            # hôtes et groupes cibles
 │   ├── playbooks/            # scénarios de configuration
 │   └── roles/                # rôles réutilisables
@@ -59,11 +59,10 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 
 L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`.
 
-Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure Gitea couvre la première configuration dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 3](./gitea/README.md#3-pousser-infra-reproductible-vers-le-nouveau-gitea)). Terraform et Ansible sont documentés séparément dans les étapes 2 et 3.
 
 ## Étape 2 — Déploiement Terraform
 
-C'est la seule étape déjà implémentée. Le dossier `terraform/` contient un environnement `dev` et un module réutilisable `proxmox-vm` qui clonent un template Debian 12 sur Proxmox avec IP statique et cloud-init.
+Le dossier `terraform/` contient un environnement `dev` et un module réutilisable `proxmox-vm` qui clonent un template Debian 12 sur Proxmox avec IP statique et cloud-init.
 
 ```bash
 cd infra-reproductible/terraform/envs/dev
@@ -78,11 +77,9 @@ terraform apply
 terraform output
 ```
 
-Avec la configuration d'exemple : `master` (VMID `3010`, `10.15.3.10/24`). Voir le [README Terraform](./terraform/README.md) et celui de l'[environnement dev](./terraform/envs/dev/README.md).
-
 ## Étape 3 — Provisionnement Ansible
 
-Une fois les VMs créées, Ansible prend le relais pour les configurer :
+Une fois la VM créées, Ansible prend le relais pour les configurer :
 
 - `ansible/inventory/` : inventaire des VMs (groupes, adresses, utilisateur SSH) ;
 - `ansible/playbooks/` : scénarios par rôle (opérateur, nœuds applicatifs, registry…) ;
@@ -108,14 +105,14 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 
 ## État d'avancement
 
-- ✅ Étape 1 : procédures manuelles documentées dans `operateur/` et `gitea/` (plus de script d'installation).
-- ✅ Étape 2 : environnement Terraform opérationnel et testé.
+- ✅ Étape 1 : procédures manuelles documentées dans `operateur/` et `gitea/`.
+- ⬜ Étape 2 : environnement Terraform a finalisé.
 - ⬜ Étapes 3 et 4 : dossiers créés, contenu à écrire.
 
 ## Documentation détaillée
 
 - [Opérateur : Workstation, Proxmox et template Debian 12](./operateur/README.md)
-- [Gitea : installation, configuration, push du dépôt et cours Git](./gitea/README.md)
-- [Terraform : structure, paramètres et sécurité](./terraform/README.md)
+- [Gitea : installation, configuration, push du dépôt et petit cours Git](./gitea/README.md)
+- [Terraform : installation, structure, paramètres et sécurité](./terraform/README.md)
 - [Environnement `dev` : commandes et vérifications](./terraform/envs/dev/README.md)
 - [Module `proxmox-vm` : variables et outputs](./terraform/modules/proxmox-vm/README.md)
