@@ -1,50 +1,76 @@
-# infra-devops
+# Infra DevOps — De la virtualisation au déploiement d'une application
 
-Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox** à partir d'un dépôt unique. Principe directeur : tout ce qui peut être codé l'est (IaC pour les étapes 3 à 5) ; les étapes 1 et 2 restent des procédures documentées. Aucun secret ni state n'est versionné, et chaque étape peut être rejouée sur un autre hôte Proxmox.
+# Présentation du projet
 
+Ce projet est un laboratoire pédagogique destiné à découvrir les fondamentaux du DevOps, à travers la mise en place progressive d'une infrastructure virtualisée et le déploiement d'une application web conteneurisée.
 
-## Pipeline visé
+L'objectif est de comprendre comment automatiser le cycle de vie d'une infrastructure, depuis la création des machines virtuelles jusqu'au déploiement d'une application.
 
-| Étape | Objectif | Dossier |
-|-------|----------|---------|
-| **1. Infrastructure** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000) et la VM opérateur | [`operateur/`](./operateur/README.md) |
-| **2. Gitea** | Installer et configurer Gitea | [`gitea/`](./gitea/README.md) |
-| **3. Déploiement** | Déployer la VM `docker` sur Proxmox avec Terraform (VM, réseau, cloud-init) | [`terraform/`](./terraform/README.md) |
-| **4. Provisionnement** | Configurer la VM `docker` avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) |
-| **5. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) |
+Le projet s'appuie sur plusieurs technologies complémentaires :
 
-```text
-Procédure manuelle     →  VM opérateur
-                                  │
-                                  ▼
-                     Gitea sur la VM opérateur
-                                  │
-                                  ▼
-                        terraform apply  →  VM docker sur Proxmox
-                                  │
-                                  ▼
-                     ansible-playbook  →  VM docker provisionnée
-                                  │
-                                  ▼
-                  docker build / compose  →  images + conteneurs
-```
+Proxmox VE : virtualisation et gestion des machines virtuelles.
 
-Chaque étape consomme le résultat de la précédente : la procédure opérateur fournit l'environnement de travail, Terraform fournit les VMs à Ansible, Ansible prépare l'hôte qui accueillera les conteneurs.
+Terraform : provisionnement de l'infrastructure (Infrastructure as Code).
 
-## Valeurs à renseigner
+Ansible : configuration et automatisation des machines.
 
-Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration. Les valeurs sont écrites en majuscules **sans chevrons** dans les commandes, pour ne pas être interprétées comme des redirections par le shell.
+Gitea : hébergement Git privé et gestion du code source.
 
-| Placeholder / valeur | À remplacer par | Où le renseigner | Où le récupérer |
-|----------------------|-----------------|------------------|-----------------|
-| `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
-| `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
-| `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
-| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-4 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
-| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
-| `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
-| `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
-| `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
+Docker : conteneurisation de l'application.
+
+Docker Compose : orchestration des conteneurs.
+
+Nginx : serveur web permettant d'exposer l'application.
+
+Ce laboratoire privilégie la compréhension des mécanismes fondamentaux plutôt que la complexité d'une plateforme de production.
+
+# Objectifs pédagogiques
+
+À la fin de ce TP, vous serez capable de :
+
+Comprendre le fonctionnement d'un hyperviseur et des machines virtuelles.
+
+Créer et gérer des VM avec Proxmox.
+
+Utiliser Terraform pour automatiser le provisionnement.
+
+Organiser et exécuter des playbooks Ansible.
+
+Administrer un dépôt Git avec Gitea.
+
+Construire une image Docker personnalisée.
+
+Déployer une application avec Docker Compose.
+
+Comprendre les interactions entre les différentes briques d'une infrastructure DevOps.
+
+# Architecture du laboratoire
+
+Le laboratoire repose sur une infrastructure virtualisée hébergeant deux machines Debian 12.
+
+Machine
+
+Rôle
+
+Services
+
+VM Opérateur
+
+Poste d'administration
+
+Terraform, Ansible, Gitea
+
+VM Docker
+
+Serveur applicatif
+
+Docker Engine, Docker Compose, Nginx
+
+L'hyperviseur Proxmox héberge les machines virtuelles. Terraform permet leur création et Ansible assure leur configuration.
+
+Gitea centralise le code source, tandis que Docker permet de construire et de déployer l'application web.
+
+Principe : chaque technologie intervient à une étape précise du cycle de vie de l'infrastructure.
 
 ## Structure du dépôt
 
@@ -70,6 +96,20 @@ infra-devops/
 ├── LICENSE                   # licence MIT (partage et réutilisation libres)
 └── README.md                 # ce fichier
 ```
+## Valeurs à renseigner
+
+Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration. Les valeurs sont écrites en majuscules **sans chevrons** dans les commandes, pour ne pas être interprétées comme des redirections par le shell.
+
+| Placeholder / valeur | À remplacer par | Où le renseigner | Où le récupérer |
+|----------------------|-----------------|------------------|-----------------|
+| `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
+| `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
+| `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
+| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-4 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
+| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
+| `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
+| `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
+| `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
 
 ## Étape 1 — VM opérateur
 
@@ -83,9 +123,7 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 
 ## Étape 2 — Gitea
 
-L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers Gitea**, ainsi qu'un **petit cours Git**.
-
-> Clone ce dépôt depuis GitHub : `git clone https://github.com/edo-ops/infra-devops.git`.
+L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers Gitea**, 
 
 ## Étape 3 — Déploiement Terraform
 
