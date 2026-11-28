@@ -361,7 +361,7 @@ git remote set-url origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-reproductible
 git push -u origin main
 ```
 
-Le `git remote set-url origin` garantit que `origin` pointe bien vers le nouveau Gitea, même si une tentative précédente avait laissé l'ancienne URL `10.15.3.100:3008` dans la configuration.
+Le `git remote set-url origin` garantit que `origin` pointe bien vers le nouveau Gitea.
 
 Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 7.3, même s'il diffère de celui de l'ancien (`edouard`).
 
