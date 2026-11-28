@@ -66,6 +66,7 @@ infra-devops/
 │   ├── images/nginx/         # Dockerfile (copie app/ dans l'image)
 │   ├── compose/dev/          # docker-compose.yml et .env.example
 │   └── README.md             # documentation Docker complète
+├── LICENSE                   # licence MIT (partage et réutilisation libres)
 └── README.md                 # ce fichier
 ```
 
@@ -155,6 +156,10 @@ Le flux est `docker compose build` puis `docker compose up -d` directement sur l
 - ✅ Étape 3 : environnement Terraform appliqué sur la cible (VM `docker` créée) et validé avec `terraform fmt`/`validate`.
 - ✅ Étape 4 : provisionnement Ansible implémenté (rôles `common`, `docker`, `users` ; environnement `dev` ; playbooks `ping` et `site`) et exécuté avec succès sur la VM `docker`.
 - ✅ Étape 5 : image nginx (page web embarquée) et compose `dev` implémentés et contrôlés (`docker build`, `docker-compose config`) ; déploiement via SSH sur la VM `docker` documenté dans [`docker/README.md`](./docker/README.md#1-construire-et-déployer-sur-la-vm-docker).
+
+## Licence
+
+Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies. L'objectif est justement qu'un autre formateur puisse reprendre ce pipeline et l'adapter à son labo.
 
 ## Documentation détaillée
 
