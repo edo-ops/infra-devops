@@ -354,9 +354,12 @@ git status                                   # committer d'abord les éventuelle
 git remote -v                                # origin = ancien Gitea
 
 git remote rename origin ancien-gitea         # garder l'ancien comme sauvegarde
-git remote add origin http://IP-VM:3008/<LOGIN-GITEA>/infra-reproductible.git
+git remote add origin http://192.168.57.150:3008/<LOGIN-GITEA>/infra-reproductible.git
+git remote set-url origin http://192.168.57.150:3008/<LOGIN-GITEA>/infra-reproductible.git  # force la cible vers le nouveau Gitea
 git push -u origin main
 ```
+
+Le `git remote set-url origin` garantit que `origin` pointe bien vers le nouveau Gitea, même si une tentative précédente avait laissé l'ancienne URL `10.15.3.100:3008` dans la configuration.
 
 Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 7.3, même s'il diffère de celui de l'ancien (`edouard`).
 
