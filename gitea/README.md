@@ -1,6 +1,6 @@
 # Gitea — installation et configuration manuelle
 
-Cette procédure installe et configure **Gitea** sur la VM opérateur Debian 12 déjà créée (voir [`operateur/README.md`](../operateur/README.md)). Il n'y a plus de script d'installation : chaque commande est documentée et rejouable.
+Cette procédure installe et configure **Gitea** sur la VM opérateur Debian 12 déjà créée (voir [`operateur/README.md`](../operateur/README.md)).
 
 ## 1. Installer Gitea (binaire officiel, SQLite, systemd)
 
