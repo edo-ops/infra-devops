@@ -56,14 +56,9 @@ Prérequis :
 - un mot de passe cloud-init (mdp debian créer avec le template)
 
 
-Cloner et entrer dans le depot 
+Renseigner les paramètres de la vm docker dans le fichiers des variables
 ```bash
-git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
 cd ~/infra-devops/terraform/envs/dev
-```
-
-Renseigner les parametres 
-```bash
 cp terraform.tfvars.example terraform.tfvars
 nano terraform.tfvars          # puis éditer selon la cible
 ```
@@ -74,7 +69,7 @@ export TF_VAR_proxmox_api_token='root@pam!terraform=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
 ```
 
-Lancer le deploiement
+Lancer le déploiement
 ```bash
 terraform init
 terraform validate
@@ -86,6 +81,10 @@ terraform output
 L'adresse de Proxmox se renseigne avec `proxmox_host` (IP ou FQDN), `proxmox_port` (8006 par défaut) et `proxmox_scheme` (`https` par défaut) dans `terraform.tfvars` ; le provider construit l'URL `https://<host>:<port>/api2/json`.
 
 Le déploiement crée la VM `docker` en clonant le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 151`, `vm_name = docker`, `vm_ip_address = x.x.x.151/24`. Les paramètres avancés (datastore, taille de disque, CPU/sockets, agent QEMU, DNS, tags, pool, description) sont documentés dans [`envs/dev/README.md`](./envs/dev/README.md) et [`modules/proxmox-vm/README.md`](./modules/proxmox-vm/README.md).
+
+
+## Votre VM docker est prête, vérifier que tout correspond puis démarrer la :)
+
 
 ## Structure
 
