@@ -35,7 +35,7 @@ Le contexte de build est le dossier `docker/` : le Dockerfile reste dans `images
 
 ## 1. Construire et déployer sur la VM `docker`
 
-Le dépôt Git (Gitea ou GitHub) sert de source unique : on se connecte en SSH à la VM cible, on y clone le dépôt, on construit l'image puis on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire, à condition d'ouvrir une **nouvelle session SSH** après le passage d'Ansible (une session déjà connectée ne voit pas encore la nouvelle appartenance au groupe ; `newgrp docker` permet de la rafraîchir).
+Le dépôt Git (Gitea ou GitHub) sert de source unique : le clonage sur la VM cible est décrit dans [`gitea/README.md`](../gitea/README.md), puis on construit l'image et on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire, à condition d'ouvrir une **nouvelle session SSH** après le passage d'Ansible (une session déjà connectée ne voit pas encore la nouvelle appartenance au groupe ; `newgrp docker` permet de la rafraîchir).
 
 Depuis la VM opératrice :
 
@@ -56,8 +56,6 @@ docker compose up -d          # déploie le conteneur
 docker compose ps
 curl http://localhost:8080
 ```
-
-Si tu pars du dépôt GitHub, remplace simplement le clonage par `git clone https://github.com/edo-ops/infra-devops.git` : le dossier créé porte le même nom et toute la suite de la procédure est identique.
 
 Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
 
