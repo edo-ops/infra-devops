@@ -1,6 +1,6 @@
 # Docker — image nginx et conteneur du TP
 
-Dernière étape du pipeline : construire une image nginx qui embarque une petite page d'accueil, puis la lancer avec Docker Compose sur la VM `docker` provisionnée par Ansible.
+Dernière étape du pipeline : construire une image nginx qui sert la page d'accueil du TP, puis la lancer avec Docker Compose sur la VM `docker` provisionnée par Ansible. Le code du site (HTML, CSS, JS) est rangé dans `docker/app/`, séparé du Dockerfile.
 
 > **Cadre TP** : l'objectif est de montrer le passage `docker build` → `docker compose up`, avec un environnement `dev` simple et lisible.
 
@@ -9,16 +9,22 @@ Dernière étape du pipeline : construire une image nginx qui embarque une petit
 ```text
 docker/
 ├── .gitignore                      # .env non versionné
+├── app/                            # code du site web, a modifier librement
+│   ├── index.html                  # page d'accueil
+│   └── assets/
+│       ├── css/style.css           # mise en forme
+│       └── js/app.js               # petit script de demonstration
 ├── images/
 │   └── nginx/
-│       ├── Dockerfile              # FROM nginx:1.27-alpine + copie de la page
-│       └── index.html              # page d'accueil du TP
+│       └── Dockerfile              # FROM nginx:1.27-alpine + copie de app/
 ├── compose/
 │   └── dev/
 │       ├── docker-compose.yml      # service web, volume de logs, réseau, healthcheck
 │       └── .env.example            # port HTTP à copier en .env
 └── README.md                       # ce fichier
 ```
+
+Le contexte de build est le dossier `docker/` : le Dockerfile reste dans `images/nginx/`, mais il copie `app/` dans `/usr/share/nginx/html/`. Ajouter un fichier CSS, JS ou une image dans `app/` suffit à l'embarquer dans la prochaine image.
 
 ## Prérequis
 
@@ -44,7 +50,7 @@ cd infra-devops/docker/compose/dev
 
 cp .env.example .env          # ajuster WEB_PORT si besoin
 
-docker compose build          # construit l'image tp-nginx:dev depuis ../../images/nginx
+docker compose build          # construit tp-nginx:dev depuis app/ (contexte docker/)
 docker compose up -d          # déploie le conteneur
 
 docker compose ps
@@ -58,6 +64,8 @@ Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
 ```bash
 docker logs -f web                               # logs du conteneur (equivalent : docker compose logs -f web)
 docker exec web wget -qO- http://localhost/       # page servie de l'intérieur
+curl -I http://localhost:8080/assets/css/style.css  # CSS bien présent
+curl -I http://localhost:8080/assets/js/app.js      # JS bien présent
 docker compose config                            # validation du fichier compose
 
 docker compose down                              # arrêt et suppression du conteneur

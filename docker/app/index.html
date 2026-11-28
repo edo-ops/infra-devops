@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TP DevOps &mdash; nginx</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Bienvenue sur le TP DevOps !</h1>
+    <p>
+      Cette page est servie par <strong>nginx</strong> dans un conteneur construit
+      depuis <code>docker/app</code> et lancé par <code>docker compose</code>.
+    </p>
+    <p>Le chemin parcouru pour arriver jusqu'ici :</p>
+    <ol>
+      <li>Proxmox et le template Debian 12 préparés à la main ;</li>
+      <li>VM <code>docker</code> créée par <strong>Terraform</strong> ;</li>
+      <li>hôte configuré par <strong>Ansible</strong> (Docker Engine + Compose) ;</li>
+      <li>image et conteneur lancés par <strong>Docker Compose</strong>.</li>
+    </ol>
+    <span class="badge">Environnement : dev</span>
+    <p id="loaded-at" class="loaded-at">Chargement…</p>
+  </main>
+</body>
+</html>

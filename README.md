@@ -47,7 +47,8 @@ infra-devops/
 │   ├── roles/                # rôles common, users et docker
 │   └── README.md             # documentation Ansible complète
 ├── docker/                   # étape 5 : images et conteneurs
-│   ├── images/nginx/         # Dockerfile + page web embarquée
+│   ├── app/                  # site web : index.html, css/, js/
+│   ├── images/nginx/         # Dockerfile (copie app/ dans l'image)
 │   ├── compose/dev/          # docker-compose.yml et .env.example
 │   └── README.md             # documentation Docker complète
 └── README.md                 # ce fichier
@@ -107,7 +108,8 @@ Les playbooks sont idempotents et validés avec `ansible-playbook --syntax-check
 
 Dernière étape : construire une image **nginx** qui sert une petite page d'accueil, puis la déployer avec Compose sur la VM `docker` provisionnée à l'étape 4. Le dossier [`docker/`](./docker/README.md) contient :
 
-- `images/nginx/` : le Dockerfile (`nginx:1.27-alpine`) et la page `index.html` ;
+- `app/` : la page `index.html` et ses assets (`assets/css/style.css`, `assets/js/app.js`) ;
+- `images/nginx/` : le Dockerfile (`nginx:1.27-alpine`) qui copie `app/` dans l'image ;
 - `compose/dev/` : le `docker-compose.yml` (port, volume de logs, réseau, healthcheck) et `.env.example`.
 
 ```bash

@@ -3,7 +3,8 @@ version: "3.8"
 services:
   web:
     build:
-      context: ../../images/nginx
+      context: ../..
+      dockerfile: images/nginx/Dockerfile
     image: tp-nginx:dev
     container_name: web
     ports:
