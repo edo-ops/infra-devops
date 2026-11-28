@@ -4,8 +4,8 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 ## Pipeline visé
 
-| Étape | Objectif | Dossier | État |
-|-------|----------|---------|------|
+| Étape | Objectif | Dossier |
+|-------|----------|---------|
 | **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer et configurer Gitea | [`operateur/`](./operateur/README.md) + [`gitea/`](./gitea/README.md) |
 | **2. Déploiement** | Déployer la vm docker sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) |
 | **3. Provisionnement** | Configurer la vm docker avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) |
