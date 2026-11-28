@@ -1,5 +1,27 @@
 # Terraform — Déploiement de la VM docker
 
+## Structure
+
+```text
+terraform/
+├── envs/dev/                 # environnement : paramètres Proxmox + appel du module
+│   ├── main.tf
+│   ├── provider.tf
+│   ├── variables.tf
+│   ├── versions.tf
+│   ├── outputs.tf
+│   ├── terraform.tfvars.example
+│   ├── .terraform.lock.hcl
+│   └── README.md
+├── modules/proxmox-vm/       # module réutilisable de création de VM
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   ├── versions.tf
+│   └── README.md
+├── .gitignore
+└── README.md                 # ce fichier
+```
 
 ## Installation de Terraform
 
@@ -86,28 +108,6 @@ Le déploiement crée la VM `docker` en clonant le template, avec IP statique, u
 ### Votre VM docker est prête, vous pouvez la démarrer
 
 
-## Structure
-
-```text
-terraform/
-├── envs/dev/                 # environnement : paramètres Proxmox + appel du module
-│   ├── main.tf
-│   ├── provider.tf
-│   ├── variables.tf
-│   ├── versions.tf
-│   ├── outputs.tf
-│   ├── terraform.tfvars.example
-│   ├── .terraform.lock.hcl
-│   └── README.md
-├── modules/proxmox-vm/       # module réutilisable de création de VM
-│   ├── main.tf
-│   ├── variables.tf
-│   ├── outputs.tf
-│   ├── versions.tf
-│   └── README.md
-├── .gitignore
-└── README.md                 # ce fichier
-```
 
 ## Inventaire des fichiers
 
