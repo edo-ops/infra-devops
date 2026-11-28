@@ -60,7 +60,9 @@ Prérequis :
 git clone http://10.15.3.100:3008/edouard/infra-devops.git
 cd infra-devops/terraform/envs/dev
 
-cp terraform.tfvars.example terraform.tfvars   # puis éditer selon la cible
+cp terraform.tfvars.example terraform.tfvars   
+sudo nano terraform.tfvars     # puis éditer selon la cible
+
 export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
 
