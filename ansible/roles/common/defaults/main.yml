@@ -1,0 +1,9 @@
+---
+# Valeurs generiques : surchargeables depuis inventory/<env>/group_vars/.
+common_timezone: UTC
+
+common_base_packages:
+  - curl
+  - wget
+  - git
+  - ca-certificates

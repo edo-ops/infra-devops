@@ -1,0 +1,10 @@
+---
+- name: Provisionnement de la VM docker du labo
+  hosts: docker
+  become: true
+  gather_facts: true
+
+  roles:
+    - role: common
+    - role: docker
+    - role: users

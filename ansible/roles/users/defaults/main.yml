@@ -1,0 +1,5 @@
+---
+# Aucun utilisateur supplementaire par defaut : l'inventaire decide.
+users_managed_users: []
+
+users_ssh_public_key_path: "~/.ssh/id_ed25519.pub"

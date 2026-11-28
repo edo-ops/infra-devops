@@ -1,0 +1,4 @@
+---
+- name: Reconfiguration de tzdata
+  ansible.builtin.command: dpkg-reconfigure -f noninteractive tzdata
+  changed_when: false

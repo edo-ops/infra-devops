@@ -1,0 +1,6 @@
+# Fichiers locaux generes par Ansible
+*.retry
+
+# Secrets eventuels (coffre Ansible) : jamais de mot de passe versionne.
+.vault_pass
+inventory/*/group_vars/vault.yml

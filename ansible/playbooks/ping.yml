@@ -1,0 +1,8 @@
+---
+- name: Verification de la connexion vers la VM docker
+  hosts: docker
+  gather_facts: false
+
+  tasks:
+    - name: Test SSH et Python sur la cible
+      ansible.builtin.ping:

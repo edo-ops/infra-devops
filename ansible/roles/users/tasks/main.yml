@@ -1,0 +1,28 @@
+---
+- name: Création des utilisateurs du TP
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups | default([]) }}"
+    append: true
+    create_home: true
+    shell: "{{ item.shell | default('/bin/bash') }}"
+    state: present
+  loop: "{{ users_managed_users }}"
+
+- name: Création du répertoire SSH des utilisateurs
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}/.ssh"
+    state: directory
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: "0700"
+  loop: "{{ users_managed_users }}"
+
+- name: Installation de la clé SSH publique
+  ansible.builtin.copy:
+    content: "{{ lookup('ansible.builtin.file', users_ssh_public_key_path) | trim }}\n"
+    dest: "/home/{{ item.name }}/.ssh/authorized_keys"
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: "0600"
+  loop: "{{ users_managed_users }}"

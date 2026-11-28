@@ -41,10 +41,11 @@ infra-devops/
 │   ├── modules/proxmox-vm/   # module réutilisable de création de VM
 │   ├── .gitignore            # state, tfvars, cache et plans exclus
 │   └── README.md             # documentation Terraform complète
-├── ansible/                  # étape 4 : provisionnement de la VM
-│   ├── inventory/            # hôtes et groupes cibles
-│   ├── playbooks/            # scénarios de configuration
-│   └── roles/                # rôles réutilisables
+├── ansible/                  # étape 4 : provisionnement de la VM docker
+│   ├── inventory/dev/        # hôtes et variables de l'environnement dev
+│   ├── playbooks/            # ping.yml et site.yml
+│   ├── roles/                # rôles common, users et docker
+│   └── README.md             # documentation Ansible complète
 ├── docker/                   # étape 5 : images et conteneurs
 │   ├── images/               # Dockerfiles des applications
 │   └── compose/              # fichiers de déploiement des conteneurs
@@ -84,13 +85,20 @@ terraform output
 
 ## Étape 4 — Provisionnement Ansible
 
-Une fois la VM créée, Ansible prend le relais pour la configurer :
+Une fois la VM créée, Ansible prend le relais pour la configurer. Le dossier [`ansible/`](./ansible/README.md) contient un environnement `dev`, deux playbooks (`ping.yml`, `site.yml`) et trois rôles structurés :
 
-- `ansible/inventory/` : inventaire des VMs (groupes, adresses, utilisateur SSH) ;
-- `ansible/playbooks/` : scénarios par rôle (opérateur, nœuds applicatifs, registry…) ;
-- `ansible/roles/` : rôles réutilisables structurés (tâches, templates, fichiers, variables).
+- `common` : paquets de base et fuseau horaire ;
+- `docker` : dépôt officiel Docker, Engine, Compose, Buildx et service ;
+- `users` : comptes du TP et clé SSH publique.
 
-Les playbooks devront être idempotents et validés avec `ansible-lint` avant d'être appliqués. Cette étape est à écrire.
+```bash
+cd infra-devops/ansible
+ansible-playbook playbooks/ping.yml
+ansible-playbook playbooks/site.yml --check
+ansible-playbook playbooks/site.yml
+```
+
+Les playbooks sont idempotents et validés avec `ansible-playbook --syntax-check` et `ansible-lint`. L'inventaire sépare les environnements (`inventory/dev`, à copier pour `staging`/`prod`) et ne contient aucun secret : la clé privée SSH reste locale.
 
 ## Étape 5 — Images Docker et conteneurs
 
@@ -113,12 +121,14 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 - ✅ Étape 1 : procédure manuelle documentée dans `operateur/` (Workstation, Proxmox, template 9000, VM opérateur).
 - ✅ Étape 2 : procédure manuelle documentée dans `gitea/` (installation, configuration, push du dépôt et cours Git).
 - ✅ Étape 3 : environnement Terraform paramétré et validé (`terraform fmt`/`validate`) ; déploiement de la VM `docker` à appliquer sur la cible.
-- ⬜ Étapes 4 et 5 : dossiers créés, contenu à écrire.
+- ✅ Étape 4 : provisionnement Ansible implémenté (rôles `common`, `docker`, `users` ; environnement `dev` ; playbooks `ping` et `site`).
+- ⬜ Étape 5 : dossier créé, contenu à écrire.
 
 ## Documentation détaillée
 
 - [Opérateur : Workstation, Proxmox et template Debian 12](./operateur/README.md)
 - [Gitea : installation, configuration, push du dépôt et petit cours Git](./gitea/README.md)
 - [Terraform : installation, structure, paramètres et sécurité](./terraform/README.md)
+- [Ansible : inventaire, rôles, playbooks et exécution](./ansible/README.md)
 - [Environnement `dev` : commandes et vérifications](./terraform/envs/dev/README.md)
 - [Module `proxmox-vm` : variables et outputs](./terraform/modules/proxmox-vm/README.md)
