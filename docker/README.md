@@ -46,7 +46,6 @@ ssh debian@IP-VM-DOCKER
 Puis, **sur la VM `docker`** :
 
 ```bash
-git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
 cd infra-devops/docker/compose/dev
 
 cp .env.example .env          # ajuster WEB_PORT si besoin
