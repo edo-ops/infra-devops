@@ -6,10 +6,11 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier |
 |-------|----------|---------|
-| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer et configurer Gitea | [`operateur/`](./operateur/README.md) + [`gitea/`](./gitea/README.md) |
-| **2. Déploiement** | Déployer la vm docker sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) |
-| **3. Provisionnement** | Configurer la vm docker avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) |
-| **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) |
+| **1. infrastructure** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000) et la vm operateur  | [`operateur/`](./operateur/README.md) |
+| **2. gitea** | Installer et configurer Gitea | [`gitea/`](./gitea/README.md) |
+| **3. Déploiement** | Déployer la vm docker sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) |
+| **4. Provisionnement** | Configurer la vm docker avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) |
+| **5. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) |
 
 ```text
 Procédure manuelle     →  VM opérateur (Gitea)
