@@ -58,6 +58,8 @@ docker compose ps
 curl http://localhost:8080
 ```
 
+Si tu pars du dépôt GitHub, remplace simplement le clonage par `git clone https://github.com/edo-ops/infra-devops.git` : le dossier créé porte le même nom et toute la suite de la procédure est identique.
+
 Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
 
 ## 2. Vérifications et nettoyage

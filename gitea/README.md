@@ -155,7 +155,7 @@ exit    # quitter le shell root
 
 ## 3. Récupérer `infra-devops` depuis Gitea
 
-Le dépôt Git — créé à l'étape 2 dans ton Gitea, ou forké depuis GitHub — est la source unique du TP : on le clone directement avec son URL `origin`. Si tu es parti d'un fork GitHub, ajoute ton Gitea comme distant avant de pousser : `git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git`.
+Le dépôt Git — créé à l'étape 2 dans ton Gitea, ou forké depuis `https://github.com/edo-ops/infra-devops.git` — est la source unique du TP : on le clone directement avec son URL `origin`. Si tu es parti du fork GitHub, ajoute ton Gitea comme distant avant de pousser : `git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git`.
 
 ```bash
 sudo apt install -y git
