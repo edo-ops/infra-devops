@@ -1,6 +1,6 @@
-# Docker — image nginx et conteneur du TP
+# Docker — Création et déploiement du conteneur
 
-Dernière étape du pipeline : construire une image nginx qui sert la page d'accueil du TP, puis la lancer avec Docker Compose sur la VM `docker` provisionnée par Ansible. Le code du site (HTML, CSS, JS) est rangé dans `docker/app/`, séparé du Dockerfile.
+Dernière étape du pipeline : construire une image nginx qui sert la page d'accueil, puis la lancer avec Docker Compose sur la VM `docker` provisionnée par Ansible. Le code du site (HTML, CSS, JS) est rangé dans `docker/app/`, séparé du Dockerfile.
 
 > **Cadre TP** : l'objectif est de montrer le passage `docker build` → `docker compose up`, avec un environnement `dev` simple et lisible.
 
