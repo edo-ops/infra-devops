@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  web:
+    build:
+      context: ../../images/nginx
+    image: tp-nginx:dev
+    container_name: tp-nginx-dev
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - nginx-logs:/var/log/nginx
+    networks:
+      - tp-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  nginx-logs:
+
+networks:
+  tp-net:
+    driver: bridge

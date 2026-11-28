@@ -47,8 +47,9 @@ infra-devops/
 │   ├── roles/                # rôles common, users et docker
 │   └── README.md             # documentation Ansible complète
 ├── docker/                   # étape 5 : images et conteneurs
-│   ├── images/               # Dockerfiles des applications
-│   └── compose/              # fichiers de déploiement des conteneurs
+│   ├── images/nginx/         # Dockerfile + page web embarquée
+│   ├── compose/dev/          # docker-compose.yml et .env.example
+│   └── README.md             # documentation Docker complète
 └── README.md                 # ce fichier
 ```
 
@@ -104,19 +105,27 @@ Les playbooks sont idempotents et validés avec `ansible-playbook --syntax-check
 
 ## Étape 5 — Images Docker et conteneurs
 
-Dernière étape : construire les images et déployer les conteneurs de l'application.
+Dernière étape : construire une image **nginx** qui sert une petite page d'accueil, puis la déployer avec Compose sur la VM `docker` provisionnée à l'étape 4. Le dossier [`docker/`](./docker/README.md) contient :
 
-- `docker/images/` : Dockerfiles, un dossier par image ;
-- `docker/compose/` : fichiers Compose décrivant les conteneurs, réseaux et volumes.
+- `images/nginx/` : le Dockerfile (`nginx:1.27-alpine`) et la page `index.html` ;
+- `compose/dev/` : le `docker-compose.yml` (port, volume de logs, réseau, healthcheck) et `.env.example`.
 
-Le flux prévu est `docker build` → publication éventuelle vers un registry → `docker compose up` sur la VM `docker` provisionnée à l'étape 4. Cette étape est à écrire.
+```bash
+# depuis la VM docker, après avoir clone le depot depuis Gitea
+cd infra-devops/docker/compose/dev
+cp .env.example .env
+docker compose up --build -d
+curl http://localhost:8080
+```
+
+Le flux est `docker build` → `docker compose up` directement sur la cible ; une publication vers un registry pourra être ajoutée plus tard si besoin.
 
 ## Règles transversales
 
 - **Secrets** : uniquement via variables d'environnement (`TF_VAR_*`) ou coffre dédié ; jamais dans les fichiers versionnés.
 - **State Terraform** : local et ignoré par Git, propre à chaque cible ; pour un usage partagé, prévoir un backend distant.
 - **Reproductibilité** : des valeurs d'exemple commentées (`terraform.tfvars.example`), des modules réutilisables et des rôles Ansible structurés.
-- **Qualité** : `terraform fmt/validate`, `ansible-lint` et revue des Dockerfiles avant intégration.
+- **Qualité** : `terraform fmt/validate`, `ansible-lint`, `docker compose config` et revue des Dockerfiles avant intégration.
 
 ## État d'avancement
 
@@ -124,7 +133,7 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 - ✅ Étape 2 : procédure manuelle documentée dans `gitea/` (installation, configuration, push du dépôt et cours Git).
 - ✅ Étape 3 : environnement Terraform paramétré et validé (`terraform fmt`/`validate`) ; déploiement de la VM `docker` à appliquer sur la cible.
 - ✅ Étape 4 : provisionnement Ansible implémenté (rôles `common`, `docker`, `users` ; environnement `dev` ; playbooks `ping` et `site`).
-- ⬜ Étape 5 : dossier créé, contenu à écrire.
+- ✅ Étape 5 : image nginx (page web embarquée) et compose `dev` implémentés et testés (`docker build` + page servie en HTTP 200).
 
 ## Documentation détaillée
 
@@ -132,5 +141,6 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 - [Gitea : installation, configuration, push du dépôt et petit cours Git](./gitea/README.md)
 - [Terraform : installation, structure, paramètres et sécurité](./terraform/README.md)
 - [Ansible : inventaire, rôles, playbooks et exécution](./ansible/README.md)
+- [Docker : image nginx, page web et compose dev](./docker/README.md)
 - [Environnement `dev` : commandes et vérifications](./terraform/envs/dev/README.md)
 - [Module `proxmox-vm` : variables et outputs](./terraform/modules/proxmox-vm/README.md)
