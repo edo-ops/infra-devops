@@ -4,23 +4,23 @@
 
 ```text
 terraform/
-├── envs/dev/                 # environnement : paramètres Proxmox + appel du module
-│   ├── main.tf
-│   ├── provider.tf
-│   ├── variables.tf
-│   ├── versions.tf
-│   ├── outputs.tf
-│   ├── terraform.tfvars.example
-│   ├── .terraform.lock.hcl
-│   └── README.md
-├── modules/proxmox-vm/       # module réutilisable de création de VM
-│   ├── main.tf
-│   ├── variables.tf
-│   ├── outputs.tf
-│   ├── versions.tf
-│   └── README.md
-├── .gitignore
-└── README.md                 # ce fichier
+├── envs/dev/                         # environnement de référence (paramètres + appel du module)
+│   ├── main.tf                       # appel du module proxmox-vm avec les variables
+│   ├── provider.tf                   # connexion à l'API Proxmox (endpoint, token, TLS)
+│   ├── variables.tf                  # variables d'entrée et leurs validations
+│   ├── versions.tf                   # versions Terraform et provider requises
+│   ├── outputs.tf                    # vm_id, vm_name, vm_ip_address, ssh_user
+│   ├── terraform.tfvars.example      # modèle de valeurs à copier et adapter
+│   ├── .terraform.lock.hcl           # version du provider figée après terraform init
+│   └── README.md                     # commandes et vérifications de l'environnement
+├── modules/proxmox-vm/               # module réutilisable de création de VM
+│   ├── main.tf                       # ressource VM, clone, cloud-init, CPU/RAM et réseau
+│   ├── variables.tf                  # paramètres du module (VM, IP, CPU, RAM)
+│   ├── outputs.tf                    # valeurs renvoyées à l'environnement appelant
+│   ├── versions.tf                   # version du provider attendue par le module
+│   └── README.md                     # documentation des variables et outputs
+├── .gitignore                        # state, tfvars et .terraform/ non versionnés
+└── README.md                         # ce fichier
 ```
 
 ## Installation de Terraform
