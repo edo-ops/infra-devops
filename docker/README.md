@@ -26,47 +26,41 @@ docker/
 - `git` installé sur la VM (rôle Ansible `common`).
 - Port `8080` libre sur la VM (modifiable via `WEB_PORT`).
 
-## 1. Construire et tester l'image localement
+## 1. Construire et déployer sur la VM `docker`
 
-Facultatif, mais utile pour comprendre le `docker build` depuis la VM opératrice. Ajoute `sudo` si ton utilisateur n'est pas dans le groupe `docker` :
+Le dépôt Gitea sert de source unique : on se connecte en SSH à la VM cible, on y clone le dépôt, on construit l'image puis on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire.
 
-```bash
-cd infra-devops
-sudo docker build -t tp-nginx:dev docker/images/nginx
-
-sudo docker run --rm -d --name tp-nginx-test -p 8080:80 tp-nginx:dev
-curl http://localhost:8080
-sudo docker stop tp-nginx-test
-```
-
-Sur la VM `docker`, Ansible a déjà ajouté l'utilisateur au groupe `docker` : les commandes `docker` s'y lancent sans `sudo`.
-
-## 2. Déployer sur la VM `docker` depuis Gitea
-
-Le dépôt sert de source unique : on le clone directement sur la VM cible, on y construit l'image et on lance le conteneur.
+Depuis la VM opératrice :
 
 ```bash
 ssh debian@IP-VM-DOCKER
+```
 
+Puis, **sur la VM `docker`** :
+
+```bash
 git clone http://10.15.3.100:3008/edouard/infra-devops.git
 cd infra-devops/docker/compose/dev
 
 cp .env.example .env          # ajuster WEB_PORT si besoin
-docker compose up --build -d
+
+docker compose build          # construit l'image tp-nginx:dev depuis ../../images/nginx
+docker compose up -d          # déploie le conteneur
+
 docker compose ps
 curl http://localhost:8080
 ```
 
 Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
 
-## 3. Vérifications et nettoyage
+## 2. Vérifications et nettoyage
 
 ```bash
 docker compose logs -f web                       # logs du conteneur
-docker compose exec web wget -qO- http://localhost/   # page servie de l'interieur
+docker compose exec web wget -qO- http://localhost/   # page servie de l'intérieur
 docker compose config                            # validation du fichier compose
 
-docker compose down                              # arret et suppression du conteneur
+docker compose down                              # arrêt et suppression du conteneur
 docker compose down -v                           # ... et du volume de logs
 ```
 

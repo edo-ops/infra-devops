@@ -111,14 +111,18 @@ Dernière étape : construire une image **nginx** qui sert une petite page d'acc
 - `compose/dev/` : le `docker-compose.yml` (port, volume de logs, réseau, healthcheck) et `.env.example`.
 
 ```bash
-# depuis la VM docker, après avoir clone le depot depuis Gitea
+# depuis la VM operatrice
+ssh debian@IP-VM-DOCKER
+
+# puis sur la VM docker, apres avoir clone le depot depuis Gitea
 cd infra-devops/docker/compose/dev
 cp .env.example .env
-docker compose up --build -d
+docker compose build
+docker compose up -d
 curl http://localhost:8080
 ```
 
-Le flux est `docker build` → `docker compose up` directement sur la cible ; une publication vers un registry pourra être ajoutée plus tard si besoin.
+Le flux est `docker compose build` puis `docker compose up -d` directement sur la cible ; une publication vers un registry pourra être ajoutée plus tard si besoin.
 
 ## Règles transversales
 
@@ -133,7 +137,7 @@ Le flux est `docker build` → `docker compose up` directement sur la cible ; un
 - ✅ Étape 2 : procédure manuelle documentée dans `gitea/` (installation, configuration, push du dépôt et cours Git).
 - ✅ Étape 3 : environnement Terraform paramétré et validé (`terraform fmt`/`validate`) ; déploiement de la VM `docker` à appliquer sur la cible.
 - ✅ Étape 4 : provisionnement Ansible implémenté (rôles `common`, `docker`, `users` ; environnement `dev` ; playbooks `ping` et `site`).
-- ✅ Étape 5 : image nginx (page web embarquée) et compose `dev` implémentés et testés (`docker build` + page servie en HTTP 200).
+- ✅ Étape 5 : image nginx (page web embarquée) et compose `dev` implémentés ; déploiement via SSH sur la VM `docker`.
 
 ## Documentation détaillée
 
