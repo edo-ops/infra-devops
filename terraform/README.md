@@ -53,7 +53,7 @@ Prérequis :
 - Un Proxmox accessible en HTTPS/API avec un template Debian 12 à cloner
 - Un VMID et une IP libres sur le réseau cible
 - Un token API Proxmox (créer un API token avec ID : terraform puis donner lui le role Administrateur)
-- un mot de passe cloud-init (mpd debian créer avec le template)
+- un mot de passe cloud-init (mdp debian créer avec le template)
 
 
 Cloner et entrer dans le depot 
