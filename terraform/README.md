@@ -52,18 +52,30 @@ Prérequis :
 - Terraform `>= 1.5` (le provider `bpg/proxmox ~> 0.78.0` est installé par `terraform init`)
 - Un Proxmox accessible en HTTPS/API avec un template Debian 12 à cloner
 - Un VMID et une IP libres sur le réseau cible
-- Un token API Proxmox et un mot de passe cloud-init
+- Un token API Proxmox (créer un API token avec ID : terraform puis donner lui le role Administrateur)
+- un mot de passe cloud-init (mpd debian créer avec le template)
 
+
+Cloner et entrer dans le depot 
 ```bash
 git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
-cd infra-devops/terraform/envs/dev
+cd ~/infra-devops/terraform/envs/dev
+```
 
+Renseigner les parametres 
+```bash
 cp terraform.tfvars.example terraform.tfvars
 nano terraform.tfvars          # puis éditer selon la cible
+```
 
+Sécuriser l'enregistrement des clés
+```bash
 export TF_VAR_proxmox_api_token='root@pam!terraform=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
+```
 
+Lancer le deploiement
+```bash
 terraform init
 terraform validate
 terraform plan      # sans -out : évite d'écrire des secrets sur le disque
