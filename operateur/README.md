@@ -101,6 +101,7 @@ Connectez-vous en SSH à Proxmox avec MobaXterm et le compte `root`, puis récup
 ```bash
 qm set 9000 --sshkey ~/.ssh/devops_key.pub
 qm set 9000 --ciuser debian
+qm set 9000 --cipassword 'debian'
 ```
 
 ### 6.6 Configurer le réseau statique et le DNS
