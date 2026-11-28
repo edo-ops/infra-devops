@@ -159,7 +159,7 @@ Le flux est `docker compose build` puis `docker compose up -d` directement sur l
 
 ## Licence
 
-Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies. L'objectif est justement qu'un autre formateur puisse reprendre ce pipeline et l'adapter à son labo.
+Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies. L'objectif est que tout le monde puisse reprendre ce pipeline et l'adapter à son labo.
 
 ## Documentation détaillée
 
