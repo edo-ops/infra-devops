@@ -57,22 +57,17 @@ Les rôles n'utilisent que des modules `ansible.builtin.*` : **aucune collection
 
 ## Configuration
 
-Récupérer l'IP de la VM depuis l'environnement Terraform, puis la reporter dans `inventory/dev/hosts.ini` :
+Récupérer l'IP de la VM depuis l'environnement Terraform et la reporter automatiquement dans `inventory/dev/hosts.ini` :
 
 ```bash
-cd infra-devops/terraform/envs/dev
-terraform output -raw vm_ip_address
+cd ~/infra-devops/terraform/envs/dev
+IP=$(terraform output -raw vm_ip_address | cut -d/ -f1)   # x.x.x.151/24 -> x.x.x.151
+cd ~/infra-devops/ansible
+sed -i "s|^docker-vm ansible_host=.*|docker-vm ansible_host=$IP|" inventory/dev/hosts.ini
+grep '^docker-vm' inventory/dev/hosts.ini                  # vérification
 ```
 
-```ini
-[docker]
-docker-vm ansible_host=x.x.x.151
-```
-
-```bash
-cd infra-devops/ansible
-nano inventory/dev/hosts.ini
-```
+`terraform output` renvoie l'adresse en CIDR (`x.x.x.151/24`) : `cut -d/ -f1` garde seulement l'IP attendue par `ansible_host`. Le `sed` ne remplace que cette ligne, le reste de l'inventaire reste inchangé. Tu peux aussi éditer le fichier à la main avec `nano inventory/dev/hosts.ini`.
 
 
 Les autres paramètres se règlent dans `inventory/dev/group_vars/` :
