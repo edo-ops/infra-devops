@@ -4,7 +4,6 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 > **Avant de commencer**
 >
-> - Clone ce dépôt depuis GitHub : `git clone https://github.com/edo-ops/infra-devops.git`.
 > - Le TP installe aussi un Gitea dans ton labo (étape 2) : `IP-GITEA` désigne **ton** Gitea, pas GitHub.
 > - Si tu travailles sur un fork, pousse-le vers ton Gitea avant l'étape 3.
 > - Remplace les IP d'exemple (`192.168.10.x`) par celles de ton réseau.
@@ -90,6 +89,7 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 ## Étape 2 — Gitea
 
 L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers Gitea**, ainsi qu'un **petit cours Git**.
+> - Clone ce dépôt depuis GitHub : `git clone https://github.com/edo-ops/infra-devops.git`.
 
 ## Étape 3 — Déploiement Terraform
 
