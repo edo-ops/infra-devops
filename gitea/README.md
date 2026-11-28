@@ -184,7 +184,7 @@ git ls-remote origin HEAD
 
 Si le dépôt a été créé avec un README automatique, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
 
-## 4. Petit cours Git — les commandes essentielles
+## 4. Les commandes essentielles
 
 ### Les quatre zones d'un dépôt
 
