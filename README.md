@@ -91,6 +91,8 @@ Une fois la VM créée, Ansible prend le relais pour la configurer. Le dossier [
 - `docker` : dépôt officiel Docker, Engine, Compose, Buildx et service ;
 - `users` : comptes du TP et clé SSH publique.
 
+L'installation d'Ansible sur la VM opératrice (`sudo apt install ansible ansible-lint`) est décrite dans [`ansible/README.md`](./ansible/README.md#installation-dansible).
+
 ```bash
 cd infra-devops/ansible
 ansible-playbook playbooks/ping.yml

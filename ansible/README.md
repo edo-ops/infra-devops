@@ -28,11 +28,31 @@ ansible/
 
 Chaque rôle est structuré avec `defaults/`, `tasks/` et, quand nécessaire, `handlers/`. Les valeurs par défaut sont génériques ; l'environnement `dev` les surcharge via `group_vars`.
 
+## Installation d'Ansible
+
+À exécuter sur la **VM opératrice Debian 12**, avant de lancer les playbooks. Sur Bookworm, les paquets Debian suffisent pour ce TP :
+
+```bash
+sudo apt update
+sudo apt install -y ansible ansible-lint
+
+ansible --version        # ansible [core 2.14.x] (paquet ansible 7.x)
+ansible-lint --version   # validation avant commit
+```
+
+Vérification rapide de l'installation :
+
+```bash
+ansible localhost -c local -m ansible.builtin.ping
+```
+
+Les rôles n'utilisent que des modules `ansible.builtin.*` : **aucune collection Galaxy n'est nécessaire**. Si tu préfères une version plus récente, installe `ansible-core` et `ansible-lint` avec `pipx` (`pipx install ansible-core`, `pipx install ansible-lint`, puis `pipx ensurepath`) **à la place** des paquets apt, pas en plus.
+
 ## Prérequis
 
 1. La VM `docker` créée à l'étape 3 (`terraform apply` dans `terraform/envs/dev`) et **démarrée** : avec `started = false`, prévoir `qm start <vmid>` ou repasser `started = true` puis `terraform apply`.
 2. La clé privée SSH locale (`~/.ssh/id_ed25519` par défaut) correspondant à la clé publique injectée par cloud-init.
-3. Ansible installé sur la VM opératrice (`ansible-core >= 2.14` ; les modules utilisés sont tous `ansible.builtin.*`, aucune collection externe requise).
+3. Ansible installé sur la VM opératrice (voir section **Installation d'Ansible** ci-dessus).
 4. Accès SSH à la VM en tant qu'utilisateur `debian`, avec `sudo`.
 
 ## Configuration
