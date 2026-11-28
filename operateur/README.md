@@ -1,12 +1,12 @@
-# Environnement opérateur — VMware Workstation + Proxmox
+# Creation de l'environnement virtualisé et de la vm opérateur 
 
-Ce dossier documente la **première étape du pipeline DevOps** : préparer une machine « opérateur » hébergeant Proxmox, puis créer dans Proxmox le template Debian 12 `VMID 9000` qui servira de base aux machines déployées ensuite.
+Ce dossier documente la **première étape du pipeline DevOps** : installer VMWare Workstation et Proxmox, puis créer le template Debian 12 `VMID 9000` qui servira de base aux machines déployées ensuite.
 
-> Cette page décrit la préparation en amont (Workstation, Proxmox, template `9000`) et la création de la VM opérateur (section 7). L'installation et la configuration de **Gitea** sont décrites dans [`gitea/README.md`](../gitea/README.md). Il n'y a plus de script d'installation.
+> Cette page décrit la préparation en amont (Workstation, Proxmox, template `9000`) et la création de la VM opérateur (section 7). L'installation et la configuration de **Gitea** sont décrites dans [`gitea/README.md`](../gitea/README.md).
 
 ## Prérequis sur la machine physique
 
-- Assez de CPU et de RAM pour allouer **8 vCPU** et **20 Go** à la VM sans pénaliser l'hôte.
+- Assez de CPU et de RAM pour allouer **8 vCPU** et **10 Go de RAM** à la VM sans pénaliser l'hôte.
 - Processeur avec virtualisation matérielle (Intel VT-x / AMD-V), activée dans le BIOS/UEFI.
 - Droits administrateur pour installer VMware Workstation et, si nécessaire, désactiver Hyper-V.
 
@@ -25,12 +25,12 @@ Créer une nouvelle VM dans VMware Workstation avec :
 | Ressource | Valeur |
 |-----------|--------|
 | vCPU | 8 |
-| RAM | 20 Go |
+| RAM | 10 Go |
 | Disque dur | 200 Go |
 
 Dans les **paramètres du processeur** de la VM, activer la **virtualisation imbriquée** (*Virtualize Intel VT-x/EPT* ou *Virtualize AMD-V/RVI*). Proxmox tournera en effet à l'intérieur de cette VM.
 
-⚠️ Les 8 vCPU et les 20 Go de RAM doivent être réellement disponibles sur la machine physique, et la virtualisation doit être active dans le BIOS/UEFI.
+⚠️ Les 8 vCPU et les 10 Go de RAM doivent être réellement disponibles sur la machine physique, et la virtualisation doit être active dans le BIOS/UEFI.
 
 ## 4. Configuration réseau
 
@@ -52,7 +52,7 @@ L'installation se déroule comme celle d'une Debian : laisser se guider, choisir
 
 ## 6. Création de la machine virtuelle Template
 
-Toutes les commandes ci-dessous sont à exécuter dans le **shell du serveur Proxmox** (en SSH, par exemple avec MobaXterm).
+Toutes les commandes ci-dessous sont à exécuter dans le **shell du serveur Proxmox** (ou en SSH, par exemple avec MobaXterm).
 
 ### 6.1 Télécharger l'image Debian 12 cloud
 
@@ -86,7 +86,6 @@ qm set 9000 --agent enabled=1
 
 Le disque Cloud-Init permet de personnaliser automatiquement les VMs clonées au premier démarrage (utilisateur, clé SSH, réseau).
 
-⚠️ `qm set 9000 --agent enabled=1` active le support de l'agent **côté Proxmox**. Le paquet `qemu-guest-agent` devra aussi être installé **dans Debian** (voir 6.8) pour que les fonctionnalités soient opérationnelles.
 
 ### 6.5 Créer la clé SSH et la déclarer dans le template
 
