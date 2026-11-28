@@ -7,9 +7,9 @@ proxmox_endpoint = "https://10.15.1.200:8006/api2/json"
 proxmox_insecure = true # false si le certificat Proxmox est valide
 
 # --- Identité de la VM (VMID et IP doivent etre libres sur la cible) ---
-vm_name    = "master"
-vm_id      = 3010
-ip_address = "10.15.3.10/24"
+vm_name    = "docker"
+vm_id      = 151
+ip_address = "x.x.x.151/24"
 
 # --- Emplacement et template ---
 proxmox_node_name = "labo" # noeud Proxmox qui herberge la VM
@@ -20,10 +20,10 @@ cores     = 2
 memory_mb = 4096
 
 # --- Réseau ---
-bridge      = "vmbr1"
-vlan_id     = 3 # 0 si aucun VLAN
-gateway     = "10.15.3.254"
-dns_servers = ["10.15.3.254"]
+bridge      = "vmbr0"
+vlan_id     = 0 # 0 si aucun VLAN
+gateway     = "x.x.x.254"
+dns_servers = ["1.1.1.1"]
 
 # --- Démarrage ---
 started = false # demarrer la VM juste apres la creation
