@@ -62,6 +62,8 @@ Récupérer l'IP de la VM depuis l'environnement Terraform, puis la reporter dan
 ```bash
 cd infra-devops/terraform/envs/dev
 terraform output -raw vm_ip_address
+cd infra-devops/ansible
+sudo nano inventory/dev/hosts.ini
 ```
 
 ```ini
