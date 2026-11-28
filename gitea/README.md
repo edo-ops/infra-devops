@@ -25,7 +25,7 @@ GITEA_HOME=/home/git
 GITEA_ARCH="$(dpkg --print-architecture)"   # amd64 ou arm64
 ```
 
-> Dans la suite, `IP-GITEA` désigne cette adresse (`$VM_IP`) : remplace le placeholder par l'IP affichée ci-dessus. L'URL de clonage de l'**ancien** Gitea (`10.15.3.100:3008`) reste inchangée.
+> Dans la suite, `IP-GITEA` désigne cette adresse (`$VM_IP`, `10.15.3.100` dans ce labo) : remplace le placeholder par l'IP affichée ci-dessus. C'est cette même URL qui sert au clonage du dépôt dans les étapes 3 à 5.
 
 Créer l'utilisateur système et les répertoires :
 
@@ -145,7 +145,7 @@ Ouvrir `http://IP-GITEA:3008` depuis un navigateur :
 2. créer le compte administrateur — son login servira de `<LOGIN-GITEA>` ci-dessous ;
 3. créer le dépôt **`infra-devops`** vide (sans README automatique) dans ce compte.
 
-Le mot de passe et le login du compte Gitea ne sont jamais à mettre dans le dépôt.
+Le mot de passe et le login du compte Gitea ne sont jamais à mettre dans le dépôt. Une fois l'assistant terminé, Gitea passe `INSTALL_LOCK = true` dans `/etc/gitea/app.ini` : c'est la valeur attendue, ne pas la remettre à `false`.
 
 Revenir ensuite à la session `debian` :
 
@@ -153,27 +153,29 @@ Revenir ensuite à la session `debian` :
 exit    # quitter le shell root
 ```
 
-## 3. Pousser `infra-devops` vers le nouveau Gitea
+## 3. Récupérer `infra-devops` depuis Gitea
 
-Cloner d'abord le dépôt depuis l'ancien Gitea, puis rediriger `origin` vers le nouveau :
+Le dépôt créé à l'étape 2 est la source unique du TP : on le clone directement avec son URL `origin`.
 
 ```bash
 sudo apt install -y git
-git clone http://10.15.3.100:3008/edouard/infra-devops ~/infra-devops
+git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git ~/infra-devops
 cd ~/infra-devops
 
-git status                                   # committer d'abord les éventuelles modifications
-git remote -v                                # origin = ancien Gitea
+git status                                   # arbre propre attendu
+git remote -v                                # origin = Gitea du labo
+git log --oneline -3                         # historique récupéré
+```
 
-git remote rename origin ancien-gitea         # garder l'ancien comme sauvegarde
-git remote add origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
-git remote set-url origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git  # force la cible vers le nouveau Gitea
+Si tu travailles déjà sur une copie locale, vérifie simplement la cible du distant avant de pousser :
+
+```bash
+git remote set-url origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
+git remote -v
 git push -u origin main
 ```
 
-Le `git remote set-url origin` garantit que `origin` pointe bien vers le nouveau Gitea.
-
-Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 2, même s'il diffère de celui de l'ancien (`edouard`).
+Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 2.
 
 Vérification :
 
@@ -182,7 +184,7 @@ git remote -v
 git ls-remote origin HEAD
 ```
 
-Si le dépôt a été créé avec un README automatique, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
+Si le dépôt a été créé avec un README automatique alors que tu pousses un historique existant, le push peut être refusé (*non-fast-forward*) : repartir d'un dépôt vide ou récupérer ce commit avec `git pull --allow-unrelated-histories origin main` avant de pousser.
 
 ## 4. Les commandes essentielles
 
@@ -235,11 +237,30 @@ git pull --rebase origin main       # 4. récupérer les changements distants
 git push origin main                # 5. envoyer vers Gitea
 ```
 
-`-u` sur le premier `git push` associe la branche locale à la branche distante : ensuite `git push` sait où envoyer. Après un changement d'URL, utilise `git push -u origin main` pour repartir sur la bonne cible.
+`-u` sur le premier `git push` associe la branche locale à la branche distante : ensuite `git push` sait où envoyer. Après un changement d'URL du distant, `git push -u origin main` réassocie la branche à la nouvelle cible.
 
 ### Dans notre procédure
 
-- `ancien-gitea` : l'ancien dépôt, gardé comme sauvegarde ;
-- `origin` : le nouveau Gitea (`IP-GITEA`), cible des pushes ;
+- `origin` : le Gitea du labo (`IP-GITEA`), cible des clones et des pushes ;
 - le login/mot de passe demandé par Git correspond au compte créé à l'étape 2 (avec un **jeton d'accès** comme mot de passe) ;
 - ne jamais mettre les identifiants dans l'URL : ils seraient enregistrés dans `.git/config` et dans l'historique du shell.
+
+## 5. Sauvegarde minimale
+
+Le serveur Gitea stocke trois choses à préserver : la configuration (qui contient `SECRET_KEY` et `INTERNAL_TOKEN`), la base SQLite et les dépôts. Depuis la VM opératrice :
+
+```bash
+sudo install -d -m 0700 /home/debian/sauvegardes
+sudo tar czf /home/debian/sauvegardes/gitea-$(date +%F).tar.gz \
+  /etc/gitea/app.ini \
+  /var/lib/gitea/data/gitea.db \
+  /var/lib/gitea/data/repositories \
+  /var/lib/gitea/custom
+sudo chown debian:debian /home/debian/sauvegardes/gitea-*.tar.gz
+```
+
+La sauvegarde contient des secrets : la garder hors du dépôt Git et hors du partage web. Pour restaurer, arrêter le service (`sudo systemctl stop gitea`), remettre les fichiers en place en conservant leurs droits (`git:git`), puis redémarrer le service.
+
+## 6. Actions Gitea (non utilisées dans ce TP)
+
+Le pipeline décrit ici ne dépend pas des Actions Gitea. Si un runner est enregistré dans le labo mais renvoie des `500 Internal Server Error` sur `/api/actions/runner.v1.RunnerService/FetchTask` (visible dans `/var/lib/gitea/log/gitea.log`), vérifier sa version et sa configuration : ce bruit n'empêche pas l'interface web de répondre, mais il peut perturber une future étape CI.

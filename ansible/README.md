@@ -71,7 +71,7 @@ docker-vm ansible_host=x.x.x.151
 
 ```bash
 cd infra-devops/ansible
-sudo nano inventory/dev/hosts.ini
+nano inventory/dev/hosts.ini
 ```
 
 
@@ -116,7 +116,7 @@ Le playbook `site.yml` joue les rôles dans cet ordre : `common`, `docker`, `use
 | Rôle | Actions |
 |------|---------|
 | `common` | `apt update` (cache 1 h), installation de `common_base_packages`, réglage de `/etc/localtime` et `/etc/timezone` via un handler `tzdata` |
-| `users` | Création des comptes de `users_managed_users`, création de `.ssh`, copie de la clé publique dans `authorized_keys` |
+| `users` | Création des comptes de `users_managed_users`, création de `.ssh`, ajout de la clé publique dans `authorized_keys` sans écraser les clés existantes |
 | `docker` | Clé GPG et dépôt APT officiels Docker pour `bookworm`, installation de Docker Engine/CLI/containerd/Buildx/Compose, activation du service, ajout de l'utilisateur SSH au groupe `docker`, vérification `docker --version` |
 
 ## Ajouter un environnement (staging, prod)

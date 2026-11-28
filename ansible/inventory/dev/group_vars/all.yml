@@ -1,11 +1,11 @@
 ---
-# Parametres communs a tous les hotes du labo.
-# La cle privee reste sur la machine operatrice : seul son chemin est renseigne.
+# Paramètres communs à tous les hôtes du labo.
+# La clé privée reste sur la machine opératrice : seul son chemin est renseigné.
 ansible_user: debian
 ansible_ssh_private_key_file: "~/.ssh/id_ed25519"
 ansible_become: true
 ansible_become_method: sudo
 
-# La cle publique injectee par cloud-init dans Terraform est reutilisee
+# La clé publique injectée par cloud-init dans Terraform est réutilisée
 # pour les comptes crees par le role "users".
 users_ssh_public_key_path: "~/.ssh/id_ed25519.pub"

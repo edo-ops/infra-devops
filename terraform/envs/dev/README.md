@@ -96,7 +96,7 @@ Si `started = false`, démarrer manuellement avec `qm start 151`, ou passer `sta
 
 ## 4. Reproduire sur un autre Proxmox
 
-1. Cloner ce dépôt et se placer dans l'environnement : `git clone http://10.15.3.100:3008/edouard/infra-devops.git && cd infra-devops/terraform/envs/dev`.
+1. Cloner ce dépôt et se placer dans l'environnement : `git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git && cd infra-devops/terraform/envs/dev`.
 2. Copier `terraform.tfvars.example` en `terraform.tfvars` et adapter toutes les valeurs : hôte/port/schéma, TLS, nœud, template, VMID, IP/masque, gateway, DNS, bridge, VLAN, CPU/RAM, disque, tags, démarrage et clé publique.
 3. Vérifier sur la cible que le template existe, que le VMID et l'IP sont libres.
 4. Exporter les deux secrets via `TF_VAR_*`.

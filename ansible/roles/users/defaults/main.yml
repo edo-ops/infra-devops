@@ -1,5 +1,7 @@
 ---
-# Aucun utilisateur supplementaire par defaut : l'inventaire decide.
+# Aucun utilisateur supplémentaire par défaut : l'inventaire décide.
 users_managed_users: []
 
 users_ssh_public_key_path: "~/.ssh/id_ed25519.pub"
+# Contenu de la clé publique, lu sur la machine opératrice (aucun secret versionné).
+users_ssh_public_key: "{{ lookup('ansible.builtin.file', users_ssh_public_key_path) | trim }}"

@@ -9,7 +9,8 @@ Dernière étape du pipeline : construire une image nginx qui sert la page d'acc
 ```text
 docker/
 ├── .gitignore                      # .env non versionné
-├── app/                            # code du site web, a modifier librement
+├── .dockerignore                   # contexte de build limité au nécessaire
+├── app/                            # code du site web, à modifier librement
 │   ├── index.html                  # page d'accueil
 │   └── assets/
 │       ├── css/style.css           # mise en forme
@@ -24,7 +25,7 @@ docker/
 └── README.md                       # ce fichier
 ```
 
-Le contexte de build est le dossier `docker/` : le Dockerfile reste dans `images/nginx/`, mais il copie `app/` dans `/usr/share/nginx/html/`. Ajouter un fichier CSS, JS ou une image dans `app/` suffit à l'embarquer dans la prochaine image.
+Le contexte de build est le dossier `docker/` : le Dockerfile reste dans `images/nginx/`, mais il copie `app/` dans `/usr/share/nginx/html/`. Ajouter un fichier CSS, JS ou une image dans `app/` suffit à l'embarquer dans la prochaine image. `docker/.dockerignore` exclut `compose/`, les fichiers Markdown, `.env` et `.gitignore` du contexte : la configuration locale et la documentation ne sont pas envoyées au daemon.
 
 ## Prérequis
 
@@ -45,7 +46,7 @@ ssh debian@IP-VM-DOCKER
 Puis, **sur la VM `docker`** :
 
 ```bash
-git clone http://10.15.3.100:3008/edouard/infra-devops.git
+git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
 cd infra-devops/docker/compose/dev
 
 cp .env.example .env          # ajuster WEB_PORT si besoin
@@ -62,7 +63,7 @@ Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
 ## 2. Vérifications et nettoyage
 
 ```bash
-docker logs -f web                               # logs du conteneur (equivalent : docker compose logs -f web)
+docker logs -f web                               # logs du conteneur (équivalent : `docker compose logs -f web` avec le plugin v2)
 docker exec web wget -qO- http://localhost/       # page servie de l'intérieur
 curl -I http://localhost:8080/assets/css/style.css  # CSS bien présent
 curl -I http://localhost:8080/assets/js/app.js      # JS bien présent
@@ -96,4 +97,4 @@ docker compose -f compose/staging/docker-compose.yml up --build -d
 
 Aucun secret n'est nécessaire pour ce TP : la page est publique et le port est une valeur locale dans `.env`. Si un registry est ajouté plus tard, ses identifiants devront passer par des variables d'environnement ou un coffre, jamais par le Dockerfile ou le compose versionné.
 
-Avant intégration : relire le Dockerfile, valider le compose avec `docker compose config` et tester le rendu de la page avec `curl`.
+Avant intégration : relire le Dockerfile, valider le compose avec `docker compose config` (plugin v2 installé sur la VM `docker` par Ansible) ou `docker-compose config` (v1 disponible sur la VM opératrice de ce labo), et tester le rendu de la page avec `curl`.

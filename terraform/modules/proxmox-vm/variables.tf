@@ -13,7 +13,7 @@ variable "vm_id" {
 
   validation {
     condition     = var.vm_id > 0
-    error_message = "vm_id doit etre un entier positif."
+    error_message = "vm_id doit être un entier positif."
   }
 }
 
@@ -28,7 +28,7 @@ variable "template_vm_id" {
 
   validation {
     condition     = var.template_vm_id > 0
-    error_message = "template_vm_id doit etre un entier positif."
+    error_message = "template_vm_id doit être un entier positif."
   }
 }
 
@@ -64,7 +64,7 @@ variable "disk_size_gb" {
 
   validation {
     condition     = var.disk_size_gb >= 0
-    error_message = "disk_size_gb doit etre positif ou nul."
+    error_message = "disk_size_gb doit être positif ou nul."
   }
 }
 
@@ -102,7 +102,7 @@ variable "vlan_id" {
 
   validation {
     condition     = var.vlan_id >= 0 && var.vlan_id <= 4094
-    error_message = "vlan_id doit etre compris entre 0 et 4094."
+    error_message = "vlan_id doit être compris entre 0 et 4094."
   }
 }
 
@@ -120,7 +120,7 @@ variable "cores" {
 
   validation {
     condition     = var.cores > 0
-    error_message = "cores doit etre superieur a 0."
+    error_message = "cores doit être supérieur à 0."
   }
 }
 
@@ -131,7 +131,7 @@ variable "sockets" {
 
   validation {
     condition     = var.sockets > 0
-    error_message = "sockets doit etre superieur a 0."
+    error_message = "sockets doit être supérieur à 0."
   }
 }
 
@@ -148,7 +148,7 @@ variable "memory_mb" {
 
   validation {
     condition     = var.memory_mb >= 512
-    error_message = "memory_mb doit etre au moins 512 Mo."
+    error_message = "memory_mb doit être au moins 512 Mo."
   }
 }
 

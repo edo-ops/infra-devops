@@ -1,6 +1,6 @@
 # infra-devops
 
-Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox** à partir d'un dépôt unique. Principe directeur : tout est décrit en code (IaC), aucun secret ni state n'est versionné, et chaque étape peut être rejouée sur un autre hôte Proxmox.
+Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox** à partir d'un dépôt unique. Principe directeur : tout ce qui peut être codé l'est (IaC pour les étapes 3 à 5) ; les étapes 1 et 2 restent des procédures documentées. Aucun secret ni state n'est versionné, et chaque étape peut être rejouée sur un autre hôte Proxmox.
 
 ## Pipeline visé
 
@@ -29,6 +29,21 @@ Procédure manuelle     →  VM opérateur
 ```
 
 Chaque étape consomme le résultat de la précédente : la procédure opérateur fournit l'environnement de travail, Terraform fournit les VMs à Ansible, Ansible prépare l'hôte qui accueillera les conteneurs.
+
+## Valeurs à renseigner
+
+Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration.
+
+| Placeholder / valeur | À remplacer par | Où le renseigner | Où le récupérer |
+|----------------------|-----------------|------------------|-----------------|
+| `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
+| `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
+| `<VMID-OPERATEUR>`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
+| `IP-GITEA`, `<LOGIN-GITEA>` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-3 | `ip route get 1.1.1.1` et assistant web (`10.15.3.100` dans ce labo) |
+| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `<NOEUD>` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
+| `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
+| `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
+| `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
 
 ## Structure du dépôt
 
@@ -59,14 +74,14 @@ infra-devops/
 La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](./operateur/README.md) contient la préparation pas à pas :
 
 1. installer VMware Workstation et gérer les conflits Hyper-V ;
-2. créer une VM de 8 vCPU / 20 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
+2. créer une VM de 8 vCPU / 10 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
 3. installer Proxmox dans cette VM ;
 4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique) ;
 5. cloner ce template en VM opérateur, agrandir son disque à 40 Go et la démarrer.
 
 ## Étape 2 — Gitea
 
-L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers le nouveau Gitea**, ainsi qu'un **petit cours Git**.
+L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers Gitea**, ainsi qu'un **petit cours Git**.
 
 ## Étape 3 — Déploiement Terraform
 
@@ -113,10 +128,10 @@ Dernière étape : construire une image **nginx** qui sert une petite page d'acc
 - `compose/dev/` : le `docker-compose.yml` (port, volume de logs, réseau, healthcheck) et `.env.example`.
 
 ```bash
-# depuis la VM operatrice
+# depuis la VM opératrice
 ssh debian@IP-VM-DOCKER
 
-# puis sur la VM docker, apres avoir clone le depot depuis Gitea
+# puis sur la VM docker, après avoir cloné le dépôt depuis Gitea
 cd infra-devops/docker/compose/dev
 cp .env.example .env
 docker compose build
@@ -131,7 +146,7 @@ Le flux est `docker compose build` puis `docker compose up -d` directement sur l
 - **Secrets** : uniquement via variables d'environnement (`TF_VAR_*`) ou coffre dédié ; jamais dans les fichiers versionnés.
 - **State Terraform** : local et ignoré par Git, propre à chaque cible ; pour un usage partagé, prévoir un backend distant.
 - **Reproductibilité** : des valeurs d'exemple commentées (`terraform.tfvars.example`), des modules réutilisables et des rôles Ansible structurés.
-- **Qualité** : `terraform fmt/validate`, `ansible-lint`, `docker compose config` et revue des Dockerfiles avant intégration.
+- **Qualité** : `terraform fmt/validate`, `ansible-lint`, `docker compose config` (ou `docker-compose config` avec la v1) et revue des Dockerfiles avant intégration.
 
 ## État d'avancement
 

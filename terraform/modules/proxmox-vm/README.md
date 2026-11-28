@@ -22,7 +22,7 @@ module "docker" {
 }
 ```
 
-Le clone complet conserve le `scsi0` du template. `disk_size_gb > 0` redéclare ce disque pour l'agrandir ; l'agrandissement effectif du filesystem dans le guest reste à faire (étape Ansible). `datastore_id` vide signifie « conserver le datastore du template » ; le modifier force la recréation de la VM.
+Le clone complet conserve le `scsi0` du template. `disk_size_gb > 0` redéclare ce disque pour l'agrandir ; **l'agrandissement du filesystem dans le guest n'est pas automatisé** : à faire manuellement (`growpart` puis `resize2fs`) si cette option est utilisée. `datastore_id` vide signifie « conserver le datastore du template » ; le modifier force la recréation de la VM.
 
 ## Entrées
 

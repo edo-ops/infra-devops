@@ -8,7 +8,7 @@ variable "proxmox_host" {
 
   validation {
     condition     = can(regex("^[A-Za-z0-9._-]+$", var.proxmox_host))
-    error_message = "proxmox_host doit etre une IP ou un FQDN, sans http:// ni :port."
+    error_message = "proxmox_host doit être une IP ou un FQDN, sans http:// ni :port."
   }
 }
 
@@ -19,7 +19,7 @@ variable "proxmox_port" {
 
   validation {
     condition     = var.proxmox_port > 0 && var.proxmox_port <= 65535
-    error_message = "proxmox_port doit etre compris entre 1 et 65535."
+    error_message = "proxmox_port doit être compris entre 1 et 65535."
   }
 }
 
@@ -30,7 +30,7 @@ variable "proxmox_scheme" {
 
   validation {
     condition     = contains(["http", "https"], var.proxmox_scheme)
-    error_message = "proxmox_scheme doit etre http ou https."
+    error_message = "proxmox_scheme doit être http ou https."
   }
 }
 
@@ -57,7 +57,7 @@ variable "admin_username" {
 
   validation {
     condition     = length(trimspace(var.admin_username)) > 0
-    error_message = "admin_username ne doit pas etre vide."
+    error_message = "admin_username ne doit pas être vide."
   }
 }
 
@@ -83,7 +83,7 @@ variable "vm_name" {
 
   validation {
     condition     = length(trimspace(var.vm_name)) > 0
-    error_message = "vm_name ne doit pas etre vide."
+    error_message = "vm_name ne doit pas être vide."
   }
 }
 
@@ -93,7 +93,7 @@ variable "vm_id" {
 
   validation {
     condition     = var.vm_id > 0
-    error_message = "vm_id doit etre un entier positif."
+    error_message = "vm_id doit être un entier positif."
   }
 }
 
@@ -103,7 +103,7 @@ variable "proxmox_node_name" {
 
   validation {
     condition     = length(trimspace(var.proxmox_node_name)) > 0
-    error_message = "proxmox_node_name ne doit pas etre vide."
+    error_message = "proxmox_node_name ne doit pas être vide."
   }
 }
 
@@ -113,7 +113,7 @@ variable "template_vm_id" {
 
   validation {
     condition     = var.template_vm_id > 0
-    error_message = "template_vm_id doit etre un entier positif."
+    error_message = "template_vm_id doit être un entier positif."
   }
 }
 
@@ -160,7 +160,7 @@ variable "ip_address" {
       can(cidrnetmask(var.ip_address)) &&
       alltrue([for octet in split(".", split("/", var.ip_address)[0]) : tonumber(octet) <= 255])
     )
-    error_message = "ip_address doit etre une IPv4 CIDR valide, ex : 10.15.3.151/24."
+    error_message = "ip_address doit être une IPv4 CIDR valide, ex : 10.15.3.151/24."
   }
 }
 
@@ -174,7 +174,7 @@ variable "gateway" {
       can(cidrnetmask("${var.gateway}/32")) &&
       alltrue([for octet in split(".", var.gateway) : tonumber(octet) <= 255])
     )
-    error_message = "gateway doit etre une IPv4 valide, ex : 10.15.3.254."
+    error_message = "gateway doit être une IPv4 valide, ex : 10.15.3.254."
   }
 }
 
@@ -200,7 +200,7 @@ variable "bridge" {
 
   validation {
     condition     = length(trimspace(var.bridge)) > 0
-    error_message = "bridge ne doit pas etre vide."
+    error_message = "bridge ne doit pas être vide."
   }
 }
 
@@ -211,7 +211,7 @@ variable "vlan_id" {
 
   validation {
     condition     = var.vlan_id >= 0 && var.vlan_id <= 4094
-    error_message = "vlan_id doit etre compris entre 0 et 4094."
+    error_message = "vlan_id doit être compris entre 0 et 4094."
   }
 }
 
@@ -222,7 +222,7 @@ variable "network_model" {
 
   validation {
     condition     = contains(["virtio", "e1000", "e1000e", "rtl8139", "vmxnet3"], var.network_model)
-    error_message = "network_model doit etre virtio, e1000, e1000e, rtl8139 ou vmxnet3."
+    error_message = "network_model doit être virtio, e1000, e1000e, rtl8139 ou vmxnet3."
   }
 }
 
@@ -237,7 +237,7 @@ variable "cores" {
 
   validation {
     condition     = var.cores > 0
-    error_message = "cores doit etre superieur a 0."
+    error_message = "cores doit être supérieur à 0."
   }
 }
 
@@ -248,7 +248,7 @@ variable "sockets" {
 
   validation {
     condition     = var.sockets > 0
-    error_message = "sockets doit etre superieur a 0."
+    error_message = "sockets doit être supérieur à 0."
   }
 }
 
@@ -259,7 +259,7 @@ variable "cpu_type" {
 
   validation {
     condition     = length(trimspace(var.cpu_type)) > 0
-    error_message = "cpu_type ne doit pas etre vide."
+    error_message = "cpu_type ne doit pas être vide."
   }
 }
 
@@ -270,7 +270,7 @@ variable "memory_mb" {
 
   validation {
     condition     = var.memory_mb >= 512
-    error_message = "memory_mb doit etre au moins 512 Mo."
+    error_message = "memory_mb doit être au moins 512 Mo."
   }
 }
 
@@ -281,7 +281,7 @@ variable "disk_size_gb" {
 
   validation {
     condition     = var.disk_size_gb >= 0
-    error_message = "disk_size_gb doit etre positif ou nul."
+    error_message = "disk_size_gb doit être positif ou nul."
   }
 }
 

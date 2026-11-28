@@ -1,4 +1,4 @@
-# Creation de l'environnement virtualisé et de la vm opérateur 
+# Création de l'environnement virtualisé et de la VM opérateur
 
 Ce dossier documente la **première étape du pipeline DevOps** : installer VMWare Workstation et Proxmox, puis créer le template Debian 12 `VMID 9000` qui servira de base aux machines déployées ensuite.
 
@@ -103,6 +103,8 @@ qm set 9000 --sshkey ~/.ssh/devops_key.pub
 qm set 9000 --ciuser debian
 qm set 9000 --cipassword 'debian'
 ```
+
+> Cette clé `devops_key` appartient au **serveur Proxmox** : elle sert à se connecter au template et aux clones depuis Proxmox. La VM opératrice utilisera sa propre clé `~/.ssh/id_ed25519` (voir [`terraform/README.md`](../terraform/README.md#3-clé-ssh-pour-cloud-init)) pour les étapes 3 et 4. Ce sont donc deux clés distinctes, toutes deux valides dans les VMs.
 
 ### 6.6 Configurer le réseau statique et le DNS
 

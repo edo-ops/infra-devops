@@ -1,5 +1,5 @@
 ---
-# Valeurs propres a la VM "docker" de l'environnement dev.
+# Valeurs propres à la VM "docker" de l'environnement dev.
 # Elles surchargent les defaults des roles (precedence plus elevee).
 
 common_timezone: Europe/Paris
@@ -14,7 +14,7 @@ common_base_packages:
   - jq
   - htop
 
-# Docker CE installe depuis le depot officiel, avec Compose et Buildx.
+# Docker CE installé depuis le dépôt officiel, avec Compose et Buildx.
 docker_channel: stable
 docker_arch: amd64
 docker_packages:
@@ -24,7 +24,7 @@ docker_packages:
   - docker-buildx-plugin
   - docker-compose-plugin
 
-# Utilisateur supplementaire cree pour manipuler Docker.
+# Utilisateur supplémentaire créé pour manipuler Docker.
 users_managed_users:
   - name: tpuser
     groups:

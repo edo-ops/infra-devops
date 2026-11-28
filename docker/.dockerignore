@@ -1,0 +1,6 @@
+# Contexte de build = docker/ : on n'envoie au daemon que le code du site et le Dockerfile.
+compose/
+*.md
+.gitignore
+.env
+**/.env

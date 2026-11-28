@@ -47,6 +47,8 @@ cat ~/.ssh/id_ed25519.pub
 
 Le chemin par défaut `~/.ssh/id_ed25519.pub` est celui attendu par `admin_ssh_public_key_path` dans `terraform.tfvars.example` : rien à changer si tu conserves ce chemin. **La clé privée ne doit jamais être versionnée.**
 
+> Ne pas confondre avec `~/.ssh/devops_key`, créée sur **Proxmox** à l'étape 1 : elle sert aux connexions depuis Proxmox. `id_ed25519` est la clé de la VM opératrice, utilisée ici par Terraform et à l'étape suivante par Ansible.
+
 ## Démarrage rapide
 
 Prérequis :
@@ -57,11 +59,11 @@ Prérequis :
 - Un token API Proxmox et un mot de passe cloud-init
 
 ```bash
-git clone http://10.15.3.100:3008/edouard/infra-devops.git
+git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
 cd infra-devops/terraform/envs/dev
 
-cp terraform.tfvars.example terraform.tfvars   
-sudo nano terraform.tfvars     # puis éditer selon la cible
+cp terraform.tfvars.example terraform.tfvars
+nano terraform.tfvars          # puis éditer selon la cible
 
 export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'

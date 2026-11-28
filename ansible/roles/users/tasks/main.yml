@@ -18,11 +18,13 @@
     mode: "0700"
   loop: "{{ users_managed_users }}"
 
-- name: Installation de la clé SSH publique
-  ansible.builtin.copy:
-    content: "{{ lookup('ansible.builtin.file', users_ssh_public_key_path) | trim }}\n"
-    dest: "/home/{{ item.name }}/.ssh/authorized_keys"
+- name: Ajout de la clé SSH publique dans authorized_keys
+  ansible.builtin.lineinfile:
+    path: "/home/{{ item.name }}/.ssh/authorized_keys"
+    line: "{{ users_ssh_public_key }}"
+    regexp: "^{{ users_ssh_public_key.split()[0] }} "
     owner: "{{ item.name }}"
     group: "{{ item.name }}"
     mode: "0600"
+    create: true
   loop: "{{ users_managed_users }}"
