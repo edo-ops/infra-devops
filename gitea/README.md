@@ -1,31 +1,10 @@
 # Gitea — installation et configuration manuelle
 
-Cette procédure installe et configure **Gitea** sur la VM opérateur Debian 12 issue du template `9000` créé dans [`operateur/`](../operateur/README.md). Il n'y a plus de script d'installation : chaque commande est documentée et rejouable.
+Cette procédure installe et configure **Gitea** sur la VM opérateur Debian 12 déjà créée (voir [`operateur/README.md`](../operateur/README.md)). Il n'y a plus de script d'installation : chaque commande est documentée et rejouable.
 
-## 1. Cloner la VM opérateur
+## 1. Installer Gitea (binaire officiel, SQLite, systemd)
 
-Une fois le template créé, en cloner une VM opérateur (VMID libre à choisir) :
-
-```bash
-qm clone 9000 <VMID-OPERATEUR> --name operateur
-qm disk resize <VMID-OPERATEUR> scsi0 40G                # VM arrêtée : disque agrandi à 40 Go
-qm set <VMID-OPERATEUR> --ipconfig0 ip=IP-OPERATEUR/24,gw=PASSERELLE-NAT
-qm start <VMID-OPERATEUR>
-```
-
-Le clone hérite du disque du template : on l'agrandit à **40 Go** avant le démarrage (`qm disk resize` exige une VM arrêtée).
-
-Se connecter ensuite à la VM en SSH :
-
-```bash
-ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
-```
-
-L'IP est déjà fixée sur la VM par `qm set --ipconfig0` / cloud-init : elle n'est pas configurée ici.
-
-## 2. Installer Gitea (binaire officiel, SQLite, systemd)
-
-Toujours en session `debian`, passer en root et installer les paquets nécessaires à Gitea :
+En session `debian` sur la VM opérateur, passer en root et installer les paquets nécessaires à Gitea :
 
 ```bash
 sudo -i
@@ -158,7 +137,7 @@ systemctl status gitea --no-pager
 
 Vérification : `curl -I http://127.0.0.1:3008/` doit répondre. Si Gitea avait été installé avec une autre IP, corriger `DOMAIN` et `ROOT_URL` dans `/etc/gitea/app.ini`, puis `sudo systemctl restart gitea`.
 
-## 3. Première configuration dans l'interface web
+## 2. Première configuration dans l'interface web
 
 Ouvrir `http://IP-GITEA:3008` depuis un navigateur :
 
@@ -174,7 +153,7 @@ Revenir ensuite à la session `debian` :
 exit    # quitter le shell root
 ```
 
-## 4. Pousser `infra-reproductible` vers le nouveau Gitea
+## 3. Pousser `infra-reproductible` vers le nouveau Gitea
 
 Cloner d'abord le dépôt depuis l'ancien Gitea, puis rediriger `origin` vers le nouveau :
 
@@ -194,7 +173,7 @@ git push -u origin main
 
 Le `git remote set-url origin` garantit que `origin` pointe bien vers le nouveau Gitea.
 
-Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 3, même s'il diffère de celui de l'ancien (`edouard`).
+Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 2, même s'il diffère de celui de l'ancien (`edouard`).
 
 Vérification :
 

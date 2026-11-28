@@ -30,7 +30,7 @@ Chaque étape consomme le résultat de la précédente : la procédure opérateu
 
 ```text
 infra-reproductible/
-├── operateur/                # étape 1 : Workstation, Proxmox, template 9000
+├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, VM opérateur
 ├── gitea/                    # étape 1 : installation et configuration de Gitea
 ├── terraform/                # étape 2 : déploiement des VMs sur Proxmox
 │   ├── envs/dev/             # environnement de référence (VM master)
@@ -54,11 +54,12 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 1. installer VMware Workstation et gérer les conflits Hyper-V ;
 2. créer une VM de 8 vCPU / 20 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
 3. installer Proxmox dans cette VM ;
-4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique).
+4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique) ;
+5. cloner ce template en VM opérateur, agrandir son disque à 40 Go et la démarrer.
 
 L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`.
 
-Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure Gitea couvre la première configuration dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 4](./gitea/README.md#4-pousser-infra-reproductible-vers-le-nouveau-gitea)). Terraform et Ansible sont documentés séparément dans les étapes 2 et 3.
+Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure Gitea couvre la première configuration dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 3](./gitea/README.md#3-pousser-infra-reproductible-vers-le-nouveau-gitea)). Terraform et Ansible sont documentés séparément dans les étapes 2 et 3.
 
 ## Étape 2 — Déploiement Terraform
 
