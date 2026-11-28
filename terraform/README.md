@@ -1,4 +1,4 @@
-# Terraform — Création de la VM docker
+# Terraform — Déploiement de la VM docker
 
 
 ## Installation de Terraform
