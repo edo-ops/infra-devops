@@ -35,7 +35,7 @@ Le contexte de build est le dossier `docker/` : le Dockerfile reste dans `images
 
 ## 1. Construire et déployer sur la VM `docker`
 
-Le dépôt Gitea sert de source unique : on se connecte en SSH à la VM cible, on y clone le dépôt, on construit l'image puis on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire.
+Le dépôt Gitea sert de source unique : on se connecte en SSH à la VM cible, on y clone le dépôt, on construit l'image puis on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire, à condition d'ouvrir une **nouvelle session SSH** après le passage d'Ansible (une session déjà connectée ne voit pas encore la nouvelle appartenance au groupe ; `newgrp docker` permet de la rafraîchir).
 
 Depuis la VM opératrice :
 
@@ -46,7 +46,7 @@ ssh debian@IP-VM-DOCKER
 Puis, **sur la VM `docker`** :
 
 ```bash
-git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
+git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
 cd infra-devops/docker/compose/dev
 
 cp .env.example .env          # ajuster WEB_PORT si besoin
@@ -63,7 +63,7 @@ Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
 ## 2. Vérifications et nettoyage
 
 ```bash
-docker logs -f web                               # logs du conteneur (équivalent : `docker compose logs -f web` avec le plugin v2)
+docker logs -f web                               # logs du conteneur (équivalent : docker compose logs -f web avec le plugin v2)
 docker exec web wget -qO- http://localhost/       # page servie de l'intérieur
 curl -I http://localhost:8080/assets/css/style.css  # CSS bien présent
 curl -I http://localhost:8080/assets/js/app.js      # JS bien présent
@@ -90,8 +90,11 @@ Comme pour Terraform et Ansible, on sépare les cibles par dossier :
 ```bash
 cp -r compose/dev compose/staging
 # éditer compose/staging/.env (WEB_PORT)
+# remplacer container_name: web par container_name: web-staging dans compose/staging/docker-compose.yml
 docker compose -f compose/staging/docker-compose.yml up --build -d
 ```
+
+`container_name` doit être unique sur un même hôte : sans cette modification, lancer `staging` alors que `dev` tourne déjà échouera avec un conflit de nom.
 
 ## Secrets et qualité
 

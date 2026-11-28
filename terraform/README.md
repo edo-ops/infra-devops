@@ -59,7 +59,7 @@ Prérequis :
 - Un token API Proxmox et un mot de passe cloud-init
 
 ```bash
-git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
+git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
 cd infra-devops/terraform/envs/dev
 
 cp terraform.tfvars.example terraform.tfvars

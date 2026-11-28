@@ -75,7 +75,7 @@ Le state est vierge au départ : le premier `apply` crée uniquement la VM `dock
 
 ## 3. Vérification
 
-Remplacer `x.x.x.x`, `<NOEUD>` et `IP-VM-DOCKER` par les valeurs retenues dans `terraform.tfvars`.
+Remplacer `x.x.x.x`, `NOEUD` et `IP-VM-DOCKER` par les valeurs retenues dans `terraform.tfvars`.
 
 ```bash
 # sur l'hôte Proxmox
@@ -87,16 +87,16 @@ ping -c 3 IP-VM-DOCKER
 # via l'API
 export PM_TOKEN="$TF_VAR_proxmox_api_token"
 curl -sk -H "Authorization: PVEAPIToken=$PM_TOKEN" \
-  "https://x.x.x.x:8006/api2/json/nodes/<NOEUD>/qemu/151/status/current"
+  "https://x.x.x.x:8006/api2/json/nodes/NOEUD/qemu/151/status/current"
 curl -sk -H "Authorization: PVEAPIToken=$PM_TOKEN" \
-  "https://x.x.x.x:8006/api2/json/nodes/<NOEUD>/qemu/151/config"
+  "https://x.x.x.x:8006/api2/json/nodes/NOEUD/qemu/151/config"
 ```
 
 Si `started = false`, démarrer manuellement avec `qm start 151`, ou passer `started = true` dans `terraform.tfvars` puis relancer `terraform apply`.
 
 ## 4. Reproduire sur un autre Proxmox
 
-1. Cloner ce dépôt et se placer dans l'environnement : `git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git && cd infra-devops/terraform/envs/dev`.
+1. Cloner ce dépôt et se placer dans l'environnement : `git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git && cd infra-devops/terraform/envs/dev`.
 2. Copier `terraform.tfvars.example` en `terraform.tfvars` et adapter toutes les valeurs : hôte/port/schéma, TLS, nœud, template, VMID, IP/masque, gateway, DNS, bridge, VLAN, CPU/RAM, disque, tags, démarrage et clé publique.
 3. Vérifier sur la cible que le template existe, que le VMID et l'IP sont libres.
 4. Exporter les deux secrets via `TF_VAR_*`.

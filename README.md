@@ -32,15 +32,15 @@ Chaque étape consomme le résultat de la précédente : la procédure opérateu
 
 ## Valeurs à renseigner
 
-Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration.
+Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration. Les valeurs sont écrites en majuscules **sans chevrons** dans les commandes, pour ne pas être interprétées comme des redirections par le shell.
 
 | Placeholder / valeur | À remplacer par | Où le renseigner | Où le récupérer |
 |----------------------|-----------------|------------------|-----------------|
 | `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
 | `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
-| `<VMID-OPERATEUR>`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
-| `IP-GITEA`, `<LOGIN-GITEA>` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-3 | `ip route get 1.1.1.1` et assistant web (`10.15.3.100` dans ce labo) |
-| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `<NOEUD>` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
+| `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
+| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-3 | `ip route get 1.1.1.1` et assistant web (`10.15.3.100` dans ce labo) |
+| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
 | `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
 | `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
 | `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
@@ -152,9 +152,9 @@ Le flux est `docker compose build` puis `docker compose up -d` directement sur l
 
 - ✅ Étape 1 : procédure manuelle documentée dans `operateur/` (Workstation, Proxmox, template 9000, VM opérateur).
 - ✅ Étape 2 : procédure manuelle documentée dans `gitea/` (installation, configuration, push du dépôt et cours Git).
-- ✅ Étape 3 : environnement Terraform paramétré et validé (`terraform fmt`/`validate`) ; déploiement de la VM `docker` à appliquer sur la cible.
-- ✅ Étape 4 : provisionnement Ansible implémenté (rôles `common`, `docker`, `users` ; environnement `dev` ; playbooks `ping` et `site`).
-- ✅ Étape 5 : image nginx (page web embarquée) et compose `dev` implémentés ; déploiement via SSH sur la VM `docker`.
+- ✅ Étape 3 : environnement Terraform appliqué sur la cible (VM `docker` créée) et validé avec `terraform fmt`/`validate`.
+- ✅ Étape 4 : provisionnement Ansible implémenté (rôles `common`, `docker`, `users` ; environnement `dev` ; playbooks `ping` et `site`) et exécuté avec succès sur la VM `docker`.
+- ✅ Étape 5 : image nginx (page web embarquée) et compose `dev` implémentés et contrôlés (`docker build`, `docker-compose config`) ; déploiement via SSH sur la VM `docker` documenté dans [`docker/README.md`](./docker/README.md#1-construire-et-déployer-sur-la-vm-docker).
 
 ## Documentation détaillée
 

@@ -142,7 +142,7 @@ Vérification : `curl -I http://127.0.0.1:3008/` doit répondre. Si Gitea avait 
 Ouvrir `http://IP-GITEA:3008` depuis un navigateur :
 
 1. compléter l'assistant d'installation (la base SQLite est déjà déclarée dans `app.ini`) ;
-2. créer le compte administrateur — son login servira de `<LOGIN-GITEA>` ci-dessous ;
+2. créer le compte administrateur — son login servira de `LOGIN-GITEA` ci-dessous ;
 3. créer le dépôt **`infra-devops`** vide (sans README automatique) dans ce compte.
 
 Le mot de passe et le login du compte Gitea ne sont jamais à mettre dans le dépôt. Une fois l'assistant terminé, Gitea passe `INSTALL_LOCK = true` dans `/etc/gitea/app.ini` : c'est la valeur attendue, ne pas la remettre à `false`.
@@ -159,7 +159,7 @@ Le dépôt créé à l'étape 2 est la source unique du TP : on le clone directe
 
 ```bash
 sudo apt install -y git
-git clone http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git ~/infra-devops
+git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git ~/infra-devops
 cd ~/infra-devops
 
 git status                                   # arbre propre attendu
@@ -170,12 +170,12 @@ git log --oneline -3                         # historique récupéré
 Si tu travailles déjà sur une copie locale, vérifie simplement la cible du distant avant de pousser :
 
 ```bash
-git remote set-url origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
+git remote set-url origin http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
 git remote -v
 git push -u origin main
 ```
 
-Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `<LOGIN-GITEA>` est le nom exact du compte créé à l'étape 2.
+Git demande le login et le mot de passe (ou un jeton d'accès comme mot de passe) : **ne pas les mettre dans l'URL**, afin de ne pas les enregistrer dans `.git/config` ni dans l'historique du shell. `LOGIN-GITEA` est le nom exact du compte créé à l'étape 2.
 
 Vérification :
 
@@ -212,7 +212,7 @@ git config --global init.defaultBranch main
 
 | Commande | Rôle | Exemple |
 |----------|------|---------|
-| `git clone <url>` | Récupérer un dépôt distant | `git clone http://IP-GITEA:3008/<LOGIN>/infra-devops.git` |
+| `git clone <url>` | Récupérer un dépôt distant | `git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git` |
 | `git status` | Voir les fichiers modifiés / non suivis | `git status` |
 | `git diff` | Voir les modifications non indexées | `git diff` |
 | `git add` | Ajouter au staging | `git add README.md` ou `git add -A` (tout) |

@@ -104,7 +104,7 @@ qm set 9000 --ciuser debian
 qm set 9000 --cipassword 'debian'
 ```
 
-> Cette clé `devops_key` appartient au **serveur Proxmox** : elle sert à se connecter au template et aux clones depuis Proxmox. La VM opératrice utilisera sa propre clé `~/.ssh/id_ed25519` (voir [`terraform/README.md`](../terraform/README.md#3-clé-ssh-pour-cloud-init)) pour les étapes 3 et 4. Ce sont donc deux clés distinctes, toutes deux valides dans les VMs.
+> Cette clé `devops_key` appartient au **serveur Proxmox** : elle sert à se connecter au template et aux VMs créées manuellement depuis Proxmox. La VM opératrice utilisera sa propre clé `~/.ssh/id_ed25519` (voir [`terraform/README.md`](../terraform/README.md#3-clé-ssh-pour-cloud-init)) pour les étapes 3 et 4. Attention : au premier `terraform apply`, cloud-init applique la liste `admin_ssh_keys` à la VM `docker` ; c'est donc `id_ed25519` qui est garantie dans cette VM, pas nécessairement `devops_key`.
 
 ### 6.6 Configurer le réseau statique et le DNS
 
@@ -176,10 +176,10 @@ La VM 9000 devient un template Proxmox : elle n'est plus démarrable directement
 Une fois le template créé, en cloner une VM opérateur (VMID libre à choisir) :
 
 ```bash
-qm clone 9000 <VMID-OPERATEUR> --name operateur
-qm disk resize <VMID-OPERATEUR> scsi0 40G                # VM arrêtée : disque agrandi à 40 Go
-qm set <VMID-OPERATEUR> --ipconfig0 ip=IP-OPERATEUR/24,gw=PASSERELLE-NAT
-qm start <VMID-OPERATEUR>
+qm clone 9000 VMID-OPERATEUR --name operateur
+qm disk resize VMID-OPERATEUR scsi0 40G                  # VM arrêtée : disque agrandi à 40 Go
+qm set VMID-OPERATEUR --ipconfig0 ip=IP-OPERATEUR/24,gw=PASSERELLE-NAT
+qm start VMID-OPERATEUR
 ```
 
 Le clone hérite du disque du template : on l'agrandit à **40 Go** avant le démarrage (`qm disk resize` exige une VM arrêtée).
