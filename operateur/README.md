@@ -215,6 +215,8 @@ GITEA_HOME=/home/git
 GITEA_ARCH="$(dpkg --print-architecture)"   # amd64 ou arm64
 ```
 
+> Dans la suite, `IP-GITEA` désigne cette adresse (`$VM_IP`) : remplace le placeholder par l'IP affichée ci-dessus. L'URL de clonage de l'**ancien** Gitea (`10.15.3.100:3008`) reste inchangée.
+
 Créer l'utilisateur système et les répertoires :
 
 ```bash
@@ -327,7 +329,7 @@ Vérification : `curl -I http://127.0.0.1:3008/` doit répondre. Si Gitea avait 
 
 ### 7.3 Première configuration dans l'interface web
 
-Ouvrir `http://IP-OPERATEUR:3008` depuis un navigateur :
+Ouvrir `http://IP-GITEA:3008` depuis un navigateur :
 
 1. compléter l'assistant d'installation (la base SQLite est déjà déclarée dans `app.ini`) ;
 2. créer le compte administrateur — son login servira de `<LOGIN-GITEA>` ci-dessous ;
@@ -354,8 +356,8 @@ git status                                   # committer d'abord les éventuelle
 git remote -v                                # origin = ancien Gitea
 
 git remote rename origin ancien-gitea         # garder l'ancien comme sauvegarde
-git remote add origin http://192.168.57.150:3008/<LOGIN-GITEA>/infra-reproductible.git
-git remote set-url origin http://192.168.57.150:3008/<LOGIN-GITEA>/infra-reproductible.git  # force la cible vers le nouveau Gitea
+git remote add origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-reproductible.git
+git remote set-url origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-reproductible.git  # force la cible vers le nouveau Gitea
 git push -u origin main
 ```
 
