@@ -1,9 +1,5 @@
-# Terraform — déploiement reproductible
+# Terraform — Création de la VM docker
 
-Ce dossier contient **tout** le code Terraform du dépôt : un environnement (`envs/dev`) et un module réutilisable (`modules/proxmox-vm`). Le code ne contient **ni secret ni state** : tout ce qui dépend d'un Proxmox donné est regroupé dans `envs/dev/terraform.tfvars` (non versionné), créé à partir de `terraform.tfvars.example`.
-
-- [Environnement `dev` : paramètres, commandes et vérifications](./envs/dev/README.md)
-- [Module `proxmox-vm` : utilisation, variables, outputs](./modules/proxmox-vm/README.md)
 
 ## Installation de Terraform
 
