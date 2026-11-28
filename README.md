@@ -2,7 +2,12 @@
 
 Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox** à partir d'un dépôt unique. Principe directeur : tout ce qui peut être codé l'est (IaC pour les étapes 3 à 5) ; les étapes 1 et 2 restent des procédures documentées. Aucun secret ni state n'est versionné, et chaque étape peut être rejouée sur un autre hôte Proxmox.
 
-> **À propos de cette copie** : ce dépôt peut être forké depuis `https://github.com/edo-ops/infra-devops.git`. L'étape 2 installe un Gitea **dans ton labo** : `IP-GITEA` désigne donc ton propre serveur Gitea, pas GitHub. Si tu partes d'un fork GitHub, tu peux le cloner depuis GitHub, puis le pousser vers ton Gitea avant les étapes 3 à 5. Les adresses des exemples utilisent des plages privées génériques (`192.168.10.x`) : remplace-les par celles de ton réseau.
+> **Avant de commencer**
+>
+> - Clone ce dépôt depuis GitHub : `git clone https://github.com/edo-ops/infra-devops.git`.
+> - Le TP installe aussi un Gitea dans ton labo (étape 2) : `IP-GITEA` désigne **ton** Gitea, pas GitHub.
+> - Si tu travailles sur un fork, pousse-le vers ton Gitea avant l'étape 3.
+> - Remplace les IP d'exemple (`192.168.10.x`) par celles de ton réseau.
 
 ## Pipeline visé
 
