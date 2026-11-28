@@ -115,7 +115,7 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 ## Documentation détaillée
 
 - [Opérateur : Workstation, Proxmox et template Debian 12](./operateur/README.md)
-- [Gitea : installation, configuration et push du dépôt](./gitea/README.md)
+- [Gitea : installation, configuration, push du dépôt et cours Git](./gitea/README.md)
 - [Terraform : structure, paramètres et sécurité](./terraform/README.md)
 - [Environnement `dev` : commandes et vérifications](./terraform/envs/dev/README.md)
 - [Module `proxmox-vm` : variables et outputs](./terraform/modules/proxmox-vm/README.md)
