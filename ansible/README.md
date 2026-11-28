@@ -46,7 +46,7 @@ terraform output -raw vm_ip_address
 
 ```ini
 [docker]
-docker-vm ansible_host=10.15.3.151
+docker-vm ansible_host=x.x.x.151
 ```
 
 Les autres paramètres se règlent dans `inventory/dev/group_vars/` :
