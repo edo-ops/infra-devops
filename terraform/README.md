@@ -57,8 +57,8 @@ Prérequis :
 - Un token API Proxmox et un mot de passe cloud-init
 
 ```bash
-git clone http://10.15.3.100:3008/edouard/infra-reproductible.git
-cd infra-reproductible/terraform/envs/dev
+git clone http://10.15.3.100:3008/edouard/infra-devops.git
+cd infra-devops/terraform/envs/dev
 
 cp terraform.tfvars.example terraform.tfvars   # puis éditer selon la cible
 export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
@@ -66,12 +66,14 @@ export TF_VAR_admin_password='<mot de passe cloud-init>'
 
 terraform init
 terraform validate
-terraform plan
+terraform plan      # sans -out : évite d'écrire des secrets sur le disque
 terraform apply
 terraform output
 ```
 
-Le déploiement crée la VM `docker` en clonant le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 151`, `vm_name = docker`, `vm_ip_address = x.x.x.151/24`.
+L'adresse de Proxmox se renseigne avec `proxmox_host` (IP ou FQDN), `proxmox_port` (8006 par défaut) et `proxmox_scheme` (`https` par défaut) dans `terraform.tfvars` ; le provider construit l'URL `https://<host>:<port>/api2/json`.
+
+Le déploiement crée la VM `docker` en clonant le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 151`, `vm_name = docker`, `vm_ip_address = x.x.x.151/24`. Les paramètres avancés (datastore, taille de disque, CPU/sockets, agent QEMU, DNS, tags, pool, description) sont documentés dans [`envs/dev/README.md`](./envs/dev/README.md) et [`modules/proxmox-vm/README.md`](./modules/proxmox-vm/README.md).
 
 ## Structure
 
@@ -105,13 +107,13 @@ Les chemins ci-dessous sont relatifs à `terraform/`.
 | `.gitignore` | Exclut state, `terraform.tfvars`, cache `.terraform/`, plans. Le lock file est au contraire versionné. |
 | `envs/dev/main.tf` | Appel du module `proxmox-vm` avec les valeurs de `terraform.tfvars`. |
 | `envs/dev/provider.tf` | Provider Proxmox configuré par variables (aucun token en dur). |
-| `envs/dev/variables.tf` | Déclarations des paramètres et secrets, avec validations. |
+| `envs/dev/variables.tf` | Déclarations des paramètres (hôte/port/schéma Proxmox, VM, réseau, stockage, CPU, cloud-init) et secrets, avec validations. |
 | `envs/dev/versions.tf` | Versions Terraform et provider. |
 | `envs/dev/outputs.tf` | Sorties `vm_id`, `vm_name`, `vm_ip_address`. |
 | `envs/dev/terraform.tfvars.example` | Valeurs Proxmox d'exemple, commentées, à copier et adapter. |
 | `envs/dev/terraform.tfvars` | Valeurs locales de la cible (non versionné). |
 | `envs/dev/.terraform.lock.hcl` | Version exacte du provider figée (versionné). |
-| `envs/dev/terraform.tfstate` | State local (non versionné) : état réel de la VM et valeurs sensibles. |
+| `envs/dev/terraform.tfstate` | State local (non versionné), créé au premier `apply` : état de la VM `docker`. |
 | `modules/proxmox-vm/main.tf` | Ressource VM : clone, CPU/RAM, réseau, cloud-init, démarrage. |
 | `modules/proxmox-vm/variables.tf` | Paramètres du module et valeurs par défaut. |
 | `modules/proxmox-vm/outputs.tf` | Sorties du module. |
@@ -122,4 +124,6 @@ Les chemins ci-dessous sont relatifs à `terraform/`.
 - **Secrets** : uniquement via `TF_VAR_proxmox_api_token` et `TF_VAR_admin_password` ; jamais dans les fichiers versionnés.
 - **Valeurs d'environnement** : `terraform.tfvars` est local et ignoré par Git ; l'exemple est versionné et commenté.
 - **State** : local à `envs/dev`, non versionné. Ne jamais réutiliser le state d'un autre Proxmox ; pour un usage partagé, configurer un backend distant dédié.
-- **Provider** : `.terraform.lock.hcl` est versionné pour garantir la même version de provider sur toutes les machines.
+- **Plans** : ne pas utiliser `terraform plan -out=tfplan` sur un poste partagé : même ignoré par Git, un plan stocke les variables sensibles de façon récupérable via `terraform show -json tfplan`.
+- **Provider** : `.terraform.lock.hcl` est versionné pour garantir la même version de provider sur toutes les machines ; le module déclare la même contrainte `~> 0.78.0`.
+- **Recréation** : `vm_id` et `datastore_id` sont des attributs qui forcent la création d'une nouvelle VM s'ils sont modifiés après le premier `apply`.

@@ -1,30 +1,47 @@
 # Copier ce fichier en terraform.tfvars puis adapter TOUTES les valeurs ci-dessous.
-# Aucun secret ici : le token API et le mot de passe cloud-init sont fournis
-# par les variables d'environnement TF_VAR_proxmox_api_token et TF_VAR_admin_password.
+# Aucun secret ici : avant plan/apply, exporter uniquement ces deux variables :
+#   export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
+#   export TF_VAR_admin_password='<mot de passe cloud-init>'
 
 # --- Accès à Proxmox ---
-proxmox_endpoint = "https://x.x.x.x:8006/api2/json"
-proxmox_insecure = true # false si le certificat Proxmox est valide
+proxmox_host    = "x.x.x.x" # IP ou FQDN, sans http:// ni :port
+proxmox_port    = 8006      # port de l'API Proxmox
+proxmox_scheme  = "https"   # "http" uniquement si nécessaire
+proxmox_insecure = true     # false si le certificat Proxmox est valide
 
 # --- Identité de la VM (VMID et IP doivent etre libres sur la cible) ---
-vm_name    = "docker"
-vm_id      = 151
-ip_address = "x.x.x.151/24"
+vm_name     = "docker"
+vm_id       = 151
+ip_address  = "x.x.x.151/24"
+description = "VM docker du labo DevOps"
+tags        = ["dev", "docker"]
+pool_id     = "" # laisser vide si aucun pool Proxmox
 
-# --- Emplacement et template ---
+# --- Emplacement, template et stockage ---
 proxmox_node_name = "labo" # noeud Proxmox qui herberge la VM
 template_vm_id    = 9000   # template Debian 12 a cloner
+datastore_id      = "" # vide = datastore du template ; le changer force la recreation de la VM
+disk_size_gb      = 0      # 0 = taille du template ; ex. 40 pour agrandir scsi0
 
-# --- Tailles ---
-cores     = 2
-memory_mb = 4096
+# --- Utilisateur cloud-init ---
+admin_username           = "debian"
+admin_ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+
+# --- Tailles et CPU ---
+cores      = 2
+sockets    = 1
+cpu_type   = "qemu64" # "host" pour exposer le CPU de l'hôte
+memory_mb  = 4096
 
 # --- Réseau ---
-bridge      = "vmbr0"
-vlan_id     = 0 # 0 si aucun VLAN
-gateway     = "x.x.x.254"
-dns_servers = ["1.1.1.1"]
+bridge        = "vmbr0"
+vlan_id       = 0 # 0 si aucun VLAN
+network_model = "virtio"
+gateway       = "x.x.x.254"
+dns_servers   = ["1.1.1.1"]
+dns_domain    = "" # domaine de recherche DNS, ex : "labo.local"
 
-# --- Démarrage ---
-started = false # demarrer la VM juste apres la creation
-on_boot = true  # demarrer la VM au boot de Proxmox
+# --- Agent et démarrage ---
+qemu_agent_enabled = true # necessite qemu-guest-agent dans le template
+started            = false # demarrer la VM juste apres la creation
+on_boot            = true  # demarrer la VM au boot de Proxmox

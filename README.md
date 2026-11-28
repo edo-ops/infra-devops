@@ -1,4 +1,4 @@
-# infra-DevOps
+# infra-devops
 
 Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox** à partir d'un dépôt unique. Principe directeur : tout est décrit en code (IaC), aucun secret ni state n'est versionné, et chaque étape peut être rejouée sur un autre hôte Proxmox.
 
@@ -33,7 +33,7 @@ Chaque étape consomme le résultat de la précédente : la procédure opérateu
 ## Structure du dépôt
 
 ```text
-infra-reproductible/
+infra-devops/
 ├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, VM opérateur
 ├── gitea/                    # étape 2 : installation et configuration de Gitea
 ├── terraform/                # étape 3 : déploiement de la VM docker sur Proxmox
@@ -70,7 +70,7 @@ L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./
 Le dossier `terraform/` contient un environnement `dev` et un module réutilisable `proxmox-vm` qui clonent un template Debian 12 sur Proxmox avec IP statique et cloud-init.
 
 ```bash
-cd infra-reproductible/terraform/envs/dev
+cd infra-devops/terraform/envs/dev
 cp terraform.tfvars.example terraform.tfvars   # puis éditer selon la cible
 export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
@@ -112,7 +112,7 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 
 - ✅ Étape 1 : procédure manuelle documentée dans `operateur/` (Workstation, Proxmox, template 9000, VM opérateur).
 - ✅ Étape 2 : procédure manuelle documentée dans `gitea/` (installation, configuration, push du dépôt et cours Git).
-- ⬜ Étape 3 : environnement Terraform à finaliser pour déployer la VM `docker`.
+- ✅ Étape 3 : environnement Terraform paramétré et validé (`terraform fmt`/`validate`) ; déploiement de la VM `docker` à appliquer sur la cible.
 - ⬜ Étapes 4 et 5 : dossiers créés, contenu à écrire.
 
 ## Documentation détaillée

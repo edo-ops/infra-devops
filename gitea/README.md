@@ -143,7 +143,7 @@ Ouvrir `http://IP-GITEA:3008` depuis un navigateur :
 
 1. compléter l'assistant d'installation (la base SQLite est déjà déclarée dans `app.ini`) ;
 2. créer le compte administrateur — son login servira de `<LOGIN-GITEA>` ci-dessous ;
-3. créer le dépôt **`infra-reproductible`** vide (sans README automatique) dans ce compte.
+3. créer le dépôt **`infra-devops`** vide (sans README automatique) dans ce compte.
 
 Le mot de passe et le login du compte Gitea ne sont jamais à mettre dans le dépôt.
 
@@ -153,21 +153,21 @@ Revenir ensuite à la session `debian` :
 exit    # quitter le shell root
 ```
 
-## 3. Pousser `infra-reproductible` vers le nouveau Gitea
+## 3. Pousser `infra-devops` vers le nouveau Gitea
 
 Cloner d'abord le dépôt depuis l'ancien Gitea, puis rediriger `origin` vers le nouveau :
 
 ```bash
 sudo apt install -y git
-git clone http://10.15.3.100:3008/edouard/infra-reproductible ~/infra-reproductible
-cd ~/infra-reproductible
+git clone http://10.15.3.100:3008/edouard/infra-devops ~/infra-devops
+cd ~/infra-devops
 
 git status                                   # committer d'abord les éventuelles modifications
 git remote -v                                # origin = ancien Gitea
 
 git remote rename origin ancien-gitea         # garder l'ancien comme sauvegarde
-git remote add origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-reproductible.git
-git remote set-url origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-reproductible.git  # force la cible vers le nouveau Gitea
+git remote add origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git
+git remote set-url origin http://IP-GITEA:3008/<LOGIN-GITEA>/infra-devops.git  # force la cible vers le nouveau Gitea
 git push -u origin main
 ```
 
@@ -210,7 +210,7 @@ git config --global init.defaultBranch main
 
 | Commande | Rôle | Exemple |
 |----------|------|---------|
-| `git clone <url>` | Récupérer un dépôt distant | `git clone http://IP-GITEA:3008/<LOGIN>/infra-reproductible.git` |
+| `git clone <url>` | Récupérer un dépôt distant | `git clone http://IP-GITEA:3008/<LOGIN>/infra-devops.git` |
 | `git status` | Voir les fichiers modifiés / non suivis | `git status` |
 | `git diff` | Voir les modifications non indexées | `git diff` |
 | `git add` | Ajouter au staging | `git add README.md` ou `git add -A` (tout) |
