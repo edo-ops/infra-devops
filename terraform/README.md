@@ -45,7 +45,7 @@ Le chemin par défaut `~/.ssh/id_ed25519.pub` est celui attendu par `admin_ssh_p
 
 > Ne pas confondre avec `~/.ssh/devops_key`, créée sur **Proxmox** à l'étape 1 : elle sert aux connexions depuis Proxmox. `id_ed25519` est la clé de la VM opératrice, utilisée ici par Terraform et à l'étape suivante par Ansible.
 
-## Démarrage rapide
+## Création de la vm docker
 
 Prérequis :
 
@@ -56,20 +56,20 @@ Prérequis :
 - un mot de passe cloud-init (mdp debian créer avec le template)
 
 
-Renseigner les paramètres de la vm docker dans le fichiers des variables
+Renseigner les paramètres de la vm docker dans le fichiers des variables :
 ```bash
 cd ~/infra-devops/terraform/envs/dev
 cp terraform.tfvars.example terraform.tfvars
 nano terraform.tfvars          # puis éditer selon la cible
 ```
 
-Sécuriser l'enregistrement des clés
+Sécuriser l'enregistrement des clés :
 ```bash
 export TF_VAR_proxmox_api_token='root@pam!terraform=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
 ```
 
-Lancer le déploiement
+Lancer le déploiement :
 ```bash
 terraform init
 terraform validate
@@ -83,7 +83,7 @@ L'adresse de Proxmox se renseigne avec `proxmox_host` (IP ou FQDN), `proxmox_por
 Le déploiement crée la VM `docker` en clonant le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 151`, `vm_name = docker`, `vm_ip_address = x.x.x.151/24`. Les paramètres avancés (datastore, taille de disque, CPU/sockets, agent QEMU, DNS, tags, pool, description) sont documentés dans [`envs/dev/README.md`](./envs/dev/README.md) et [`modules/proxmox-vm/README.md`](./modules/proxmox-vm/README.md).
 
 
-## Votre VM docker est prête, vérifier que tout correspond puis démarrer la :)
+# Votre VM docker est prête, vous pouvez la démarrer
 
 
 ## Structure
