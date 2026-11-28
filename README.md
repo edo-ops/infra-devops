@@ -1,76 +1,54 @@
 # Infra DevOps — De la virtualisation au déploiement d'une application
 
-# Présentation du projet
+## Présentation du projet
 
-Ce projet est un laboratoire pédagogique destiné à découvrir les fondamentaux du DevOps, à travers la mise en place progressive d'une infrastructure virtualisée et le déploiement d'une application web conteneurisée.
+Ce projet est un laboratoire pédagogique destiné à découvrir les fondamentaux du **DevOps**, à travers la mise en place progressive d'une infrastructure virtualisée et le déploiement d'une application web conteneurisée.
 
 L'objectif est de comprendre comment automatiser le cycle de vie d'une infrastructure, depuis la création des machines virtuelles jusqu'au déploiement d'une application.
 
 Le projet s'appuie sur plusieurs technologies complémentaires :
 
-Proxmox VE : virtualisation et gestion des machines virtuelles.
-
-Terraform : provisionnement de l'infrastructure (Infrastructure as Code).
-
-Ansible : configuration et automatisation des machines.
-
-Gitea : hébergement Git privé et gestion du code source.
-
-Docker : conteneurisation de l'application.
-
-Docker Compose : orchestration des conteneurs.
-
-Nginx : serveur web permettant d'exposer l'application.
+- **Proxmox VE** : virtualisation et gestion des machines virtuelles.
+- **Terraform** : provisionnement de l'infrastructure (*Infrastructure as Code*).
+- **Ansible** : configuration et automatisation des machines.
+- **Gitea** : hébergement Git privé et gestion du code source.
+- **Docker** : conteneurisation de l'application.
+- **Docker Compose** : orchestration des conteneurs.
+- **Nginx** : serveur web permettant d'exposer l'application.
 
 Ce laboratoire privilégie la compréhension des mécanismes fondamentaux plutôt que la complexité d'une plateforme de production.
 
-# Objectifs pédagogiques
+---
+
+## Objectifs pédagogiques
 
 À la fin de ce TP, vous serez capable de :
 
-Comprendre le fonctionnement d'un hyperviseur et des machines virtuelles.
+- Comprendre le fonctionnement d'un hyperviseur et des machines virtuelles.
+- Créer et gérer des VM avec Proxmox.
+- Utiliser Terraform pour automatiser le provisionnement.
+- Organiser et exécuter des playbooks Ansible.
+- Administrer un dépôt Git avec Gitea.
+- Construire une image Docker personnalisée.
+- Déployer une application avec Docker Compose.
+- Comprendre les interactions entre les différentes briques d'une infrastructure DevOps.
 
-Créer et gérer des VM avec Proxmox.
+---
 
-Utiliser Terraform pour automatiser le provisionnement.
-
-Organiser et exécuter des playbooks Ansible.
-
-Administrer un dépôt Git avec Gitea.
-
-Construire une image Docker personnalisée.
-
-Déployer une application avec Docker Compose.
-
-Comprendre les interactions entre les différentes briques d'une infrastructure DevOps.
-
-# Architecture du laboratoire
+## Architecture du laboratoire
 
 Le laboratoire repose sur une infrastructure virtualisée hébergeant deux machines Debian 12.
 
-Machine
-
-Rôle
-
-Services
-
-VM Opérateur
-
-Poste d'administration
-
-Terraform, Ansible, Gitea
-
-VM Docker
-
-Serveur applicatif
-
-Docker Engine, Docker Compose, Nginx
+| Machine | Rôle | Services |
+|:---|:---|:---|
+| **VM Opérateur** | Poste d'administration | Terraform, Ansible, Gitea |
+| **VM Docker** | Serveur applicatif | Docker Engine, Docker Compose, Nginx |
 
 L'hyperviseur Proxmox héberge les machines virtuelles. Terraform permet leur création et Ansible assure leur configuration.
 
 Gitea centralise le code source, tandis que Docker permet de construire et de déployer l'application web.
 
-Principe : chaque technologie intervient à une étape précise du cycle de vie de l'infrastructure.
+>  **Principe :** chaque technologie intervient à une étape précise du cycle de vie de l'infrastructure.
 
 ## Structure du dépôt
 
