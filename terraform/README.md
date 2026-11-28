@@ -65,7 +65,7 @@ cd infra-devops/terraform/envs/dev
 cp terraform.tfvars.example terraform.tfvars
 nano terraform.tfvars          # puis éditer selon la cible
 
-export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
+export TF_VAR_proxmox_api_token='root@pam!terraform=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
 
 terraform init

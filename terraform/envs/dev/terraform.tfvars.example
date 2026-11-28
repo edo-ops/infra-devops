@@ -1,6 +1,6 @@
 # Copier ce fichier en terraform.tfvars puis adapter TOUTES les valeurs ci-dessous.
 # Aucun secret ici : avant plan/apply, exporter uniquement ces deux variables :
-#   export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
+#   export TF_VAR_proxmox_api_token='root@pam!terraform=<secret>'
 #   export TF_VAR_admin_password='<mot de passe cloud-init>'
 
 # --- Accès à Proxmox ---

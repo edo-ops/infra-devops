@@ -55,7 +55,7 @@ L'URL appelée par le provider est construite automatiquement : `https://<proxmo
 Secrets — jamais dans `terraform.tfvars` ni dans un fichier versionné :
 
 ```bash
-export TF_VAR_proxmox_api_token='root@pam!opencode=<secret>'
+export TF_VAR_proxmox_api_token='root@pam!terraform=<secret>'
 export TF_VAR_admin_password='<mot de passe cloud-init>'
 ```
 
