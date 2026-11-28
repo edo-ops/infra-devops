@@ -56,8 +56,8 @@ Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
 ## 2. Vérifications et nettoyage
 
 ```bash
-docker compose logs -f web                       # logs du conteneur
-docker compose exec web wget -qO- http://localhost/   # page servie de l'intérieur
+docker logs -f web                               # logs du conteneur (equivalent : docker compose logs -f web)
+docker exec web wget -qO- http://localhost/       # page servie de l'intérieur
 docker compose config                            # validation du fichier compose
 
 docker compose down                              # arrêt et suppression du conteneur

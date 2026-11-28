@@ -5,7 +5,7 @@ services:
     build:
       context: ../../images/nginx
     image: tp-nginx:dev
-    container_name: tp-nginx-dev
+    container_name: web
     ports:
       - "${WEB_PORT:-8080}:80"
     volumes:
