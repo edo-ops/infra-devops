@@ -6,7 +6,7 @@ Objectif : construire un **pipeline DevOps complet et reproductible sur Proxmox*
 
 | Étape | Objectif | Dossier | État |
 |-------|----------|---------|------|
-| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer et configurer Gitea | [`operateur/`](./operateur/README.md) | procédure manuelle disponible |
+| **1. VM opérateur** | Préparer VMware Workstation + Proxmox, créer le template Debian 12 (9000), puis installer et configurer Gitea | [`operateur/`](./operateur/README.md) + [`gitea/`](./gitea/README.md) | procédures manuelles disponibles |
 | **2. Déploiement** | Déployer les VMs sur Proxmox avec Terraform (VMs, réseau, cloud-init) | [`terraform/`](./terraform/README.md) | ✅ opérationnel |
 | **3. Provisionnement** | Configurer les VMs déployées avec Ansible (outils, utilisateurs, services) | [`ansible/`](./ansible/) | dossier créé, playbooks à écrire |
 | **4. Conteneurs** | Construire les images Docker et déployer les conteneurs de l'application | [`docker/`](./docker/) | dossier créé, images à écrire |
@@ -30,7 +30,8 @@ Chaque étape consomme le résultat de la précédente : la procédure opérateu
 
 ```text
 infra-reproductible/
-├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, procédure Gitea
+├── operateur/                # étape 1 : Workstation, Proxmox, template 9000
+├── gitea/                    # étape 1 : installation et configuration de Gitea
 ├── terraform/                # étape 2 : déploiement des VMs sur Proxmox
 │   ├── envs/dev/             # environnement de référence (VM master)
 │   ├── modules/proxmox-vm/   # module réutilisable de création de VM
@@ -48,16 +49,16 @@ infra-reproductible/
 
 ## Étape 1 — VM opérateur
 
-La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](./operateur/README.md) contient la procédure pas à pas :
+La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](./operateur/README.md) contient la préparation pas à pas :
 
 1. installer VMware Workstation et gérer les conflits Hyper-V ;
 2. créer une VM de 8 vCPU / 20 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
 3. installer Proxmox dans cette VM ;
 4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique).
 
-Ensuite, la [procédure manuelle](./operateur/README.md#7-installer-et-configurer-gitea-manuellement) installe et configure **Gitea** : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`.
+L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`.
 
-Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure couvre la première configuration de Gitea dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 7.4](./operateur/README.md#74-pousser-infra-reproductible-vers-le-nouveau-gitea)). Terraform et Ansible sont documentés séparément dans les étapes 2 et 3.
+Il n'y a plus de script d'installation : chaque commande est documentée et rejouable. La procédure Gitea couvre la première configuration dans le navigateur et le **poussage du dépôt vers le nouveau Gitea** ([section 4](./gitea/README.md#4-pousser-infra-reproductible-vers-le-nouveau-gitea)). Terraform et Ansible sont documentés séparément dans les étapes 2 et 3.
 
 ## Étape 2 — Déploiement Terraform
 
@@ -106,13 +107,14 @@ Le flux prévu est `docker build` → publication éventuelle vers un registry �
 
 ## État d'avancement
 
-- ✅ Étape 1 : procédure manuelle documentée dans `operateur/` (plus de script d'installation).
+- ✅ Étape 1 : procédures manuelles documentées dans `operateur/` et `gitea/` (plus de script d'installation).
 - ✅ Étape 2 : environnement Terraform opérationnel et testé.
 - ⬜ Étapes 3 et 4 : dossiers créés, contenu à écrire.
 
 ## Documentation détaillée
 
 - [Opérateur : Workstation, Proxmox et template Debian 12](./operateur/README.md)
+- [Gitea : installation, configuration et push du dépôt](./gitea/README.md)
 - [Terraform : structure, paramètres et sécurité](./terraform/README.md)
 - [Environnement `dev` : commandes et vérifications](./terraform/envs/dev/README.md)
 - [Module `proxmox-vm` : variables et outputs](./terraform/modules/proxmox-vm/README.md)
