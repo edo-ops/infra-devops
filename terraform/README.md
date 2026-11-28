@@ -5,6 +5,48 @@ Ce dossier contient **tout** le code Terraform du dépôt : un environnement (`e
 - [Environnement `dev` : paramètres, commandes et vérifications](./envs/dev/README.md)
 - [Module `proxmox-vm` : utilisation, variables, outputs](./modules/proxmox-vm/README.md)
 
+## Installation de Terraform
+
+À exécuter sur la **VM opérateur Debian 12** (préparée dans [`operateur/`](../operateur/README.md), avec Gitea configuré selon [`gitea/`](../gitea/README.md)).
+
+### 1. Paquets nécessaires
+
+```bash
+sudo apt update
+sudo apt install -y wget unzip gnupg ca-certificates lsb-release
+```
+
+### 2. Dépôt officiel HashiCorp
+
+```bash
+wget -qO- https://apt.releases.hashicorp.com/gpg \
+  | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
+https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
+  | sudo tee /etc/apt/sources.list.d/hashicorp.list
+
+sudo apt update
+sudo apt install -y terraform
+terraform version
+```
+
+La version installée doit être **>= 1.5** (le provider `bpg/proxmox ~> 0.78.0` est téléchargé ensuite par `terraform init`). Pour épingler une version précise, installer le binaire correspondant depuis <https://releases.hashicorp.com/terraform/> dans `/usr/local/bin/terraform` à la place du paquet apt.
+
+### 3. Clé SSH pour cloud-init
+
+Terraform injecte une clé publique dans les VMs via cloud-init. Si elle n'existe pas déjà sur la VM opératrice :
+
+```bash
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -N '' -C 'operateur-terraform' -f ~/.ssh/id_ed25519
+cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+cat ~/.ssh/id_ed25519.pub
+```
+
+Le chemin par défaut `~/.ssh/id_ed25519.pub` est celui attendu par `admin_ssh_public_key_path` dans `terraform.tfvars.example` : rien à changer si tu conserves ce chemin. **La clé privée ne doit jamais être versionnée.**
+
 ## Démarrage rapide
 
 Prérequis :
