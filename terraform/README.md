@@ -83,7 +83,7 @@ L'adresse de Proxmox se renseigne avec `proxmox_host` (IP ou FQDN), `proxmox_por
 Le déploiement crée la VM `docker` en clonant le template, avec IP statique, utilisateur `debian`, clé SSH et démarrage contrôlé par `started`/`on_boot`. Les valeurs d'exemple donnent `vm_id = 151`, `vm_name = docker`, `vm_ip_address = x.x.x.151/24`. Les paramètres avancés (datastore, taille de disque, CPU/sockets, agent QEMU, DNS, tags, pool, description) sont documentés dans [`envs/dev/README.md`](./envs/dev/README.md) et [`modules/proxmox-vm/README.md`](./modules/proxmox-vm/README.md).
 
 
-# Votre VM docker est prête, vous pouvez la démarrer
+### Votre VM docker est prête, vous pouvez la démarrer
 
 
 ## Structure
