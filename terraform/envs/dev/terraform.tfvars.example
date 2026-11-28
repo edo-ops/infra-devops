@@ -3,7 +3,7 @@
 # par les variables d'environnement TF_VAR_proxmox_api_token et TF_VAR_admin_password.
 
 # --- Accès à Proxmox ---
-proxmox_endpoint = "https://10.15.1.200:8006/api2/json"
+proxmox_endpoint = "https://x.x.x.x:8006/api2/json"
 proxmox_insecure = true # false si le certificat Proxmox est valide
 
 # --- Identité de la VM (VMID et IP doivent etre libres sur la cible) ---
