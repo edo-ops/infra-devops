@@ -133,4 +133,4 @@ ansible-playbook -i inventory/staging/hosts.ini playbooks/site.yml
 
 Aucun mot de passe n'est stocké dans ce dépôt : l'authentification SSH utilise une clé privée locale. Si un coffre devient nécessaire plus tard, utiliser `ansible-vault` avec un fichier `vault.yml` dans `group_vars/` (déjà ignoré par `.gitignore`) et un mot de passe fourni via `.vault_pass` local ou en variable d'environnement.
 
-**Étape suivante :** [Docker — image nginx et conteneur du TP](../docker/README.md)
+**Étape suivante :** [Docker — Création et déploiement du conteneur](../docker/README.md)
