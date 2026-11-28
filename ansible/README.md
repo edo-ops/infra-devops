@@ -62,14 +62,18 @@ Récupérer l'IP de la VM depuis l'environnement Terraform, puis la reporter dan
 ```bash
 cd infra-devops/terraform/envs/dev
 terraform output -raw vm_ip_address
-cd infra-devops/ansible
-sudo nano inventory/dev/hosts.ini
 ```
 
 ```ini
 [docker]
 docker-vm ansible_host=x.x.x.151
 ```
+
+```bash
+cd infra-devops/ansible
+sudo nano inventory/dev/hosts.ini
+```
+
 
 Les autres paramètres se règlent dans `inventory/dev/group_vars/` :
 
