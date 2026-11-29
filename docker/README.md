@@ -114,6 +114,37 @@ La page d'accueil du laboratoire DevOps doit maintenant s'afficher.
 
 ---
 
+## Structure du projet
+
+```text
+docker/
+│
+├── .gitignore                       # Exclut le fichier .env contenant la configuration locale
+│
+├── .dockerignore                    # Exclut les fichiers inutiles du contexte de build Docker
+│
+├── app/                              # Contient le code source du site web
+│   ├── index.html                    # Définit la page d'accueil du site
+│   │
+│   └── assets/                       # Regroupe les ressources statiques du site
+│       ├── css/
+│       │   └── style.css             # Définit la mise en forme de la page
+│       │
+│       └── js/
+│           └── app.js                # Contient le script JavaScript de démonstration
+│
+├── images/
+│   └── nginx/
+│       └── Dockerfile                # Construit l'image Nginx et copie les fichiers de app/
+│
+├── compose/
+│   └── dev/                          # Configuration Docker Compose de l'environnement dev
+│       ├── docker-compose.yml        # Définit le service web, le réseau, le volume de logs et le healthcheck
+│       └── .env.example              # Fournit un exemple de configuration du port HTTP
+│
+└── README.md                         # Présente les étapes de construction et de déploiement
+```
+
 ## Fin du TP
 
 L'application web est maintenant déployée sur la VM Docker.
