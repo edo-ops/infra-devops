@@ -1,4 +1,4 @@
-# Étape 2 — Installation et configuration de Gitea
+# Étape 5 — Installation de Gitea et CI/CD
 
 ## Présentation
 
