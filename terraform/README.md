@@ -182,6 +182,35 @@ La VM Docker est maintenant créée et accessible.
 
 ---
 
+## Structure du projet
+
+```text
+terraform/
+│
+├── envs/
+│   └── dev/                         # Environnement de développement utilisé pour le TP
+│       ├── main.tf                  # Appelle le module proxmox-vm avec les paramètres de l'environnement
+│       ├── provider.tf              # Configure la connexion à l'API de Proxmox
+│       ├── variables.tf             # Déclare les variables de configuration et leurs validations
+│       ├── versions.tf              # Définit les versions de Terraform et du provider nécessaires
+│       ├── outputs.tf               # Affiche les informations de la VM créée : ID, nom, IP et utilisateur SSH
+│       ├── terraform.tfvars.example # Exemple de configuration à copier et à adapter
+│       ├── .terraform.lock.hcl      # Verrouille la version exacte du provider utilisé
+│       └── README.md                # Explique les commandes et vérifications propres à l'environnement dev
+│
+├── modules/
+│   └── proxmox-vm/                  # Module réutilisable pour créer une VM sur Proxmox
+│       ├── main.tf                  # Décrit la création de la VM : clonage, CPU, RAM, réseau et Cloud-Init
+│       ├── variables.tf             # Définit les paramètres nécessaires à la création de la VM
+│       ├── outputs.tf               # Retourne les informations de la VM au dossier envs/dev
+│       ├── versions.tf              # Définit la contrainte de version du provider utilisée par le module
+│       └── README.md                # Documente les variables et les outputs du module
+│
+├── .gitignore                       # Exclut les fichiers locaux sensibles et les fichiers d'état Terraform
+│
+└── README.md                        # Présente l'installation et l'utilisation générale de Terraform
+```
+
 ## Étape suivante
 
 La VM Docker est prête à recevoir ses premières configurations.
