@@ -176,7 +176,7 @@ L'agent QEMU permet à Proxmox de communiquer avec la VM et de récupérer certa
 
 #### 6.9 Vérifier la configuration
 
-Revenir au shell Proxmox et exécuter :
+Revenir au shell Proxmox et vérifier la configuration de la VM :
 
 ```bash
 exit
