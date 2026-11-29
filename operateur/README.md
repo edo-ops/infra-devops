@@ -122,7 +122,7 @@ Cloud-Init permettra de personnaliser automatiquement les futures machines clon�
 
 #### 6.5 Configurer la clé SSH
 
-L'utilisateur utilisé par Cloud-Init sera `debian`.
+L'utilisateur utilisé par Cloud-Init sera `debian` avec comme mdp `debian`.
 
 Créer une paire de clés SSH sur Proxmox :
 
@@ -131,15 +131,13 @@ mkdir -p ~/.ssh
 ssh-keygen -t ed25519 -C "devops@proxmox" -f ~/.ssh/devops_key
 ```
 
-Déclarer la clé publique dans le template :
+Déclarer la clé publique dans le template et créer les crédentials :
 
 ```bash
 qm set 9000 --sshkey ~/.ssh/devops_key.pub
 qm set 9000 --ciuser debian
 qm set 9000 --cipassword 'debian'
 ```
-
-> Cette clé `devops_key` est créée sur Proxmox. La VM opérateur utilisera également sa propre clé SSH pour les étapes suivantes. Voir la documentation [Terraform](../terraform/README.md#3-clé-ssh-pour-cloud-init).
 
 #### 6.6 Configurer le réseau et le DNS
 
@@ -175,8 +173,6 @@ sudo systemctl status qemu-guest-agent --no-pager
 ```
 
 L'agent QEMU permet à Proxmox de communiquer avec la VM et de récupérer certaines informations, notamment son adresse IP.
-
-> **Important :** cette installation doit être réalisée avant la création du template afin que les futures VM clonées disposent également de l'agent.
 
 #### 6.9 Vérifier la configuration
 
@@ -225,8 +221,6 @@ Se connecter ensuite à la VM :
 ```bash
 ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
 ```
-
-L'adresse IP est appliquée par Cloud-Init : aucune configuration réseau supplémentaire n'est nécessaire dans Debian.
 
 ---
 
