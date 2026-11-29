@@ -43,5 +43,5 @@ dns_domain    = "" # domaine de recherche DNS, ex : "labo.local"
 
 # --- Agent et démarrage ---
 qemu_agent_enabled = true  # nécessite qemu-guest-agent dans le template
-started            = false # démarrer la VM juste après la création
+started            = true # démarrer la VM juste après la création
 on_boot            = true  # démarrer la VM au boot de Proxmox
