@@ -224,4 +224,4 @@ La VM Docker est prête.
 
 Poursuivre avec la création et le déploiement des conteneurs :
 
-**[Étape 5 — Déploiement avec Docker Compose](../docker/README.md)**
+**[Étape 4 — Déploiement avec Docker Compose](../docker/README.md)**
