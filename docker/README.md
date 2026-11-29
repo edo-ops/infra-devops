@@ -45,19 +45,13 @@ Si le dépôt n'est pas encore présent sur la VM Docker, le récupérer depuis 
 git clone https://github.com/edo-ops/infra-devops.git ~/infra-devops
 ```
 
-Se placer ensuite dans le répertoire du projet :
+Se placer ensuite dans le répertoire du compose :
 
 ```bash
-cd infra-devops/docker
+cd infra-devops/docker/compose/dev
 ```
 
 ### 3. Préparation de Docker Compose
-
-Se placer dans le répertoire de l'environnement de développement :
-
-```bash
-cd compose/dev
-```
 
 Créer le fichier de configuration :
 
