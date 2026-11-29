@@ -74,20 +74,6 @@ infra-devops/
 ├── LICENSE                   # licence MIT (partage et réutilisation libres)
 └── README.md                 # ce fichier
 ```
-## Valeurs à renseigner
-
-Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration. Les valeurs sont écrites en majuscules **sans chevrons** dans les commandes, pour ne pas être interprétées comme des redirections par le shell.
-
-| Placeholder / valeur | À remplacer par | Où le renseigner | Où le récupérer |
-|----------------------|-----------------|------------------|-----------------|
-| `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
-| `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
-| `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
-| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-4 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
-| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
-| `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
-| `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
-| `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
 
 # Déroulement du TP :
 
@@ -122,6 +108,22 @@ Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder n
 
 1. construire l'image
 2. déployer l'image
+
+## Valeurs à renseigner
+
+Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration. Les valeurs sont écrites en majuscules **sans chevrons** dans les commandes, pour ne pas être interprétées comme des redirections par le shell.
+
+| Placeholder / valeur | À remplacer par | Où le renseigner | Où le récupérer |
+|----------------------|-----------------|------------------|-----------------|
+| `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
+| `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
+| `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
+| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-4 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
+| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
+| `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
+| `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
+| `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
+
 
 ## Licence
 
