@@ -8,13 +8,14 @@ L'objectif est de comprendre comment automatiser le cycle de vie d'une infrastru
 
 Le projet s'appuie sur plusieurs technologies complémentaires :
 
-- **Proxmox VE** : virtualisation et gestion des machines virtuelles.
+- **VMware Workstation** et **Proxmox VE** : virtualisation et hébergement des machines virtuelles.
 - **Terraform** : provisionnement de l'infrastructure (*Infrastructure as Code*).
 - **Ansible** : configuration et automatisation des machines.
-- **Gitea** : hébergement Git privé et gestion du code source.
-- **Docker** : conteneurisation de l'application.
-- **Docker Compose** : orchestration des conteneurs.
-- **Nginx** : serveur web permettant d'exposer l'application.
+- **Docker** et **Docker Compose** : construction et déploiement de l'application.
+- **Gitea** : forge Git privée installée en fin de parcours.
+- **Gitea Actions** et **act_runner** : exécution d'un pipeline CI/CD.
+
+GitHub héberge le dépôt public de départ du TP. Le dépôt est cloné une fois sur la VM opérateur pour les premières étapes. À la fin du parcours, il est importé dans Gitea. À partir de cet import, Gitea devient la forge de référence du laboratoire : il n'y a pas de synchronisation automatique avec GitHub.
 
 Ce laboratoire privilégie la compréhension des mécanismes fondamentaux plutôt que la complexité d'une plateforme de production.
 
@@ -28,9 +29,9 @@ Ce laboratoire privilégie la compréhension des mécanismes fondamentaux plutô
 - Créer et gérer des VM avec Proxmox.
 - Utiliser Terraform pour automatiser le provisionnement.
 - Organiser et exécuter des playbooks Ansible.
-- Administrer un dépôt Git avec Gitea.
-- Construire une image Docker personnalisée.
-- Déployer une application avec Docker Compose.
+- Construire une image Docker personnalisée et déployer une application avec Docker Compose.
+- Installer une forge Git privée avec Gitea.
+- Mettre en place un runner Gitea Actions et exécuter un pipeline de déploiement.
 - Comprendre les interactions entre les différentes briques d'une infrastructure DevOps.
 
 ---
@@ -42,72 +43,71 @@ Le laboratoire repose sur une infrastructure virtualisée hébergeant deux machi
 | Machine | Rôle | Services |
 |:---|:---|:---|
 | **VM Opérateur** | Poste d'administration | Terraform, Ansible, Gitea |
-| **VM Docker** | Serveur applicatif | Docker Engine, Docker Compose, Nginx |
+| **VM Docker** | Serveur applicatif et runner CI/CD | Docker Engine, Docker Compose, act_runner, Nginx |
 
-L'hyperviseur Proxmox héberge les machines virtuelles. Terraform permet leur création et Ansible assure leur configuration.
+L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée la VM Docker et Ansible la configure. Pendant les premières étapes, la VM opérateur conserve le clone de travail du dépôt public GitHub et transfère les fichiers nécessaires à la VM Docker. Gitea est installé à la fin sur la VM opérateur. Le runner Gitea Actions est exécuté sur la VM Docker afin que le pipeline puisse construire et mettre à jour l'application avec Docker Compose sur cette machine.
 
-Gitea centralise le code source, tandis que Docker permet de construire et de déployer l'application web.
-
->  **Principe :** chaque technologie intervient à une étape précise du cycle de vie de l'infrastructure.
+> **Flux Git retenu :** GitHub → import initial dans Gitea → développement et pipelines depuis Gitea. Aucun miroir ni synchronisation permanente GitHub/Gitea n'est configuré.
 
 ## Déroulement du TP :
 
-## Étape 1 — [Opérateur](./operateur/README.md)
+### Étape 1 — [Préparation de l'opérateur](./operateur/README.md)
 
 1. installer VMware Workstation et gérer les conflits Hyper-V ;
-2. créer une VM de 8 vCPU / 10 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
-3. installer Proxmox dans cette VM ;
-4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique) ;
-5. cloner ce template en VM opérateur, agrandir son disque à 40 Go et la démarrer.
+2. créer une VM et installer Proxmox ;
+3. créer le template Debian 12 `9000` ;
+4. cloner le template pour créer la VM opérateur.
 
-## Étape 2 — [Gitea](./gitea/README.md)
+### Étape 2 — [Provisionnement avec Terraform](./terraform/README.md)
 
-1. installer gitea
-2. creer un compte
-3. cloner le dépôt github
-4. pousser le dépôt dans gitea
- 
-## Étape 3 — [Terraform](./terraform/README.md)
+1. cloner le dépôt GitHub sur la VM opérateur ;
+2. installer Terraform ;
+3. configurer l'accès à l'API Proxmox ;
+4. déployer la VM Docker.
 
-1. installer terraform
-2. modifier le fichier de variables
-3. déployer la vm docker
+### Étape 3 — [Configuration avec Ansible](./ansible/README.md)
 
-## Étape 4 — [Ansible](./ansible/README.md)
+1. installer Ansible ;
+2. configurer l'inventaire ;
+3. vérifier la connexion SSH ;
+4. installer Docker Engine et Docker Compose sur la VM Docker.
 
-1. installer ansible
-2. configurer hosts.ini
-3. lancer le playbook
+### Étape 4 — [Déploiement manuel avec Docker](./docker/README.md)
 
-## Étape 5 — [Docker](./docker/README.md)
+1. transférer les fichiers de l'application depuis la VM opérateur vers la VM Docker ;
+2. construire l'image ;
+3. déployer l'application avec Docker Compose ;
+4. vérifier l'accès à l'application.
 
-1. construire l'image
-2. déployer l'image
+### Étape 5 — [Installation de Gitea et CI/CD](./gitea/README.md)
+
+1. installer Gitea sur la VM opérateur ;
+2. créer le compte administrateur et le dépôt ;
+3. importer une seule fois le dépôt public GitHub dans Gitea ;
+4. configurer Gitea Actions et le runner `act_runner` sur la VM Docker ;
+5. pousser une modification dans Gitea et observer le pipeline de déploiement.
 
 ## Structure du dépôt
 
 ```text
 infra-devops/
-├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, VM opérateur
-├── gitea/                    # étape 2 : installation et configuration de Gitea
-├── terraform/                # étape 3 : déploiement de la VM docker sur Proxmox
-│   ├── envs/dev/             # environnement de référence (VM docker)
-│   ├── modules/proxmox-vm/   # module réutilisable de création de VM
-│   ├── .gitignore            # state, tfvars, cache et plans exclus
-│   └── README.md             # documentation Terraform complète
-├── ansible/                  # étape 4 : provisionnement de la VM docker
-│   ├── inventory/dev/        # hôtes et variables de l'environnement dev
-│   ├── playbooks/            # ping.yml et site.yml
-│   ├── roles/                # rôles common, users et docker
-│   └── README.md             # documentation Ansible complète
-├── docker/                   # étape 5 : images et conteneurs
-│   ├── app/                  # site web : index.html, css/, js/
-│   ├── images/nginx/         # Dockerfile (copie app/ dans l'image)
-│   ├── compose/dev/          # docker-compose.yml et .env.example
-│   └── README.md             # documentation Docker complète
-├── LICENSE                   # licence MIT (partage et réutilisation libres)
+├── operateur/                # étape 1 : Workstation, Proxmox, template et VM opérateur
+├── terraform/                # étape 2 : déploiement de la VM Docker
+├── ansible/                  # étape 3 : configuration de la VM Docker
+├── docker/                   # étape 4 : application, image Nginx et Compose
+├── gitea/                    # étape 5 : Gitea, Gitea Actions et act_runner
+├── .gitea/workflows/         # pipeline de déploiement Gitea Actions
+├── LICENSE                   # licence MIT
 └── README.md                 # ce fichier
 ```
+
+## Règles de fonctionnement Git
+
+- `origin` désigne GitHub uniquement pendant la phase initiale du TP.
+- Le dépôt Gitea est créé et alimenté à la dernière étape.
+- Après l'import, Gitea devient le dépôt distant de référence. Les commandes de travail et les pipelines utilisent Gitea.
+- La VM Docker ne clone pas manuellement GitHub : elle reçoit les fichiers pour le déploiement manuel, puis le runner récupère les révisions depuis Gitea lors des exécutions CI/CD.
+- Aucun identifiant, token, fichier `.env`, état Terraform ou clé privée ne doit être commité.
 
 ## Licence
 
