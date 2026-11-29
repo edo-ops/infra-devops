@@ -1,4 +1,4 @@
-# Étape 5 — Installation de Gitea et CI/CD
+# Étape 5 — Installation de Gitea et configuration du pipeline CI/CD
 
 ## Présentation
 
