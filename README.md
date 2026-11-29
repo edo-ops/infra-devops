@@ -161,25 +161,6 @@ curl http://localhost:8080
 
 Le flux est `docker compose build` puis `docker compose up -d` directement sur la cible ; une publication vers un registry pourra être ajoutée plus tard si besoin.
 
-## Règles transversales
-
-- **Secrets** : uniquement via variables d'environnement (`TF_VAR_*`) ou coffre dédié ; jamais dans les fichiers versionnés.
-- **State Terraform** : local et ignoré par Git, propre à chaque cible ; pour un usage partagé, prévoir un backend distant.
-- **Reproductibilité** : des valeurs d'exemple commentées (`terraform.tfvars.example`), des modules réutilisables et des rôles Ansible structurés.
-- **Qualité** : `terraform fmt/validate`, `ansible-lint`, `docker compose config` (ou `docker-compose config` avec la v1) et revue des Dockerfiles avant intégration.
-
-## État d'avancement
-
-- ✅ Étape 1 : procédure manuelle documentée dans `operateur/` (Workstation, Proxmox, template 9000, VM opérateur).
-- ✅ Étape 2 : procédure manuelle documentée dans `gitea/` (installation, configuration, push du dépôt et cours Git).
-- ✅ Étape 3 : environnement Terraform appliqué sur la cible (VM `docker` créée) et validé avec `terraform fmt`/`validate`.
-- ✅ Étape 4 : provisionnement Ansible implémenté (rôles `common`, `docker`, `users` ; environnement `dev` ; playbooks `ping` et `site`) et exécuté avec succès sur la VM `docker`.
-- ✅ Étape 5 : image nginx (page web embarquée) et compose `dev` implémentés et contrôlés (`docker build`, `docker-compose config`) ; déploiement via SSH sur la VM `docker` documenté dans [`docker/README.md`](./docker/README.md#1-construire-et-déployer-sur-la-vm-docker).
-
-## Licence
-
-Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies. L'objectif est que tout le monde puisse reprendre ce pipeline et l'adapter à son labo.
-
 ## Documentation détaillée
 
 - [Opérateur : Workstation, Proxmox et template Debian 12](./operateur/README.md)
@@ -187,5 +168,7 @@ Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le mo
 - [Terraform : installation, structure, paramètres et sécurité](./terraform/README.md)
 - [Ansible : inventaire, rôles, playbooks et exécution](./ansible/README.md)
 - [Docker : image nginx, page web et compose dev](./docker/README.md)
-- [Environnement `dev` : commandes et vérifications](./terraform/envs/dev/README.md)
-- [Module `proxmox-vm` : variables et outputs](./terraform/modules/proxmox-vm/README.md)
+
+## Licence
+
+Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies. L'objectif est que tout le monde puisse reprendre ce pipeline et l'adapter à son labo.
