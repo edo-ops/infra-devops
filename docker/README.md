@@ -1,104 +1,129 @@
-# Docker — Création et déploiement du conteneur
+# Étape 5 — Déploiement de l'application avec Docker
 
-Dernière étape du pipeline : construire une image nginx qui sert la page d'accueil, puis la lancer avec Docker Compose sur la VM `docker` provisionnée par Ansible. Le code du site (HTML, CSS, JS) est rangé dans `docker/app/`, séparé du Dockerfile.
+## Présentation
 
-> **Cadre TP** : l'objectif est de montrer le passage `docker build` → `docker compose up`, avec un environnement `dev` simple et lisible.
+Cette dernière étape consiste à construire une image Docker basée sur Nginx et à déployer une petite application web à l'aide de Docker Compose.
 
-## Structure
+L'application sera hébergée sur la VM Docker préparée lors des étapes précédentes.
 
-```text
-docker/
-├── .gitignore                      # .env non versionné
-├── .dockerignore                   # contexte de build limité au nécessaire
-├── app/                            # code du site web, à modifier librement
-│   ├── index.html                  # page d'accueil
-│   └── assets/
-│       ├── css/style.css           # mise en forme
-│       └── js/app.js               # petit script de demonstration
-├── images/
-│   └── nginx/
-│       └── Dockerfile              # FROM nginx:1.27-alpine + copie de app/
-├── compose/
-│   └── dev/
-│       ├── docker-compose.yml      # service web, volume de logs, réseau, healthcheck
-│       └── .env.example            # port HTTP à copier en .env
-└── README.md                       # ce fichier
-```
+## Objectifs
 
-Le contexte de build est le dossier `docker/` : le Dockerfile reste dans `images/nginx/`, mais il copie `app/` dans `/usr/share/nginx/html/`. Ajouter un fichier CSS, JS ou une image dans `app/` suffit à l'embarquer dans la prochaine image. `docker/.dockerignore` exclut `compose/`, les fichiers Markdown, `.env` et `.gitignore` du contexte : la configuration locale et la documentation ne sont pas envoyées au daemon.
+À la fin de cette étape, vous serez capable de :
 
-## Prérequis
+- Comprendre le fonctionnement d'un Dockerfile.
+- Construire une image Docker personnalisée.
+- Déployer un conteneur avec Docker Compose.
+- Accéder à une application web hébergée dans un conteneur.
 
-- VM `docker` créée par Terraform et provisionnée par Ansible (Docker Engine, plugin `docker compose`, utilisateur ajouté au groupe `docker`).
-- `git` installé sur la VM (rôle Ansible `common`).
-- Port `8080` libre sur la VM (modifiable via `WEB_PORT`).
+## Architecture
 
-## 1. Construire et déployer sur la VM `docker`
+| Élément | Rôle |
+|:---|:---|
+| Dockerfile | Construction de l'image Nginx |
+| Nginx | Serveur web |
+| Docker Compose | Déploiement du conteneur |
+| Application web | Page HTML, CSS et JavaScript |
+| VM Docker | Hébergement du conteneur |
 
-Le dépôt Git (Gitea ou GitHub) sert de source unique : le clonage sur la VM cible est décrit dans [`gitea/README.md`](../gitea/README.md), puis on construit l'image et on lance le conteneur. Ansible a déjà ajouté l'utilisateur au groupe `docker` : aucune commande `sudo` n'est nécessaire, à condition d'ouvrir une **nouvelle session SSH** après le passage d'Ansible (une session déjà connectée ne voit pas encore la nouvelle appartenance au groupe ; `newgrp docker` permet de la rafraîchir).
+---
 
-Depuis la VM opératrice :
+## Déroulement du déploiement
+
+### 1. Connexion à la VM Docker
+
+Depuis la VM opérateur, se connecter à la machine créée avec Terraform et configurée avec Ansible :
 
 ```bash
 ssh debian@IP-VM-DOCKER
 ```
 
-Puis, **sur la VM `docker`** :
+### 2. Récupération du projet
+
+Si le dépôt n'est pas encore présent sur la VM Docker, le récupérer depuis Gitea :
 
 ```bash
-cd infra-devops/docker/compose/dev
+git clone http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
+```
 
-cp .env.example .env          # ajuster WEB_PORT si besoin
+Se placer ensuite dans le répertoire du projet :
 
-docker compose build          # construit tp-nginx:dev depuis app/ (contexte docker/)
-docker compose up -d          # déploie le conteneur
+```bash
+cd infra-devops/docker
+```
 
+### 3. Préparation de Docker Compose
+
+Se placer dans le répertoire de l'environnement de développement :
+
+```bash
+cd compose/dev
+```
+
+Créer le fichier de configuration :
+
+```bash
+cp .env.example .env
+```
+
+Le port d'accès à l'application est défini par la variable `WEB_PORT` (8080 par défaut).
+
+### 4. Construction et déploiement
+
+Construire l'image Docker :
+
+```bash
+docker compose build
+```
+
+Démarrer le conteneur en arrière-plan :
+
+```bash
+docker compose up -d
+```
+
+Vérifier que le conteneur fonctionne :
+
+```bash
 docker compose ps
+```
+
+### 5. Accès à l'application
+
+Depuis la VM Docker, tester l'application :
+
+```bash
 curl http://localhost:8080
 ```
 
-Depuis ton poste, la page est ensuite accessible sur `http://IP-VM-DOCKER:8080`.
+Depuis un navigateur sur le poste physique, accéder à l'adresse :
 
-## 2. Vérifications et nettoyage
+`http://IP-VM-DOCKER:8080`
 
-```bash
-docker logs -f web                               # logs du conteneur (équivalent : docker compose logs -f web avec le plugin v2)
-docker exec web wget -qO- http://localhost/       # page servie de l'intérieur
-curl -I http://localhost:8080/assets/css/style.css  # CSS bien présent
-curl -I http://localhost:8080/assets/js/app.js      # JS bien présent
-docker compose config                            # validation du fichier compose
+La page d'accueil du laboratoire DevOps doit maintenant s'afficher.
 
-docker compose down                              # arrêt et suppression du conteneur
-docker compose down -v                           # ... et du volume de logs
-```
+---
 
-Le `healthcheck` du service interroge `http://localhost/` avec le `wget` présent dans l'image Alpine : `docker compose ps` affiche l'état `healthy` une fois la page servie.
+## Commandes utiles
 
-## Variables
+| Commande | Rôle |
+|:---|:---|
+| `docker compose ps` | Afficher les conteneurs |
+| `docker compose logs -f` | Consulter les journaux |
+| `docker compose restart` | Redémarrer les services |
+| `docker compose down` | Arrêter et supprimer les conteneurs |
 
-| Variable | Fichier | Défaut | Rôle |
-|----------|---------|--------|------|
-| `WEB_PORT` | `.env` (depuis `.env.example`) | `8080` | Port hôte mappé sur le port 80 du conteneur |
+---
 
-Le fichier `.env` est ignoré par Git : chaque environnement garde ses propres valeurs locales.
+## Fin du TP
 
-## Ajouter un environnement
+L'application web est maintenant déployée sur la VM Docker.
 
-Comme pour Terraform et Ansible, on sépare les cibles par dossier :
+Le laboratoire a permis de parcourir les principales étapes d'un environnement DevOps :
 
-```bash
-cp -r compose/dev compose/staging
-# éditer compose/staging/.env (WEB_PORT)
-# remplacer container_name: web par container_name: web-staging dans compose/staging/docker-compose.yml
-docker compose -f compose/staging/docker-compose.yml up --build -d
-```
+1. Préparation de l'infrastructure avec Proxmox.
+2. Installation de Gitea pour gérer le code source.
+3. Création d'une VM avec Terraform.
+4. Configuration de la VM avec Ansible.
+5. Construction et déploiement d'une application avec Docker.
 
-`container_name` doit être unique sur un même hôte : sans cette modification, lancer `staging` alors que `dev` tourne déjà échouera avec un conflit de nom.
-
-## Secrets et qualité
-
-Aucun secret n'est nécessaire pour ce TP : la page est publique et le port est une valeur locale dans `.env`. Si un registry est ajouté plus tard, ses identifiants devront passer par des variables d'environnement ou un coffre, jamais par le Dockerfile ou le compose versionné.
-
-Avant intégration : relire le Dockerfile, valider le compose avec `docker compose config` (plugin v2 installé sur la VM `docker` par Ansible) ou `docker-compose config` (v1 disponible sur la VM opératrice de ce labo), et tester le rendu de la page avec `curl`.
-
-**Fin du TP :** [retour au sommaire](../README.md)
+**[Retour au README principal](../README.md)**
