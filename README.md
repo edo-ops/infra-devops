@@ -79,7 +79,7 @@ L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée la VM Do
 3. déployer l'application avec Docker Compose ;
 4. vérifier l'accès à l'application.
 
-### Étape 5 — [Installation de Gitea et CI/CD](./gitea/README.md)
+### Étape 5 — [Installation de Gitea et du pipeline CI/CD](./gitea/README.md)
 
 1. installer Gitea sur la VM opérateur ;
 2. créer le compte administrateur et le dépôt ;
