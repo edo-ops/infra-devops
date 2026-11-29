@@ -4,7 +4,8 @@
 
 Cette étape consiste à installer et configurer **Gitea** sur la VM opérateur Debian 12.
 
-Gitea permettra d'héberger localement le dépôt Git du laboratoire et de disposer d'un serveur Git privé pour la suite du TP.
+Gitea permettra d'héberger localement le dépôt Git du laboratoire et de disposer d'un serveur Git privé pour la suite du TP: Gitea Actions et act_runner.
+
 
 ## Objectifs
 
@@ -13,17 +14,20 @@ Gitea permettra d'héberger localement le dépôt Git du laboratoire et de dispo
 - Installer Gitea sur Debian.
 - Configurer Gitea comme service système.
 - Créer un compte administrateur et un dépôt.
-- Synchroniser un dépôt GitHub avec Gitea.
+- Importer une seule fois le dépôt GitHub dans Gitea.
 - Utiliser les commandes Git essentielles.
+- Installer `act_runner` et exécuter un pipeline Gitea Actions.
 
 ## Architecture
 
 | Élément | Rôle |
 |:---|:---|
 | VM opérateur | Hébergement de Gitea |
-| Gitea | Serveur Git local |
+| Gitea | Serveur Git local et moteur Gitea Actions |
 | SQLite | Base de données |
-| Git | Gestion et synchronisation du code |
+| Git | Gestion du code source |
+| act_runner | Exécution des jobs sur la VM Docker |
+| VM Docker | Cible du déploiement Docker Compose |
 
 ---
 
@@ -208,7 +212,7 @@ cd ~/infra-devops
 
 Le dossier `~/infra-devops` servira de répertoire de travail pour la suite du TP.
 
-### 5. Synchronisation avec Gitea
+### 5. Import initial dans Gitea
 
 Ajouter Gitea comme dépôt distant :
 
@@ -225,7 +229,7 @@ git push -u gitea main
 
 Git demandera les identifiants du compte Gitea. Ne pas les intégrer directement dans l'URL.
 
-Le dépôt GitHub et le dépôt Gitea sont maintenant synchronisés.
+Le dépôt Gitea contient désormais l'état initial du dépôt GitHub. À partir de cet import, Gitea devient la forge de référence du laboratoire : aucun miroir ni synchronisation automatique n'est configuré.
 
 ### 6. Commandes Git essentielles
 
@@ -261,7 +265,181 @@ git push origin main
 
 Dans cette procédure, `origin` correspond à GitHub et `gitea` au serveur local.
 
-### 7. Sauvegarde de Gitea
+### 7. Gitea Actions et act_runner
+
+Le pipeline est décrit dans ce chapitre : le fichier à créer est `.gitea/workflows/deploy.yml` dans le dépôt. À chaque push sur `main`, il reconstruit l'image Nginx et redémarre le conteneur avec Docker Compose sur la VM Docker.
+
+#### 7.1 Activation des Actions
+
+Vérifier que les Actions sont activées au niveau du serveur dans `/etc/gitea/app.ini` :
+
+```ini
+[actions]
+ENABLED = true
+```
+
+Puis, dans l'interface Gitea, ouvrir le dépôt → **Paramètres** → cocher **Activer les Actions du dépôt**. Si la configuration du serveur a été modifiée, redémarrer Gitea :
+
+```bash
+sudo systemctl restart gitea
+```
+
+#### 7.2 Installation de `act_runner` sur la VM Docker
+
+Se connecter à la VM Docker, puis installer le binaire du runner :
+
+```bash
+ssh debian@IP-VM-DOCKER
+
+sudo apt update
+sudo apt install -y curl
+
+mkdir -p ~/act_runner
+cd ~/act_runner
+
+ACT_RUNNER_VERSION=0.2.13
+GITEA_ARCH="$(dpkg --print-architecture)"
+
+curl -fsSL -o act_runner \
+  "https://dl.gitea.com/act_runner/${ACT_RUNNER_VERSION}/act_runner-${ACT_RUNNER_VERSION}-linux-${GITEA_ARCH}"
+chmod +x act_runner
+./act_runner --version
+```
+
+> La version `0.2.13` est compatible avec Gitea 1.22. Le binaire reste nommé `act_runner` même si le projet a été renommé ensuite.
+
+#### 7.3 Enregistrement du runner
+
+Récupérer un token d'enregistrement depuis **Paramètres du dépôt → Actions → Runners**, ou depuis la VM opérateur :
+
+```bash
+sudo gitea --config /etc/gitea/app.ini actions generate-runner-token
+```
+
+Enregistrer le runner sur la VM Docker avec le label `docker` :
+
+```bash
+cd ~/act_runner
+./act_runner register --no-interactive \
+  --instance http://IP-GITEA:3008 \
+  --token 'TOKEN_D_ENREGISTREMENT' \
+  --name docker-runner \
+  --labels docker:host
+```
+
+Le label `docker:host` correspond à `runs-on: docker` dans le workflow et indique que les jobs s'exécutent directement sur l'hôte, avec accès au groupe `docker`. Le fichier `.runner` créé contient des secrets : il ne doit jamais être commité.
+
+#### 7.4 Service systemd
+
+Créer le service sur la VM Docker :
+
+```bash
+sudo tee /etc/systemd/system/act_runner.service >/dev/null <<EOF
+[Unit]
+Description=Gitea Actions Runner (VM Docker)
+After=network.target docker.service
+Requires=docker.service
+
+[Service]
+Type=simple
+User=debian
+Group=debian
+WorkingDirectory=/home/debian/act_runner
+ExecStart=/home/debian/act_runner/act_runner daemon
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now act_runner
+systemctl status act_runner --no-pager
+```
+
+Le runner doit apparaître comme **inactif/idle** dans la page **Actions → Runners** de Gitea.
+
+#### 7.5 Création du workflow
+
+Créer le fichier `.gitea/workflows/deploy.yml` dans le dépôt avec le contenu suivant :
+
+```yaml
+name: Deploy application
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: docker
+    steps:
+      - name: Récupération du dépôt Gitea
+        uses: actions/checkout@v4
+
+      - name: Préparation du fichier .env
+        working-directory: docker/compose/dev
+        run: cp -n .env.example .env
+
+      - name: Construction et démarrage du conteneur
+        working-directory: docker/compose/dev
+        run: |
+          docker compose build
+          docker compose up -d
+
+      - name: Vérification du service
+        working-directory: docker/compose/dev
+        run: |
+          docker compose ps
+          curl -fsS http://localhost:8080/
+```
+
+| Étape | Action |
+|:---|:---|
+| Checkout | Récupère le code depuis Gitea avec `actions/checkout@v4` |
+| `.env` | Copie `.env.example` vers `.env` si nécessaire |
+| Build | `docker compose build` depuis `docker/compose/dev` |
+| Deploy | `docker compose up -d` |
+| Vérification | `docker compose ps` et `curl http://localhost:8080/` |
+
+La VM Docker doit appartenir au groupe `docker` (déjà prévu par le rôle Ansible `docker`). Comme le runner travaille en mode `host`, l'action `actions/checkout@v4` a besoin de **Node.js 20** sur cette machine :
+
+```bash
+curl -fsSL https://nodejs.org/dist/v20.20.2/node-v20.20.2-linux-amd64.tar.xz \
+  -o /tmp/node.tar.xz
+sudo mkdir -p /opt/node
+sudo tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1
+sudo ln -sf /opt/node/bin/node /usr/local/bin/node
+sudo ln -sf /opt/node/bin/npm /usr/local/bin/npm
+node --version
+```
+
+> Avec un runner en mode `docker`, l'image de l'action fournit déjà Node : cette installation n'est alors pas nécessaire.
+
+#### 7.6 Test du pipeline
+
+Depuis la VM opérateur, pousser une modification quelconque vers Gitea :
+
+```bash
+cd ~/infra-devops
+echo "<!-- test CI -->" >> docker/app/index.html
+git add -A
+git commit -m "test pipeline Gitea Actions"
+git push gitea main
+```
+
+Ouvrir ensuite l'onglet **Actions** du dépôt Gitea pour suivre l'exécution. Sur la VM Docker, vérifier le résultat :
+
+```bash
+cd ~/infra-devops/docker/compose/dev
+docker compose ps
+curl http://localhost:8080/
+```
+
+### 8. Sauvegarde de Gitea
 
 Gitea stocke sa configuration, sa base de données et les dépôts. Une sauvegarde minimale peut être réalisée avec la commande suivante :
 
@@ -280,7 +458,3 @@ sudo chown debian:debian /home/debian/sauvegardes/gitea-*.tar.gz
 > La sauvegarde contient des secrets. Elle doit être conservée en dehors du dépôt Git.
 
 ---
-
-## TP terminé
-
-
