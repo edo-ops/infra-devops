@@ -217,4 +217,4 @@ La VM Docker est prête à recevoir ses premières configurations.
 
 Poursuivre avec l'installation et la configuration des services à l'aide d'Ansible :
 
-**[Étape 4 — Provisionnement avec Ansible](../ansible/README.md)**
+**[Étape 3 — Provisionnement avec Ansible](../ansible/README.md)**
