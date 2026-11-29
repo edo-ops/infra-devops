@@ -50,32 +50,7 @@ Gitea centralise le code source, tandis que Docker permet de construire et de d�
 
 >  **Principe :** chaque technologie intervient à une étape précise du cycle de vie de l'infrastructure.
 
-## Structure du dépôt
-
-```text
-infra-devops/
-├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, VM opérateur
-├── gitea/                    # étape 2 : installation et configuration de Gitea
-├── terraform/                # étape 3 : déploiement de la VM docker sur Proxmox
-│   ├── envs/dev/             # environnement de référence (VM docker)
-│   ├── modules/proxmox-vm/   # module réutilisable de création de VM
-│   ├── .gitignore            # state, tfvars, cache et plans exclus
-│   └── README.md             # documentation Terraform complète
-├── ansible/                  # étape 4 : provisionnement de la VM docker
-│   ├── inventory/dev/        # hôtes et variables de l'environnement dev
-│   ├── playbooks/            # ping.yml et site.yml
-│   ├── roles/                # rôles common, users et docker
-│   └── README.md             # documentation Ansible complète
-├── docker/                   # étape 5 : images et conteneurs
-│   ├── app/                  # site web : index.html, css/, js/
-│   ├── images/nginx/         # Dockerfile (copie app/ dans l'image)
-│   ├── compose/dev/          # docker-compose.yml et .env.example
-│   └── README.md             # documentation Docker complète
-├── LICENSE                   # licence MIT (partage et réutilisation libres)
-└── README.md                 # ce fichier
-```
-
-# Déroulement du TP :
+## Déroulement du TP :
 
 ## Étape 1 — [Opérateur](./operateur/README.md)
 
@@ -109,21 +84,30 @@ infra-devops/
 1. construire l'image
 2. déployer l'image
 
-## Valeurs à renseigner
+## Structure du dépôt
 
-Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder ne doit rester tel quel dans les fichiers de configuration. Les valeurs sont écrites en majuscules **sans chevrons** dans les commandes, pour ne pas être interprétées comme des redirections par le shell.
-
-| Placeholder / valeur | À remplacer par | Où le renseigner | Où le récupérer |
-|----------------------|-----------------|------------------|-----------------|
-| `ADRESSE-RESEAU`, `MASQUE`, `PASSERELLE-NAT` | Paramètres du réseau NAT VMware | `operateur/README.md` §4 | VMware Workstation, Virtual Network Editor |
-| `ADRESSE-IP` | IP libre pour le template `9000` | `operateur/README.md` §6.6 | Choix dans le réseau du labo |
-| `VMID-OPERATEUR`, `IP-OPERATEUR` | VMID et IP de la VM opératrice | `operateur/README.md` §7 | Proxmox (`qm list`) et réseau |
-| `IP-GITEA`, `LOGIN-GITEA` | Adresse de Gitea et compte administrateur | `gitea/README.md` §2-4 | `ip route get 1.1.1.1` et assistant web (ex : `192.168.10.100`) |
-| `x.x.x.x`, `x.x.x.151`, `x.x.x.254`, `NOEUD` | Proxmox, VM docker, passerelle, nœud | `terraform/envs/dev/terraform.tfvars` | Proxmox, `qm list` et réseau |
-| `TF_VAR_proxmox_api_token`, `TF_VAR_admin_password` | Jeton et mot de passe (jamais versionnés) | variables d'environnement | Proxmox et choix du labo |
-| `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
-| `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
-
+```text
+infra-devops/
+├── operateur/                # étape 1 : Workstation, Proxmox, template 9000, VM opérateur
+├── gitea/                    # étape 2 : installation et configuration de Gitea
+├── terraform/                # étape 3 : déploiement de la VM docker sur Proxmox
+│   ├── envs/dev/             # environnement de référence (VM docker)
+│   ├── modules/proxmox-vm/   # module réutilisable de création de VM
+│   ├── .gitignore            # state, tfvars, cache et plans exclus
+│   └── README.md             # documentation Terraform complète
+├── ansible/                  # étape 4 : provisionnement de la VM docker
+│   ├── inventory/dev/        # hôtes et variables de l'environnement dev
+│   ├── playbooks/            # ping.yml et site.yml
+│   ├── roles/                # rôles common, users et docker
+│   └── README.md             # documentation Ansible complète
+├── docker/                   # étape 5 : images et conteneurs
+│   ├── app/                  # site web : index.html, css/, js/
+│   ├── images/nginx/         # Dockerfile (copie app/ dans l'image)
+│   ├── compose/dev/          # docker-compose.yml et .env.example
+│   └── README.md             # documentation Docker complète
+├── LICENSE                   # licence MIT (partage et réutilisation libres)
+└── README.md                 # ce fichier
+```
 
 ## Licence
 
