@@ -172,3 +172,31 @@ Le flux est `docker compose build` puis `docker compose up -d` directement sur l
 ## Licence
 
 Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies. L'objectif est que tout le monde puisse reprendre ce pipeline et l'adapter à son labo.
+
+
+
+Vue d'ensemble
+
+flowchart TB
+    A["Poste physique<br/>VMware Workstation"] --> B["Proxmox VE"]
+    B --> C["Template Debian 12<br/>Cloud-Init"]
+
+    C --> D["VM Opérateur<br/>Debian 12"]
+    D --> E["Gitea<br/>Gestion du code"]
+    D --> F["Terraform<br/>Provisionnement"]
+    D --> G["Ansible<br/>Configuration"]
+
+    F --> H["VM Docker<br/>Debian 12"]
+    G --> H
+
+    H --> I["Docker Engine"]
+    I --> J["Docker Compose"]
+    J --> K["Conteneur Nginx"]
+    K --> L["Application web"]
+
+    style B fill:#e1f0ff,stroke:#3273dc,color:#111
+    style D fill:#e1f0ff,stroke:#3273dc,color:#111
+    style H fill:#e1f0ff,stroke:#3273dc,color:#111
+    style L fill:#dcfce7,stroke:#16a34a,color:#111
+
+R
