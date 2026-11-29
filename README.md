@@ -95,8 +95,7 @@ infra-devops/
 ├── terraform/                # étape 2 : déploiement de la VM Docker
 ├── ansible/                  # étape 3 : configuration de la VM Docker
 ├── docker/                   # étape 4 : application, image Nginx et Compose
-├── gitea/                    # étape 5 : Gitea, Gitea Actions et act_runner
-├── .gitea/workflows/         # pipeline de déploiement Gitea Actions
+├── gitea/                    # étape 5 : Gitea, Gitea Actions et act_runner (workflow documenté dans son README)
 ├── LICENSE                   # licence MIT
 └── README.md                 # ce fichier
 ```

@@ -1,4 +1,4 @@
-# Étape 3 — Déploiement de la VM Docker avec Terraform
+# Étape 2 — Déploiement de la VM Docker avec Terraform
 
 ## Présentation
 

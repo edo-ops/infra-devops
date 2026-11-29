@@ -310,11 +310,13 @@ chmod +x act_runner
 
 #### 7.3 Enregistrement du runner
 
-Récupérer un token d'enregistrement depuis **Paramètres du dépôt → Actions → Runners**, ou depuis la VM opérateur :
+Récupérer un token d'enregistrement **global** depuis la VM opérateur :
 
 ```bash
-sudo gitea --config /etc/gitea/app.ini actions generate-runner-token
+sudo -u git gitea --config /etc/gitea/app.ini actions generate-runner-token
 ```
+
+> Gitea refuse de s'exécuter en root : l'utilisateur `git` est donc obligatoire. Pour ce TP, préférer un token global à un token limité au dépôt : avec Gitea 1.22, un token « dépôt » peut laisser le job en attente.
 
 Enregistrer le runner sur la VM Docker avec le label `docker` :
 
@@ -448,7 +450,7 @@ sudo install -d -m 0700 /home/debian/sauvegardes
 
 sudo tar czf /home/debian/sauvegardes/gitea-$(date +%F).tar.gz \
   /etc/gitea/app.ini \
-  /var/lib/gitea/data/gitea.db \
+  /opt/gitea/gitea.db \
   /var/lib/gitea/data/repositories \
   /var/lib/gitea/custom
 
@@ -456,5 +458,9 @@ sudo chown debian:debian /home/debian/sauvegardes/gitea-*.tar.gz
 ```
 
 > La sauvegarde contient des secrets. Elle doit être conservée en dehors du dépôt Git.
+
+## TP terminé
+
+Le laboratoire est complet : l'infrastructure est provisionnée par Terraform, configurée par Ansible, l'application est déployée avec Docker Compose et les mises à jour passent par le pipeline Gitea Actions exécuté sur la VM Docker.
 
 ---

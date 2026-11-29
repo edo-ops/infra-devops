@@ -1,4 +1,4 @@
-# Étape 5 — Déploiement de l'application avec Docker
+# Étape 4 — Déploiement de l'application avec Docker
 
 ## Présentation
 
@@ -39,16 +39,19 @@ ssh debian@IP-VM-DOCKER
 
 ### 2. Récupération du projet
 
-Si le dépôt n'est pas encore présent sur la VM Docker, le récupérer depuis Gitea :
+La VM Docker ne clone pas le dépôt : les fichiers sont transférés depuis la VM opérateur.
+
+Depuis la VM opérateur :
 
 ```bash
-git clone https://github.com/edo-ops/infra-devops.git ~/infra-devops
+ssh debian@IP-VM-DOCKER 'mkdir -p ~/infra-devops'
+scp -r ~/infra-devops/docker debian@IP-VM-DOCKER:~/infra-devops/
 ```
 
-Se placer ensuite dans le répertoire du compose :
+Se placer ensuite sur la VM Docker dans le répertoire du compose :
 
 ```bash
-cd infra-devops/docker/compose/dev
+cd ~/infra-devops/docker/compose/dev
 ```
 
 ### 3. Préparation de Docker Compose

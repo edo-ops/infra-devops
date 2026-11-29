@@ -1,4 +1,4 @@
-# Étape 4 — Configuration de la VM Docker avec Ansible
+# Étape 3 — Configuration de la VM Docker avec Ansible
 
 ## Présentation
 
