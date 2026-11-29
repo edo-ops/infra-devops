@@ -42,7 +42,7 @@ ssh debian@IP-VM-DOCKER
 Si le dépôt n'est pas encore présent sur la VM Docker, le récupérer depuis Gitea :
 
 ```bash
-git clone https://github.com/edo-ops/infra-devops/infra-devops.git
+git clone https://github.com/edo-ops/infra-devops.git ~/infra-devops
 ```
 
 Se placer ensuite dans le répertoire du projet :
