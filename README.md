@@ -91,7 +91,7 @@ Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder n
 
 # Déroulement du TP :
 
-## Étape 1 — VM opérateur
+## Étape 1 — [Opérateur](./operateur/README.md)
 
 1. installer VMware Workstation et gérer les conflits Hyper-V ;
 2. créer une VM de 8 vCPU / 10 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
@@ -99,38 +99,30 @@ Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder n
 4. créer le template Debian 12 `9000` (disque cloud, Cloud-Init, clé SSH, agent QEMU, réseau statique) ;
 5. cloner ce template en VM opérateur, agrandir son disque à 40 Go et la démarrer.
 
-## Étape 2 — Gitea
+## Étape 2 — [Gitea](./gitea/README.md)
 
 1. installer gitea
 2. creer un compte
 3. cloner le dépôt github
 4. pousser le dépôt dans gitea
  
-## Étape 3 — Terraform
+## Étape 3 — [Terraform](./terraform/README.md)
 
 1. installer terraform
 2. modifier le fichier de variables
 3. déployer la vm docker
 
-## Étape 4 — Ansible
+## Étape 4 — [Ansible](./ansible/README.md)
 
 1. installer ansible
 2. configurer hosts.ini
 3. lancer le playbook
 
-## Étape 5 — Docker
+## Étape 5 — [Docker](./docker/README.md)
 
 1. construire l'image
 2. déployer l'image
 
-## Documentation détaillée
-
-- [Opérateur : Workstation, Proxmox, template et vm](./operateur/README.md)
-- [Gitea : installation, configuration, push du dépôt](./gitea/README.md)
-- [Terraform : installation, structure, paramètres](./terraform/README.md)
-- [Ansible : inventaire, rôles, playbooks et exécution](./ansible/README.md)
-- [Docker : image nginx, page web et compose dev](./docker/README.md)
-
 ## Licence
 
-Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies. L'objectif est que tout le monde puisse reprendre ce pipeline et l'adapter à son labo.
+Ce dépôt est publié sous licence [MIT](./LICENSE) : tu peux l'utiliser, le modifier et le partager librement (y compris pour un autre TP), à condition de conserver l'avis de copyright dans les copies.
