@@ -139,16 +139,4 @@ docker/
 └── README.md                         # Présente les étapes de construction et de déploiement
 ```
 
-## Fin du TP
-
-L'application web est maintenant déployée sur la VM Docker.
-
-Le laboratoire a permis de parcourir les principales étapes d'un environnement DevOps :
-
-1. Préparation de l'infrastructure avec Proxmox.
-2. Installation de Gitea pour gérer le code source.
-3. Création d'une VM avec Terraform.
-4. Configuration de la VM avec Ansible.
-5. Construction et déploiement d'une application avec Docker.
-
-**[Retour au README principal](../README.md)**
+**[Étape 5 — Installation de Gitea et CI/CD](../gitea/README.md)**
