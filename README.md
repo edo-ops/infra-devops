@@ -89,9 +89,9 @@ Toutes les valeurs dépendant du labo sont regroupées ici : aucun placeholder n
 | `IP-VM-DOCKER` | IP de la VM créée par Terraform | `ansible/inventory/dev/hosts.ini`, commandes SSH | `terraform output -raw vm_ip_address` |
 | `WEB_PORT` | Port HTTP publié (défaut `8080`) | `docker/compose/dev/.env` | Choix local |
 
-## Étape 1 — VM opérateur
+# Déroulement du TP :
 
-La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](./operateur/README.md) contient la préparation pas à pas :
+## Étape 1 — VM opérateur
 
 1. installer VMware Workstation et gérer les conflits Hyper-V ;
 2. créer une VM de 8 vCPU / 10 Go de RAM / 200 Go avec virtualisation imbriquée, en réseau NAT ;
@@ -101,65 +101,27 @@ La VM opérateur est le point de départ du pipeline. Le dossier [`operateur/`](
 
 ## Étape 2 — Gitea
 
-L'installation et la configuration de **Gitea** sont dans [`gitea/README.md`](./gitea/README.md) : binaire officiel `1.22.1`, utilisateur système `git`, base SQLite, service systemd et port HTTP `3008`. La procédure couvre aussi la première configuration dans le navigateur et le **poussage du dépôt vers Gitea**, 
+1. installer gitea
+2. creer un compte
+3. cloner le dépôt github
+4. pousser le dépôt dans gitea
+ 
+## Étape 3 — Terraform
 
-## Étape 3 — Déploiement Terraform
+1. installer terraform
+2. modifier le fichier de variables
+3. déployer la vm docker
 
-Le dossier `terraform/` contient un environnement `dev` et un module réutilisable `proxmox-vm` qui clonent un template Debian 12 sur Proxmox avec IP statique et cloud-init.
+## Étape 4 — Ansible
 
-```bash
-cd infra-devops/terraform/envs/dev
-cp terraform.tfvars.example terraform.tfvars   # puis éditer selon la cible
-export TF_VAR_proxmox_api_token='root@pam!terraform=<secret>'
-export TF_VAR_admin_password='<mot de passe cloud-init>'
+1. installer ansible
+2. configurer hosts.ini
+3. lancer le playbook
 
-terraform init
-terraform validate
-terraform plan
-terraform apply
-terraform output
-```
+## Étape 5 — Docker
 
-## Étape 4 — Provisionnement Ansible
-
-Une fois la VM créée, Ansible prend le relais pour la configurer. Le dossier [`ansible/`](./ansible/README.md) contient un environnement `dev`, deux playbooks (`ping.yml`, `site.yml`) et trois rôles structurés :
-
-- `common` : paquets de base et fuseau horaire ;
-- `docker` : dépôt officiel Docker, Engine, Compose, Buildx et service ;
-- `users` : comptes du TP et clé SSH publique.
-
-L'installation d'Ansible sur la VM opératrice (`sudo apt install ansible ansible-lint`) est décrite dans [`ansible/README.md`](./ansible/README.md#installation-dansible).
-
-```bash
-cd infra-devops/ansible
-ansible-playbook playbooks/ping.yml
-ansible-playbook playbooks/site.yml --check
-ansible-playbook playbooks/site.yml
-```
-
-Les playbooks sont idempotents et validés avec `ansible-playbook --syntax-check` et `ansible-lint`. L'inventaire sépare les environnements (`inventory/dev`, à copier pour `staging`/`prod`) et ne contient aucun secret : la clé privée SSH reste locale.
-
-## Étape 5 — Images Docker et conteneurs
-
-Dernière étape : construire une image **nginx** qui sert une petite page d'accueil, puis la déployer avec Compose sur la VM `docker` provisionnée à l'étape 4. Le dossier [`docker/`](./docker/README.md) contient :
-
-- `app/` : la page `index.html` et ses assets (`assets/css/style.css`, `assets/js/app.js`) ;
-- `images/nginx/` : le Dockerfile (`nginx:1.27-alpine`) qui copie `app/` dans l'image ;
-- `compose/dev/` : le `docker-compose.yml` (port, volume de logs, réseau, healthcheck) et `.env.example`.
-
-```bash
-# depuis la VM opératrice
-ssh debian@IP-VM-DOCKER
-
-# puis sur la VM docker, après avoir cloné le dépôt depuis Gitea
-cd infra-devops/docker/compose/dev
-cp .env.example .env
-docker compose build
-docker compose up -d
-curl http://localhost:8080
-```
-
-Le flux est `docker compose build` puis `docker compose up -d` directement sur la cible ; une publication vers un registry pourra être ajoutée plus tard si besoin.
+1. construire l'image
+2. déployer l'image
 
 ## Documentation détaillée
 
