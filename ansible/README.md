@@ -178,6 +178,46 @@ La VM Docker est maintenant configurée et prête à accueillir les services du 
 
 ---
 
+## Structure du projet
+
+```text
+ansible/
+│
+├── ansible.cfg                      # Configure Ansible : inventaire par défaut, rôles et options du labo
+├── .gitignore                       # Exclut les fichiers temporaires et les coffres locaux
+│
+├── inventory/
+│   └── dev/                         # Inventaire de l'environnement de développement
+│       ├── hosts.ini                # Déclare la VM Docker et son adresse IP
+│       │
+│       └── group_vars/              # Regroupe les variables associées aux groupes d'hôtes
+│           ├── all.yml              # Définit l'utilisateur SSH, la clé et les paramètres sudo
+│           └── docker.yml           # Définit les paramètres propres à la VM Docker
+│
+├── playbooks/
+│   ├── ping.yml                     # Vérifie que la VM est joignable par Ansible
+│   └── site.yml                     # Lance le provisionnement complet de la VM
+│
+├── roles/
+│   │
+│   ├── common/                      # Configure les éléments communs du système
+│   │   ├── defaults/                # Contient les valeurs par défaut du rôle
+│   │   ├── tasks/                   # Contient les tâches d'installation et de configuration
+│   │   └── handlers/                # Contient les actions déclenchées par notification
+│   │
+│   ├── users/                       # Gère les comptes utilisateurs et leurs clés SSH
+│   │   ├── defaults/                # Contient les valeurs par défaut du rôle
+│   │   ├── tasks/                   # Contient les tâches de création et de configuration des comptes
+│   │   └── handlers/                # Contient les actions déclenchées par notification
+│   │
+│   └── docker/                      # Installe et configure Docker sur la VM
+│       ├── defaults/                # Contient les valeurs par défaut du rôle
+│       ├── tasks/                   # Contient les tâches d'installation et de configuration de Docker
+│       └── handlers/                # Contient les actions déclenchées par notification
+│
+└── README.md                        # Explique l'installation, la configuration et l'utilisation d'Ansible
+```
+
 ## Étape suivante
 
 La VM Docker est prête.
