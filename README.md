@@ -163,9 +163,9 @@ Le flux est `docker compose build` puis `docker compose up -d` directement sur l
 
 ## Documentation détaillée
 
-- [Opérateur : Workstation, Proxmox et template Debian 12](./operateur/README.md)
-- [Gitea : installation, configuration, push du dépôt et petit cours Git](./gitea/README.md)
-- [Terraform : installation, structure, paramètres et sécurité](./terraform/README.md)
+- [Opérateur : Workstation, Proxmox, template et vm](./operateur/README.md)
+- [Gitea : installation, configuration, push du dépôt](./gitea/README.md)
+- [Terraform : installation, structure, paramètres](./terraform/README.md)
 - [Ansible : inventaire, rôles, playbooks et exécution](./ansible/README.md)
 - [Docker : image nginx, page web et compose dev](./docker/README.md)
 
