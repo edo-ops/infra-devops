@@ -281,10 +281,6 @@ sudo chown debian:debian /home/debian/sauvegardes/gitea-*.tar.gz
 
 ---
 
-## Étape suivante
+## TP terminé
 
-Gitea est maintenant installé et le dépôt du projet est disponible sur le serveur local.
 
-Poursuivre avec le déploiement de la VM Docker à l'aide de Terraform :
-
-**[Étape 3 — Déploiement avec Terraform](../terraform/README.md)**
