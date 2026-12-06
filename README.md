@@ -72,7 +72,7 @@ L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée la VM Do
 3. vérifier la connexion SSH ;
 4. installer Docker Engine et Docker Compose sur la VM Docker.
 
-### Étape 4 — [Déploiement manuel avec Docker](./docker/README.md)
+### Étape 4 — [Déploiement de l'application avec Docker](./docker/README.md)
 
 1. transférer les fichiers de l'application depuis la VM opérateur vers la VM Docker ;
 2. construire l'image ;
