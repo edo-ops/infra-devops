@@ -60,8 +60,8 @@ L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée la VM Do
 
 ### Étape 2 — [Provisionnement avec Terraform](./terraform/README.md)
 
-1. cloner le dépôt GitHub sur la VM opérateur ;
-2. installer Terraform ;
+1. installer Terraform ;
+2. cloner le dépôt GitHub sur la VM opérateur ;
 3. configurer l'accès à l'API Proxmox ;
 4. déployer la VM Docker.
 
