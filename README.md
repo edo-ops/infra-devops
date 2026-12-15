@@ -38,13 +38,13 @@ Ce laboratoire privilégie la compréhension des mécanismes fondamentaux plutô
 
 ## Architecture du laboratoire
 
-Le laboratoire repose sur une infrastructure virtualisée hébergeant deux machines Debian 12.
+Le laboratoire repose sur une infrastructure virtualisée hébergeant des VM Debian.
 
 | Machine | Rôle | Services |
 |:---|:---|:---|
-| **VM Opérateur** | Poste d'administration | Terraform, Ansible, Gitea |
-| **VM Dev** | Environnement de développement | Docker Engine, Docker Compose, act_runner, Nginx |
-| **VM Prod** | Environnement de production | Docker Engine, Docker Compose, act_runner, Nginx |
+| **VM Opérateur** | Poste d'administration | Terraform, Ansible, act_runner, Gitea |
+| **VM Dev** | Environnement de développement | Docker Engine, Docker Compose, Nginx |
+| **VM Prod** | Environnement de production | Docker Engine, Docker Compose, Nginx |
 | **VM Registry** | Dépot pour les images docker | Docker Registry |
 
 L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée les VM et Ansible les configurent. Pendant les premières étapes, la VM opérateur conserve le clone de travail du dépôt public GitHub et transfère les fichiers nécessaires aux VM. Gitea est installé à la fin sur la VM opérateur. Le runner Gitea Actions est exécuté sur la VM Docker afin que le pipeline puisse construire et mettre à jour l'application avec Docker Compose sur cette machine.
