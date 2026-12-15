@@ -132,7 +132,7 @@ Le fichier `terraform.tfvars.example` contient les valeurs d'exemple à adapter.
 
 Terraform utilise un token API pour communiquer avec Proxmox.
 
-Dans l'interface Web Proxmox, créer un token API pour l'utilisateur prévu à cet effet et lui attribuer les droits nécessaires au TP 'Administrator'.
+Dans l'interface Web Proxmox, Datacenter > Permissions > API Tokens, créer un token API puis lui attribuer les droits Administrator dans Permissions.
 
 Noter la clé API définis dans Proxmox sous cette forme 'root@pam!operator=0b4698cf-9d20-4b3d-a814-789646546' et le mot de passe Cloud-Init 'debian', On nous les demandera plus tard lors du déploiement.
 
