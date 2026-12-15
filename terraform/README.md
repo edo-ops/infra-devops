@@ -2,9 +2,9 @@
 
 ## Présentation
 
-Cette étape consiste à utiliser **Terraform** pour créer automatiquement une machine virtuelle Debian 12 sur Proxmox.
+Cette étape consiste à utiliser **Terraform** pour créer automatiquement des machine virtuelle Debian sur Proxmox.
 
-La VM sera créée à partir du template préparé lors de la première étape. Elle servira de base pour l'installation de Docker et le déploiement des services du laboratoire.
+Les VM seront créées à partir du template préparé lors de la première étape. Elles seront la base de ce laboratoire.
 
 ## Objectifs
 
