@@ -42,10 +42,9 @@ Le laboratoire repose sur une infrastructure virtualisée hébergeant des VM Deb
 
 | Machine | Rôle | Services |
 |:---|:---|:---|
-| **VM Opérateur** | Poste d'administration | Terraform, Ansible, act_runner, Gitea |
+| **VM Opérateur** | Poste d'administration | Terraform, Ansible, act_runner, Gitea, registry |
 | **VM Dev** | Environnement de développement | Docker Engine, Docker Compose, Nginx |
 | **VM Prod** | Environnement de production | Docker Engine, Docker Compose, Nginx |
-| **VM Registry** | Dépot pour les images docker | Docker Registry |
 
 L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée les VM et Ansible les configurent. Pendant les premières étapes, la VM opérateur conserve le clone de travail du dépôt public GitHub et transfère les fichiers nécessaires aux VM. Gitea est installé à la fin sur la VM opérateur. Le runner Gitea Actions est exécuté sur la VM Docker afin que le pipeline puisse construire et mettre à jour l'application avec Docker Compose sur cette machine.
 
