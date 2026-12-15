@@ -56,19 +56,17 @@ ansible localhost -c local -m ansible.builtin.ping
 
 ### 2. Préparation de l'inventaire
 
-Se placer dans le répertoire Ansible :
-
-```bash
-cd ~/infra-devops/ansible
-```
-
 Récupérer automatiquement l'adresse IP de la VM créée par Terraform :
 
 ```bash
 cd ~/infra-devops/terraform/envs/dev
 
 IP=$(terraform output -raw vm_ip_address | cut -d/ -f1)
+```
 
+Se placer dans le répertoire Ansible :
+
+```bash
 cd ~/infra-devops/ansible
 ```
 
@@ -158,7 +156,7 @@ Le playbook `site.yml` exécute les rôles suivants :
 Se connecter à la VM Docker :
 
 ```bash
-ssh debian@IP-VM-DOCKER
+ssh debian@IP-VM-DEV
 ```
 
 Vérifier la version de Docker :
