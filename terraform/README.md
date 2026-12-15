@@ -15,6 +15,7 @@ La VM sera créée à partir du template préparé lors de la première étape. 
 - Utiliser un fichier de variables Terraform.
 - Déployer une machine virtuelle à partir d'un template.
 - Récupérer les informations de la VM créée.
+- Déployer une seconde machine virtuelle
 
 ## Architecture
 
@@ -191,6 +192,55 @@ ssh debian@IP-VM-DOCKER
 
 La VM Docker est maintenant créée et accessible.
 
+### 7. Créer une seconde VM
+
+Création d'une VM Registry (contiendra les images docker, c'est un Docker Hub privé)
+
+```bash
+cd terraform/envs
+mkdir registry
+cp dev/{main.tf,variables.tf,outputs.tf,provider.tf,versions.tf,.terraform.lock.hcl,terraform.tfvars.example} registry/
+cp registry/terraform.tfvars.example registry/terraform.tfvars
+```
+
+Créer le fichier de configuration à partir du modèle fourni :
+
+```bash
+cd registry
+sudo cp terraform.tfvars.example terraform.tfvars
+sudo nano terraform.tfvars
+```
+
+Depuis `terraform/envs/registry`, initialiser Terraform :
+
+```bash
+terraform init
+```
+
+Vérifier la configuration :
+
+```bash
+terraform validate
+```
+
+Prévisualiser les modifications qui seront appliquées :
+
+```bash
+terraform plan
+```
+
+Si la configuration est correcte, lancer le déploiement :
+
+```bash
+terraform apply
+```
+
+Une fois le déploiement terminé, afficher les informations de la VM :
+
+```bash
+terraform output
+```
+
 ---
 
 ## Structure du projet
@@ -199,7 +249,7 @@ La VM Docker est maintenant créée et accessible.
 terraform/
 │
 ├── envs/
-│   └── dev/                         # Environnement de développement utilisé pour le TP
+│   └── dev/                         # Contient les fichiers de configuration de la VM Docker
 │       ├── main.tf                  # Appelle le module proxmox-vm avec les paramètres de l'environnement
 │       ├── provider.tf              # Configure la connexion à l'API de Proxmox
 │       ├── variables.tf             # Déclare les variables de configuration et leurs validations
