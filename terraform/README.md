@@ -63,7 +63,7 @@ terraform version
 
 La version installée doit être supérieure ou égale à `1.5`.
 
-### 2. Création de la clé SSH (A revoir)
+### 2. Création de la clé SSH
 
 Terraform utilisera une clé SSH pour permettre à Ansible de se connecter à la future VM Docker.
 
@@ -147,25 +147,25 @@ Remplacer les valeurs par les identifiants définis dans Proxmox et le mot de pa
 Toujours depuis `terraform/envs/dev`, initialiser Terraform :
 
 ```bash
-terraform init
+sudo terraform init
 ```
 
 Vérifier la configuration :
 
 ```bash
-terraform validate
+sudo terraform validate
 ```
 
 Prévisualiser les modifications qui seront appliquées :
 
 ```bash
-terraform plan
+sudo terraform plan
 ```
 
 Si la configuration est correcte, lancer le déploiement :
 
 ```bash
-terraform apply
+sudo terraform apply
 ```
 
 Confirmer l'application lorsque Terraform le demande.
@@ -175,13 +175,13 @@ Confirmer l'application lorsque Terraform le demande.
 Une fois le déploiement terminé, afficher les informations de la VM :
 
 ```bash
-terraform output
+sudo terraform output
 ```
 
 Récupérer notamment son adresse IP :
 
 ```bash
-terraform output -raw vm_ip_address
+sudo terraform output -raw vm_ip_address
 ```
 
 Tester ensuite la connexion SSH depuis la VM opérateur :
@@ -197,10 +197,10 @@ La VM Docker est maintenant créée et accessible.
 Création d'une VM Registry (contiendra les images docker, c'est un Docker Hub privé)
 
 ```bash
-cd terraform/envs
-mkdir registry
-cp dev/{main.tf,variables.tf,outputs.tf,provider.tf,versions.tf,.terraform.lock.hcl,terraform.tfvars.example} registry/
-cp registry/terraform.tfvars.example registry/terraform.tfvars
+cd ~/infra-devops/terraform/envs
+sudo mkdir registry
+sudo cp dev/{main.tf,variables.tf,outputs.tf,provider.tf,versions.tf,.terraform.lock.hcl,terraform.tfvars.example} registry/
+sudo cp registry/terraform.tfvars.example registry/terraform.tfvars
 ```
 
 Créer le fichier de configuration à partir du modèle fourni :
@@ -214,31 +214,31 @@ sudo nano terraform.tfvars
 Depuis `terraform/envs/registry`, initialiser Terraform :
 
 ```bash
-terraform init
+sudo terraform init
 ```
 
 Vérifier la configuration :
 
 ```bash
-terraform validate
+sudo terraform validate
 ```
 
 Prévisualiser les modifications qui seront appliquées :
 
 ```bash
-terraform plan
+sudo terraform plan
 ```
 
 Si la configuration est correcte, lancer le déploiement :
 
 ```bash
-terraform apply
+sudo terraform apply
 ```
 
 Une fois le déploiement terminé, afficher les informations de la VM :
 
 ```bash
-terraform output
+sudo terraform output
 ```
 
 ---
