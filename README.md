@@ -94,8 +94,8 @@ L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée les VM e
 ```text
 infra-devops/
 ├── operateur/                # étape 1 : Workstation, Proxmox, template et VM opérateur
-├── terraform/                # étape 2 : déploiement de la VM Docker
-├── ansible/                  # étape 3 : configuration de la VM Docker
+├── terraform/                # étape 2 : déploiement des VM
+├── ansible/                  # étape 3 : configuration des VM
 ├── docker/                   # étape 4 : application, image Nginx et Compose
 ├── gitea/                    # étape 5 : Gitea, Gitea Actions et act_runner (workflow documenté dans son README)
 ├── LICENSE                   # licence MIT
