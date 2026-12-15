@@ -42,7 +42,7 @@ Le laboratoire repose sur une infrastructure virtualisée hébergeant des VM Deb
 
 | Machine | Rôle | Services |
 |:---|:---|:---|
-| **VM Opérateur** | Poste d'administration | Terraform, Ansible, act_runner, Gitea, registry |
+| **VM Opérateur** | Poste d'administration | Terraform, Ansible, act_runner, Gitea, Registry |
 | **VM Dev** | Environnement de développement | Docker Engine, Docker Compose, Nginx |
 | **VM Prod** | Environnement de production | Docker Engine, Docker Compose, Nginx |
 
