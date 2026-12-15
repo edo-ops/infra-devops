@@ -55,14 +55,14 @@ L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée la VM Do
 
 1. installer VMware Workstation et gérer les conflits Hyper-V ;
 2. créer une VM et installer Proxmox ;
-3. créer le template Debian 12 `9000` ;
-4. cloner le template pour créer la VM opérateur.
+3. créer le template ;
+4. créer la VM opérateur.
 
 ### Étape 2 — [Provisionnement avec Terraform](./terraform/README.md)
 
 1. installer Terraform ;
 2. cloner le dépôt GitHub sur la VM opérateur ;
-3. configurer l'accès à l'API Proxmox ;
+3. configurer les variables pour le déploiement ;
 4. déployer la VM Docker.
 
 ### Étape 3 — [Configuration avec Ansible](./ansible/README.md)
