@@ -24,7 +24,7 @@ datastore_id      = ""     # vide = datastore du template ; le changer force la 
 disk_size_gb      = 0      # 0 = taille du template ; ex. 40 pour agrandir scsi0
 
 # --- Utilisateur cloud-init ---
-admin_username           = "debian"
+admin_username            = "debian"
 admin_ssh_public_key_path = "~/.ssh/id_ed25519.pub"
 
 # --- Tailles et CPU ---
