@@ -15,7 +15,6 @@ La VM sera créée à partir du template préparé lors de la première étape. 
 - Utiliser un fichier de variables Terraform.
 - Déployer une machine virtuelle à partir d'un template.
 - Récupérer les informations de la VM créée.
-- Déployer une seconde machine virtuelle
 
 ## Architecture
 
@@ -24,8 +23,9 @@ La VM sera créée à partir du template préparé lors de la première étape. 
 | VM opérateur | Exécution de Terraform |
 | Terraform | Automatisation de la création de VM |
 | Proxmox | Hébergement de la VM |
-| Template Debian 12 | Modèle utilisé pour le clonage |
-| VM Docker | Machine créée par Terraform |
+| Template Debian | Modèle utilisé pour le clonage |
+| VM Dev | VM de développement |
+| VM Prod | VM de production  |
 
 ---
 
@@ -136,7 +136,7 @@ Dans l'interface Web Proxmox, Datacenter > Permissions > API Tokens, créer un t
 
 Noter la clé API définis dans Proxmox sous cette forme 'root@pam!operator=0b4698cf-9d20-4b3d-a814-789646546' et le mot de passe Cloud-Init 'debian', On nous les demandera plus tard lors du déploiement.
 
-### 5. Déploiement de la VM Docker
+### 5. Déploiement de l'environnement de développement, l'endroit où l'on essaie, casse et reconstruit sans conséquence.
 
 Toujours depuis `terraform/envs/dev`, initialiser Terraform (charge le provider):
 
@@ -184,27 +184,27 @@ Tester ensuite la connexion SSH depuis la VM opérateur :
 ssh debian@IP-VM-DOCKER
 ```
 
-La VM Docker est maintenant créée et accessible.
+La VM Dev est maintenant créée et accessible.
 
-### 7. Créer une seconde VM
+### 7. Créer une seconde VM pour la production, l'environnement que les utilisateurs utilisent.
 
-Création d'une VM Registry (contiendra les images docker, c'est un Docker Hub privé)
+Création de la VM de Production
 
 ```bash
 cd ~/infra-devops/terraform/envs
-sudo mkdir registry
-sudo cp dev/{main.tf,variables.tf,outputs.tf,provider.tf,versions.tf,.terraform.lock.hcl,terraform.tfvars.example} registry/
-sudo cp registry/terraform.tfvars.example registry/terraform.tfvars
+sudo mkdir prod
+sudo cp dev/{main.tf,variables.tf,outputs.tf,provider.tf,versions.tf,.terraform.lock.hcl,terraform.tfvars.example} prod/
+sudo cp prod/terraform.tfvars.example prod/terraform.tfvars
 ```
 
 Remplir le fichier de configuration à partir du modèle fourni :
 
 ```bash
-cd registry
+cd prod
 sudo nano terraform.tfvars
 ```
 
-Depuis `terraform/envs/registry`, initialiser Terraform :
+Depuis `terraform/envs/prod`, initialiser Terraform :
 
 ```bash
 sudo terraform init
@@ -242,7 +242,7 @@ sudo terraform output
 terraform/
 │
 ├── envs/
-│   └── dev/                         # Contient les fichiers de configuration de la VM Docker
+│   └── dev/                         # Contient les fichiers de configuration de l'environnement de développement 
 │       ├── main.tf                  # Appelle le module proxmox-vm avec les paramètres de l'environnement
 │       ├── provider.tf              # Configure la connexion à l'API de Proxmox
 │       ├── variables.tf             # Déclare les variables de configuration et leurs validations
@@ -250,8 +250,8 @@ terraform/
 │       ├── outputs.tf               # Affiche les informations de la VM créée : ID, nom, IP et utilisateur SSH
 │       ├── terraform.tfvars.example # Exemple de configuration à copier et à adapter
 │       ├── .terraform.lock.hcl      # Verrouille la version exacte du provider utilisé
-│       └── README.md                # Explique les commandes et vérifications propres à l'environnement dev
-│
+│       └── README.md                # Explique les commandes et vérifications propres à l'environnement de dev
+|
 ├── modules/
 │   └── proxmox-vm/                  # Module réutilisable pour créer une VM sur Proxmox
 │       ├── main.tf                  # Décrit la création de la VM : clonage, CPU, RAM, réseau et Cloud-Init
@@ -267,7 +267,7 @@ terraform/
 
 ## Étape suivante
 
-La VM Docker est prête à recevoir ses premières configurations.
+Les VM sont prête à recevoir leurs premières configurations.
 
 Poursuivre avec l'installation et la configuration des services à l'aide d'Ansible :
 
