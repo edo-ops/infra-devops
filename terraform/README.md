@@ -108,8 +108,8 @@ cd ~/infra-devops/terraform/envs/dev
 Créer le fichier de configuration à partir du modèle fourni :
 
 ```bash
-cp terraform.tfvars.example terraform.tfvars
-nano terraform.tfvars
+sudo cp terraform.tfvars.example terraform.tfvars
+sudo nano terraform.tfvars
 ```
 
 Adapter les paramètres à l'environnement Proxmox :
