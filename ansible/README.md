@@ -1,8 +1,8 @@
-# Étape 3 — Configuration de la VM Docker avec Ansible
+# Étape 3 — Configuration de la VM Dev avec Ansible
 
 ## Présentation
 
-Cette étape consiste à utiliser **Ansible** pour configurer automatiquement la VM Docker créée précédemment avec Terraform.
+Cette étape consiste à utiliser **Ansible** pour configurer automatiquement la VM Dev créée précédemment avec Terraform.
 
 Ansible va installer les outils nécessaires, préparer les utilisateurs et déployer Docker Engine ainsi que Docker Compose.
 
@@ -24,7 +24,7 @@ Ansible va installer les outils nécessaires, préparer les utilisateurs et dép
 | Inventaire | Identification des machines à configurer |
 | Playbooks | Définition des opérations à effectuer |
 | Rôles Ansible | Organisation des tâches |
-| VM Docker | Machine cible du provisionnement |
+| VM Dev | Machine cible du provisionnement |
 
 ---
 
@@ -75,7 +75,7 @@ cd ~/infra-devops/ansible
 Mettre à jour l'inventaire :
 
 ```bash
-sed -i "s|^docker-vm ansible_host=.*|docker-vm ansible_host=$IP|" inventory/dev/hosts.ini
+sed -i "s|^dev-vm ansible_host=.*|dev-vm ansible_host=$IP|" inventory/dev/hosts.ini
 ```
 
 Vérifier l'adresse renseignée :
@@ -123,7 +123,7 @@ Depuis le répertoire `ansible/`, lancer le playbook de test :
 ansible-playbook playbooks/ping.yml
 ```
 
-Si la connexion fonctionne, Ansible doit retourner un résultat `SUCCESS` pour la VM Docker.
+Si la connexion fonctionne, Ansible doit retourner un résultat `SUCCESS` pour la VM Dev.
 
 ### 6. Provisionnement de la VM
 
@@ -174,7 +174,7 @@ Vérifier que le service fonctionne :
 sudo systemctl status docker
 ```
 
-La VM Docker est maintenant configurée et prête à accueillir les services du laboratoire.
+La VM Dev est maintenant configurée et prête à accueillir les services du laboratoire.
 
 ---
 
