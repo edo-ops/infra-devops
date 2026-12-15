@@ -91,12 +91,12 @@ La clé publique sera utilisée par Cloud-Init lors de la création de la VM.
 Installer git
 
 ```bash
-apt install git -y
+sudo apt install git -y
 ```
 Récupérer le dépot
 
 ```bash
-git clone https://github.com/edo-ops/infra-devops
+sudo git clone https://github.com/edo-ops/infra-devops
 ```
 
 Se placer dans le répertoire de l'environnement de développement :
