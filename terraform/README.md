@@ -134,9 +134,7 @@ Terraform utilise un token API pour communiquer avec Proxmox.
 
 Dans l'interface Web Proxmox, créer un token API pour l'utilisateur prévu à cet effet et lui attribuer les droits nécessaires au TP 'Administrator'.
 
-Noter la clé API définis dans Proxmoxsous cette forme 'root@pam!operator=0b4698cf-9d20-4b3d-a814-0563dcf0e818' et le mot de passe Cloud-Init 'debian'.
-
-On nous les demandera plus tard lors du déploiement
+Noter la clé API définis dans Proxmox sous cette forme 'root@pam!operator=0b4698cf-9d20-4b3d-a814-789646546' et le mot de passe Cloud-Init 'debian', On nous les demandera plus tard lors du déploiement.
 
 ### 5. Déploiement de la VM Docker
 
