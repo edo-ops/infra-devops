@@ -43,9 +43,11 @@ Le laboratoire repose sur une infrastructure virtualisée hébergeant deux machi
 | Machine | Rôle | Services |
 |:---|:---|:---|
 | **VM Opérateur** | Poste d'administration | Terraform, Ansible, Gitea |
-| **VM Docker** | Serveur applicatif et runner CI/CD | Docker Engine, Docker Compose, act_runner, Nginx |
+| **VM Dev** | Environnement de développement | Docker Engine, Docker Compose, act_runner, Nginx |
+| **VM Prod** | Environnement de production | Docker Engine, Docker Compose, act_runner, Nginx |
+| **VM Registry** | Dépot pour les images docker | Docker Registry |
 
-L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée la VM Docker et Ansible la configure. Pendant les premières étapes, la VM opérateur conserve le clone de travail du dépôt public GitHub et transfère les fichiers nécessaires à la VM Docker. Gitea est installé à la fin sur la VM opérateur. Le runner Gitea Actions est exécuté sur la VM Docker afin que le pipeline puisse construire et mettre à jour l'application avec Docker Compose sur cette machine.
+L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée les VM et Ansible les configurent. Pendant les premières étapes, la VM opérateur conserve le clone de travail du dépôt public GitHub et transfère les fichiers nécessaires aux VM. Gitea est installé à la fin sur la VM opérateur. Le runner Gitea Actions est exécuté sur la VM Docker afin que le pipeline puisse construire et mettre à jour l'application avec Docker Compose sur cette machine.
 
 > **Flux Git retenu :** GitHub → import initial dans Gitea → développement et pipelines depuis Gitea. Aucun miroir ni synchronisation permanente GitHub/Gitea n'est configuré.
 
@@ -63,18 +65,18 @@ L'hyperviseur Proxmox héberge les machines virtuelles. Terraform crée la VM Do
 1. installer Terraform ;
 2. cloner le dépôt GitHub sur la VM opérateur ;
 3. configurer les variables pour le déploiement ;
-4. déployer la VM Docker.
+4. déployer les VM.
 
 ### Étape 3 — [Configuration avec Ansible](./ansible/README.md)
 
 1. installer Ansible ;
 2. configurer l'inventaire ;
 3. vérifier la connexion SSH ;
-4. installer Docker Engine et Docker Compose sur la VM Docker.
+4. installer Docker Engine et Docker Compose sur la VM Dov.
 
 ### Étape 4 — [Déploiement de l'application avec Docker](./docker/README.md)
 
-1. transférer les fichiers de l'application depuis la VM opérateur vers la VM Docker ;
+1. transférer les fichiers de l'application depuis la VM opérateur vers la VM Dev ;
 2. construire l'image ;
 3. déployer l'application avec Docker Compose ;
 4. vérifier l'accès à l'application.
