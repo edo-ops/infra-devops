@@ -100,7 +100,7 @@ Récupérer le dépot
 sudo git clone https://github.com/edo-ops/infra-devops
 ```
 
-Se placer dans le répertoire de l'environnement de développement :
+Se placer dans le répertoire de la VM Docker :
 
 ```bash
 cd ~/infra-devops/terraform/envs/dev
@@ -110,14 +110,17 @@ Créer le fichier de configuration à partir du modèle fourni :
 
 ```bash
 sudo cp terraform.tfvars.example terraform.tfvars
+```
+
+Adapter le fichier des variables :
+
+```bash
 sudo nano terraform.tfvars
 ```
 
-Adapter les paramètres à l'environnement Proxmox :
-
 - Adresse IP ou nom DNS de Proxmox.
 - Identifiant du nœud Proxmox.
-- Identifiant du template Debian 12.
+- Identifiant du template.
 - Identifiant et nom de la VM à créer.
 - Adresse IP et configuration réseau.
 - Ressources CPU, mémoire et stockage.
@@ -129,22 +132,15 @@ Le fichier `terraform.tfvars.example` contient les valeurs d'exemple à adapter.
 
 Terraform utilise un token API pour communiquer avec Proxmox.
 
-Dans l'interface Web Proxmox, créer un token API pour l'utilisateur prévu à cet effet et lui attribuer les droits nécessaires au TP.
+Dans l'interface Web Proxmox, créer un token API pour l'utilisateur prévu à cet effet et lui attribuer les droits nécessaires au TP 'Administrator'.
 
-Définir ensuite les variables d'environnement sur la VM opérateur :
+Noter la clé API définis dans Proxmoxsous cette forme 'root@pam!operator=0b4698cf-9d20-4b3d-a814-0563dcf0e818' et le mot de passe Cloud-Init 'debian'.
 
-```bash
-export TF_VAR_proxmox_api_token='TOKEN_PROXMOX'
-export TF_VAR_admin_password='MOT_DE_PASSE_CLOUD_INIT'
-```
-
-Remplacer les valeurs par les identifiants définis dans Proxmox et le mot de passe Cloud-Init.
-
-> Ces variables ne doivent jamais être enregistrées dans Git ni ajoutées directement au fichier `terraform.tfvars`.
+On nous les demandera plus tard lors du déploiement
 
 ### 5. Déploiement de la VM Docker
 
-Toujours depuis `terraform/envs/dev`, initialiser Terraform :
+Toujours depuis `terraform/envs/dev`, initialiser Terraform (charge le provider):
 
 ```bash
 sudo terraform init
