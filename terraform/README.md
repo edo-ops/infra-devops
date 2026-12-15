@@ -203,11 +203,10 @@ sudo cp dev/{main.tf,variables.tf,outputs.tf,provider.tf,versions.tf,.terraform.
 sudo cp registry/terraform.tfvars.example registry/terraform.tfvars
 ```
 
-Créer le fichier de configuration à partir du modèle fourni :
+Remplir le fichier de configuration à partir du modèle fourni :
 
 ```bash
 cd registry
-sudo cp terraform.tfvars.example terraform.tfvars
 sudo nano terraform.tfvars
 ```
 
