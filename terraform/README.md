@@ -62,7 +62,7 @@ terraform version
 
 La version installée doit être supérieure ou égale à `1.5`.
 
-### 2. Création de la clé SSH
+### 2. Création de la clé SSH (A revoir)
 
 Terraform utilisera une clé SSH pour permettre à Ansible de se connecter à la future VM Docker.
 
