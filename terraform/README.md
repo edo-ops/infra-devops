@@ -162,7 +162,7 @@ Si la configuration est correcte, lancer le déploiement :
 sudo terraform apply
 ```
 
-Confirmer l'application lorsque Terraform le demande.
+Confirmer le déploiement en écrivant yes.
 
 ### 6. Vérification du déploiement
 
