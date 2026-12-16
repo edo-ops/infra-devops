@@ -154,7 +154,7 @@ Remplacer `ADRESSE-IP` par une adresse disponible dans le réseau NAT et `PASSER
 qm start 9000
 ```
 
-Tester la connexion SSH :
+Se connecter a la VM en SSH :
 
 ```bash
 ssh -i ~/.ssh/devops_key debian@ADRESSE-IP
