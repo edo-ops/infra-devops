@@ -100,7 +100,7 @@ Récupérer le dépot
 sudo git clone https://github.com/edo-ops/infra-devops
 ```
 
-Se placer dans le répertoire de la VM Docker :
+Se placer dans le répertoire de la VM Dev :
 
 ```bash
 cd ~/infra-devops/terraform/envs/dev
