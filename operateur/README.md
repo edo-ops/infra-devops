@@ -228,6 +228,6 @@ ssh -i ~/.ssh/devops_key debian@IP-OPERATEUR
 
 La VM opérateur est maintenant prête.
 
-Poursuivre avec le clonage du dépôt du TP puis le déploiement de la VM Docker avec Terraform :
+Poursuivre avec le clonage du dépôt du TP puis le déploiement de la VM Dev avec Terraform :
 
 **[Étape 2 — Déploiement avec Terraform](../terraform/README.md)**
