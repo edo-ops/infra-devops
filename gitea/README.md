@@ -217,7 +217,7 @@ Le dossier `~/infra-devops` servira de répertoire de travail pour la suite du T
 Ajouter Gitea comme dépôt distant :
 
 ```bash
-git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
+sudo git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
 ```
 
 Vérifier les dépôts distants et envoyer le code vers Gitea :
