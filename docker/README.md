@@ -29,23 +29,23 @@ L'application sera hébergée sur la VM Docker préparée lors des étapes préc
 
 ## Déroulement du déploiement
 
-### 1. Connexion à la VM Dev
+### 1. Récupération du projet
 
-Depuis la VM opérateur, se connecter à la machine créée avec Terraform et configurée avec Ansible :
-
-```bash
-ssh debian@IP-VM
-```
-
-### 2. Récupération du projet
-
-La VM Docker ne clone pas le dépôt : les fichiers sont transférés depuis la VM opérateur.
+La VM Dev ne clone pas le dépôt : les fichiers sont transférés depuis la VM opérateur.
 
 Depuis la VM opérateur :
 
 ```bash
-ssh debian@IP-VM 'mkdir -p ~/infra-devops'
-scp -r ~/infra-devops/docker debian@IP-VM:~/infra-devops/
+ssh debian@IP-VM-DEV 'mkdir -p ~/infra-devops'
+scp -r ~/infra-devops/docker debian@IP-VM-DEV:~/infra-devops/
+```
+
+### 2. Connexion à la VM Dev
+
+Depuis la VM opérateur, se connecter à la machine créée avec Terraform et configurée avec Ansible :
+
+```bash
+ssh debian@IP-VM-DEV
 ```
 
 Se placer ensuite sur la VM Docker dans le répertoire du compose :
