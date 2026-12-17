@@ -29,7 +29,7 @@ L'application sera hébergée sur la VM Docker préparée lors des étapes préc
 
 ## Déroulement du déploiement
 
-### 1. Connexion à la VM Docker
+### 1. Connexion à la VM Dev
 
 Depuis la VM opérateur, se connecter à la machine créée avec Terraform et configurée avec Ansible :
 
