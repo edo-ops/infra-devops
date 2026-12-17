@@ -174,7 +174,7 @@ ansible/
 │
 ├── inventory/
 │   └── dev/                         # Inventaire de l'environnement de développement
-│       ├── hosts.ini                # Déclare la VM Docker et son adresse IP
+│       ├── hosts.ini                # Déclare la/les VM et son adresse IP
 │       │
 │       └── group_vars/              # Regroupe les variables associées aux groupes d'hôtes
 │           ├── all.yml              # Définit l'utilisateur SSH, la clé et les paramètres sudo
