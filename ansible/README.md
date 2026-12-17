@@ -119,7 +119,7 @@ Avant de lancer les modifications, vérifier la syntaxe du playbook :
 ansible-playbook --syntax-check playbooks/site.yml
 ```
 
-Effectuer une simulation :
+Effectuer une simulation (vous aurez un echec sur la partie installation de docker car le dépot n'est pas encore ajouté) :
 
 ```bash
 ansible-playbook playbooks/site.yml --check
