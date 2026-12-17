@@ -70,16 +70,10 @@ Se placer dans le répertoire Ansible :
 cd ~/infra-devops/ansible
 ```
 
-Mettre à jour l'inventaire :
+Mettre à jour l'inventaire (ajouter l'adresse ip de votre vm):
 
 ```bash
-sed -i "s|^dev-vm ansible_host=.*|dev-vm ansible_host=$IP|" inventory/dev/hosts.ini
-```
-
-Vérifier l'adresse renseignée :
-
-```bash
-cat inventory/dev/hosts.ini
+sudo nano inventory/dev/hosts.ini
 ```
 
 L'inventaire permet à Ansible de connaître la machine distante sur laquelle exécuter les playbooks.
