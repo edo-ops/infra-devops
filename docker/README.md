@@ -34,7 +34,7 @@ L'application sera hébergée sur la VM Docker préparée lors des étapes préc
 Depuis la VM opérateur, se connecter à la machine créée avec Terraform et configurée avec Ansible :
 
 ```bash
-ssh debian@IP-VM-DOCKER
+ssh debian@IP-VM
 ```
 
 ### 2. Récupération du projet
@@ -44,7 +44,7 @@ La VM Docker ne clone pas le dépôt : les fichiers sont transférés depuis la 
 Depuis la VM opérateur :
 
 ```bash
-ssh debian@IP-VM-DOCKER 'mkdir -p ~/infra-devops'
+ssh debian@IP-VM 'mkdir -p ~/infra-devops'
 scp -r ~/infra-devops/docker debian@IP-VM-DOCKER:~/infra-devops/
 ```
 
@@ -86,7 +86,7 @@ docker compose ps
 
 ### 5. Accès à l'application
 
-Depuis la VM Docker, tester l'application :
+Depuis la VM, tester l'application :
 
 ```bash
 curl http://localhost:8080
@@ -94,7 +94,7 @@ curl http://localhost:8080
 
 Depuis un navigateur sur le poste physique, accéder à l'adresse :
 
-`http://IP-VM-DOCKER:8080`
+`http://IP-VM:8080`
 
 La page d'accueil du laboratoire DevOps doit maintenant s'afficher.
 
