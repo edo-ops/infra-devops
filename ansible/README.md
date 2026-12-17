@@ -64,7 +64,7 @@ Se placer dans le répertoire Ansible :
 cd ~/infra-devops/ansible
 ```
 
-Mettre à jour l'inventaire (ajouter l'adresse ip de votre vm):
+Mettre à jour l'inventaire (ajouter l'adresse ip de votre ou de vos vm):
 
 ```bash
 sudo nano inventory/dev/hosts.ini
