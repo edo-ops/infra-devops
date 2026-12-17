@@ -56,13 +56,7 @@ ansible localhost -c local -m ansible.builtin.ping
 
 ### 2. Préparation de l'inventaire
 
-Récupérer automatiquement l'adresse IP de la VM créée par Terraform :
-
-```bash
-cd ~/infra-devops/terraform/envs/dev
-
-IP=$(terraform output -raw vm_ip_address | cut -d/ -f1)
-```
+Noter l'adresse IP de la VM créée par Terraform :
 
 Se placer dans le répertoire Ansible :
 
