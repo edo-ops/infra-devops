@@ -45,7 +45,7 @@ Depuis la VM opérateur :
 
 ```bash
 ssh debian@IP-VM 'mkdir -p ~/infra-devops'
-scp -r ~/infra-devops/docker debian@IP-VM-DOCKER:~/infra-devops/
+scp -r ~/infra-devops/docker debian@IP-VM:~/infra-devops/
 ```
 
 Se placer ensuite sur la VM Docker dans le répertoire du compose :
