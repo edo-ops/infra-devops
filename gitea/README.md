@@ -429,11 +429,18 @@ cd ~/infra-devops  exit 1
 Depuis la VM opérateur, pousser une modification quelconque vers Gitea :
 
 ```bash
-sudo chown -R "$USER":"$(id -gn)" .
-echo '<!-- test CI -->' >> docker/app/index.html
+# 1. Corriger les droits (sans espaces autour du ":")
+sudo chown -R $USER:$(id -gn) .
+
+# 2. Ajouter le commentaire HTML (avec des guillemets pour éviter l'erreur de redirection "<")
+echo "<!-- test CI -->" >> docker/app/index.html
+
+# 3. Préparer et valider le commit (avec des guillemets autour du message)
 git add -A
-git diff --cached --quiet  git commit -m "test pipeline Gitea Actions"
-git pull --rebase gitea main || exit 1
+git commit -m "test pipeline Gitea Actions"
+
+# 4. Récupérer les modifications distantes et envoyer votre code
+git pull --rebase gitea main
 git push -u gitea main
 ```
 
