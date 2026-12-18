@@ -201,7 +201,7 @@ Revenir ensuite à la session Debian :
 exit
 ```
 
-### 4. Récupération du dépôt GitHub
+### 4. Récupération du dépôt GitHub si besoin
 
 Depuis la VM opérateur, récupérer le dépôt du projet :
 
@@ -217,12 +217,14 @@ Le dossier `~/infra-devops` servira de répertoire de travail pour la suite du T
 Ajouter Gitea comme dépôt distant :
 
 ```bash
+git config --global --add safe.directory /home/debian/infra-devops
 sudo git remote add gitea http://IP-GITEA:3008/LOGIN-GITEA/infra-devops.git
 ```
 
 Vérifier les dépôts distants et envoyer le code vers Gitea :
 
 ```bash
+sudo chown -R $USER:$USER .git
 git remote -v
 git push -u gitea main
 ```
