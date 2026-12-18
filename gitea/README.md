@@ -429,11 +429,12 @@ cd ~/infra-devops  exit 1
 Depuis la VM opérateur, pousser une modification quelconque vers Gitea :
 
 ```bash
-cd ~/infra-devops
-echo "<!-- test CI -->" >> docker/app/index.html
+sudo chown -R "$USER":"$(id -gn)" .
+echo '<!-- test CI -->' >> docker/app/index.html
 git add -A
-git commit -m "test pipeline Gitea Actions"
-git push gitea main
+git diff --cached --quiet  git commit -m "test pipeline Gitea Actions"
+git pull --rebase gitea main || exit 1
+git push -u gitea main
 ```
 
 Ouvrir ensuite l'onglet **Actions** du dépôt Gitea pour suivre l'exécution. Sur la VM Docker, vérifier le résultat :
