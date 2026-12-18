@@ -452,24 +452,6 @@ docker compose ps
 curl http://localhost:8080/
 ```
 
-### 8. Sauvegarde de Gitea
-
-Gitea stocke sa configuration, sa base de données et les dépôts. Une sauvegarde minimale peut être réalisée avec la commande suivante :
-
-```bash
-sudo install -d -m 0700 /home/debian/sauvegardes
-
-sudo tar czf /home/debian/sauvegardes/gitea-$(date +%F).tar.gz \
-  /etc/gitea/app.ini \
-  /opt/gitea/gitea.db \
-  /var/lib/gitea/data/repositories \
-  /var/lib/gitea/custom
-
-sudo chown debian:debian /home/debian/sauvegardes/gitea-*.tar.gz
-```
-
-> La sauvegarde contient des secrets. Elle doit être conservée en dehors du dépôt Git.
-
 ## TP terminé
 
 Le laboratoire est complet : l'infrastructure est provisionnée par Terraform, configurée par Ansible, l'application est déployée avec Docker Compose et les mises à jour passent par le pipeline Gitea Actions exécuté sur la VM Docker.
