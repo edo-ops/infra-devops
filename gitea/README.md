@@ -412,13 +412,14 @@ jobs:
 La VM Docker doit appartenir au groupe `docker` (déjà prévu par le rôle Ansible `docker`). Comme le runner travaille en mode `host`, l'action `actions/checkout@v4` a besoin de **Node.js 20** sur cette machine :
 
 ```bash
-curl -fsSL https://nodejs.org/dist/v20.20.2/node-v20.20.2-linux-amd64.tar.xz \
-  -o /tmp/node.tar.xz
-sudo mkdir -p /opt/node
-sudo tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1
-sudo ln -sf /opt/node/bin/node /usr/local/bin/node
-sudo ln -sf /opt/node/bin/npm /usr/local/bin/npm
-node --version
+curl -fsSL https://nodejs.org/dist/v20.20.2/node-v20.20.2-linux-x64.tar.xz -o /tmp/node.tar.xz && \
+sudo mkdir -p /opt/node && \
+sudo tar -xJf /tmp/node.tar.xz -C /opt/node --strip-components=1 && \
+sudo ln -sf /opt/node/bin/node /usr/local/bin/node && \
+sudo ln -sf /opt/node/bin/npm /usr/local/bin/npm && \
+sudo ln -sf /opt/node/bin/npx /usr/local/bin/npx && \
+node --version && npm --version && npx --version
+cd ~/infra-devops  exit 1
 ```
 
 > Avec un runner en mode `docker`, l'image de l'action fournit déjà Node : cette installation n'est alors pas nécessaire.
